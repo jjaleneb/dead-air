@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+/android/
+
+# Exports
+/builds/
+*.dmg
+*.exe
+*.pck
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dev screenshots
+/_captures/
+*.blend1

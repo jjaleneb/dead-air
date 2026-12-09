@@ -1,0 +1,52 @@
+[gd_resource type="AudioBusLayout" format=3 uid="uid://cik5wchrj2adf"]
+
+[sub_resource type="AudioEffectHighPassFilter" id="phone_hp"]
+resource_name = "HighPassFilter"
+cutoff_hz = 400.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="phone_lp"]
+resource_name = "LowPassFilter"
+cutoff_hz = 3200.0
+
+[sub_resource type="AudioEffectDistortion" id="phone_dist"]
+resource_name = "Distortion"
+mode = 2
+drive = 0.25
+
+[sub_resource type="AudioEffectHighPassFilter" id="am_hp"]
+resource_name = "HighPassFilter"
+cutoff_hz = 110.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="am_lp"]
+resource_name = "LowPassFilter"
+cutoff_hz = 5200.0
+
+[resource]
+bus/1/name = &"Phone"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("phone_hp")
+bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("phone_lp")
+bus/1/effect/1/enabled = true
+bus/1/effect/2/effect = SubResource("phone_dist")
+bus/1/effect/2/enabled = true
+bus/2/name = &"SFX"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/3/name = &"Music"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = -8.0
+bus/3/send = &"Master"
+bus/3/effect/0/effect = SubResource("am_hp")
+bus/3/effect/0/enabled = true
+bus/3/effect/1/effect = SubResource("am_lp")
+bus/3/effect/1/enabled = true
