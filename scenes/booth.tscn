@@ -1,0 +1,1976 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/booth.gd" id="1_booth"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
+[ext_resource type="Script" path="res://scripts/seated_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/dialogue_box.gd" id="4_dialogue"]
+[ext_resource type="Script" path="res://scripts/phone_system.gd" id="5_phone"]
+[ext_resource type="Script" path="res://scripts/phone_panel.gd" id="6_panel"]
+[ext_resource type="AudioStream" path="res://audio/sfx/phone_ring.wav" id="7_ring"]
+[ext_resource type="AudioStream" path="res://audio/sfx/blip.wav" id="8_blip"]
+[ext_resource type="AudioStream" path="res://audio/sfx/handset.wav" id="9_handset"]
+[ext_resource type="Script" path="res://scripts/night_director.gd" id="10_director"]
+[ext_resource type="Script" path="res://scripts/broadcast.gd" id="11_broadcast"]
+[ext_resource type="Script" path="res://scripts/picker_panel.gd" id="12_picker"]
+[ext_resource type="Script" path="res://scripts/binder_panel.gd" id="13_binder"]
+[ext_resource type="Script" path="res://scripts/logbook_panel.gd" id="14_logbook"]
+[ext_resource type="AudioStream" path="res://audio/songs/placeholder_loop.wav" id="15_music"]
+[ext_resource type="Script" path="res://scripts/dial_panel.gd" id="16_dial"]
+[ext_resource type="Script" path="res://scripts/tape_deck.gd" id="17_tapes"]
+[ext_resource type="Script" path="res://scripts/weather_wire.gd" id="18_wire"]
+[ext_resource type="Script" path="res://scripts/wire_panel.gd" id="19_wirepanel"]
+[ext_resource type="AudioStream" path="res://audio/sfx/tape_rewind.wav" id="20_rewind"]
+[ext_resource type="AudioStream" path="res://audio/sfx/teletype.wav" id="21_teletype"]
+[ext_resource type="Script" path="res://scripts/shop_panel.gd" id="22_shop"]
+[ext_resource type="Shader" path="res://shaders/film_post.gdshader" id="23_film"]
+[ext_resource type="PackedScene" path="res://art/models/mixing_board.glb" id="m_board"]
+[ext_resource type="PackedScene" path="res://art/models/tape_deck.glb" id="m_deck"]
+[ext_resource type="PackedScene" path="res://art/models/tuner.glb" id="m_tuner"]
+[ext_resource type="PackedScene" path="res://art/models/line_panel.glb" id="m_lines"]
+[ext_resource type="PackedScene" path="res://art/models/cart_rack.glb" id="m_carts"]
+[ext_resource type="PackedScene" path="res://art/models/mic_boom.glb" id="m_micboom"]
+[ext_resource type="PackedScene" path="res://art/models/desk_lamp.glb" id="m_lamp"]
+[ext_resource type="PackedScene" path="res://art/models/desk.glb" id="m_desk"]
+[ext_resource type="PackedScene" path="res://art/models/dead_air_meter.glb" id="m_meter"]
+[ext_resource type="PackedScene" path="res://art/models/mug.glb" id="m_mug"]
+[ext_resource type="PackedScene" path="res://art/models/mug_dead.glb" id="m_mug_dead"]
+[ext_resource type="PackedScene" path="res://art/models/coffee_jar.glb" id="m_jar"]
+[ext_resource type="PackedScene" path="res://art/models/ashtray.glb" id="m_ashtray"]
+[ext_resource type="PackedScene" path="res://art/models/binder.glb" id="m_binder"]
+[ext_resource type="PackedScene" path="res://art/models/binder_open.glb" id="m_binder_open"]
+[ext_resource type="PackedScene" path="res://art/models/notepad.glb" id="m_notepad"]
+[ext_resource type="PackedScene" path="res://art/models/broadcast_log.glb" id="m_log"]
+[ext_resource type="PackedScene" path="res://art/models/donut_box.glb" id="m_donut"]
+[ext_resource type="PackedScene" path="res://art/models/record_crate.glb" id="m_crate"]
+[ext_resource type="PackedScene" path="res://art/models/wire_machine.glb" id="m_wire"]
+[ext_resource type="Texture2D" path="res://art/textures/wall_planks_albedo.png" id="tx_0"]
+[ext_resource type="Texture2D" path="res://art/textures/wall_planks_normal.png" id="tx_1"]
+[ext_resource type="Texture2D" path="res://art/textures/wall_planks_rough.png" id="tx_2"]
+[ext_resource type="Texture2D" path="res://art/textures/carpet_albedo.png" id="tx_3"]
+[ext_resource type="Texture2D" path="res://art/textures/carpet_normal.png" id="tx_4"]
+[ext_resource type="Texture2D" path="res://art/textures/ceiling_albedo.png" id="tx_5"]
+[ext_resource type="Texture2D" path="res://art/textures/ceiling_normal.png" id="tx_6"]
+[ext_resource type="Texture2D" path="res://art/textures/sign_on_air.png" id="tx_7"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_banner.png" id="tx_8"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_team_photo.png" id="tx_9"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_note_marge.png" id="tx_10"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_note_thanks.png" id="tx_11"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_note_best.png" id="tx_12"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_landscape_1.png" id="tx_13"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_county_fair.png" id="tx_14"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_mining_sign.png" id="tx_15"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_landscape_2.png" id="tx_16"]
+[ext_resource type="Texture2D" path="res://art/textures/poster_calendar.png" id="tx_17"]
+
+[sub_resource type="StandardMaterial3D" id="m_wood"]
+albedo_texture = ExtResource("tx_0")
+roughness = 1.0
+uv1_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+normal_enabled = true
+normal_texture = ExtResource("tx_1")
+normal_scale = 1.0
+roughness_texture = ExtResource("tx_2")
+
+[sub_resource type="StandardMaterial3D" id="m_desk"]
+albedo_texture = ExtResource("tx_0")
+roughness = 1.0
+uv1_triplanar = true
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+normal_enabled = true
+normal_texture = ExtResource("tx_1")
+normal_scale = 1.0
+roughness_texture = ExtResource("tx_2")
+
+[sub_resource type="StandardMaterial3D" id="m_carpet"]
+albedo_texture = ExtResource("tx_3")
+roughness = 1.0
+uv1_triplanar = true
+uv1_scale = Vector3(2, 2, 2)
+normal_enabled = true
+normal_texture = ExtResource("tx_4")
+normal_scale = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_ceiling"]
+albedo_texture = ExtResource("tx_5")
+roughness = 1.0
+uv1_triplanar = true
+uv1_scale = Vector3(1.667, 1.667, 1.667)
+normal_enabled = true
+normal_texture = ExtResource("tx_6")
+normal_scale = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_door"]
+albedo_texture = ExtResource("tx_0")
+roughness = 1.0
+uv1_triplanar = true
+uv1_scale = Vector3(1.4, 1, 1.4)
+normal_enabled = true
+normal_texture = ExtResource("tx_1")
+normal_scale = 1.0
+roughness_texture = ExtResource("tx_2")
+
+[sub_resource type="FastNoiseLite" id="n_m_crate"]
+noise_type = 3
+frequency = 0.04
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="g_m_crate"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.25, 0.17, 0.08, 1.0, 0.5, 0.36, 0.2, 1.0)
+
+[sub_resource type="NoiseTexture2D" id="t_m_crate"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("n_m_crate")
+color_ramp = SubResource("g_m_crate")
+
+[sub_resource type="NoiseTexture2D" id="nt_m_crate"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 3.0
+noise = SubResource("n_m_crate")
+
+[sub_resource type="StandardMaterial3D" id="m_crate"]
+albedo_texture = SubResource("t_m_crate")
+roughness = 0.85
+metallic = 0.0
+normal_enabled = true
+normal_texture = SubResource("nt_m_crate")
+normal_scale = 0.6
+uv1_triplanar = true
+uv1_scale = Vector3(0.3, 2, 2)
+
+[sub_resource type="FastNoiseLite" id="n_m_metal"]
+noise_type = 3
+frequency = 0.08
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="g_m_metal"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.1, 0.1, 0.11, 1.0, 0.24, 0.24, 0.26, 1.0)
+
+[sub_resource type="NoiseTexture2D" id="t_m_metal"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("n_m_metal")
+color_ramp = SubResource("g_m_metal")
+
+[sub_resource type="NoiseTexture2D" id="nt_m_metal"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 1.0
+noise = SubResource("n_m_metal")
+
+[sub_resource type="StandardMaterial3D" id="m_metal"]
+albedo_texture = SubResource("t_m_metal")
+roughness = 0.45
+metallic = 0.4
+normal_enabled = true
+normal_texture = SubResource("nt_m_metal")
+normal_scale = 0.6
+uv1_triplanar = true
+uv1_scale = Vector3(2, 2, 2)
+
+[sub_resource type="FastNoiseLite" id="n_m_gravel"]
+noise_type = 2
+frequency = 0.5
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="g_m_gravel"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.14, 0.13, 0.12, 1.0, 0.36, 0.34, 0.3, 1.0)
+
+[sub_resource type="NoiseTexture2D" id="t_m_gravel"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("n_m_gravel")
+color_ramp = SubResource("g_m_gravel")
+
+[sub_resource type="NoiseTexture2D" id="nt_m_gravel"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 6.0
+noise = SubResource("n_m_gravel")
+
+[sub_resource type="StandardMaterial3D" id="m_gravel"]
+albedo_texture = SubResource("t_m_gravel")
+roughness = 1.0
+metallic = 0.0
+normal_enabled = true
+normal_texture = SubResource("nt_m_gravel")
+normal_scale = 0.6
+uv1_triplanar = true
+uv1_scale = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="FastNoiseLite" id="n_m_house"]
+noise_type = 5
+frequency = 0.06
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="g_m_house"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.22, 0.2, 0.17, 1.0, 0.36, 0.33, 0.28, 1.0)
+
+[sub_resource type="NoiseTexture2D" id="t_m_house"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("n_m_house")
+color_ramp = SubResource("g_m_house")
+
+[sub_resource type="NoiseTexture2D" id="nt_m_house"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 2.0
+noise = SubResource("n_m_house")
+
+[sub_resource type="StandardMaterial3D" id="m_house"]
+albedo_texture = SubResource("t_m_house")
+roughness = 0.85
+metallic = 0.0
+normal_enabled = true
+normal_texture = SubResource("nt_m_house")
+normal_scale = 0.6
+uv1_triplanar = true
+uv1_scale = Vector3(0.4, 3, 0.4)
+
+[sub_resource type="FastNoiseLite" id="n_m_brick"]
+noise_type = 2
+frequency = 0.3
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="g_m_brick"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.22, 0.09, 0.06, 1.0, 0.42, 0.2, 0.13, 1.0)
+
+[sub_resource type="NoiseTexture2D" id="t_m_brick"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("n_m_brick")
+color_ramp = SubResource("g_m_brick")
+
+[sub_resource type="NoiseTexture2D" id="nt_m_brick"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 4.0
+noise = SubResource("n_m_brick")
+
+[sub_resource type="StandardMaterial3D" id="m_brick"]
+albedo_texture = SubResource("t_m_brick")
+roughness = 0.85
+metallic = 0.0
+normal_enabled = true
+normal_texture = SubResource("nt_m_brick")
+normal_scale = 0.6
+uv1_triplanar = true
+uv1_scale = Vector3(1.5, 3, 1.5)
+
+[sub_resource type="FastNoiseLite" id="n_m_hill"]
+noise_type = 3
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="g_m_hill"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.015, 0.02, 0.02, 1.0, 0.05, 0.06, 0.05, 1.0)
+
+[sub_resource type="NoiseTexture2D" id="t_m_hill"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("n_m_hill")
+color_ramp = SubResource("g_m_hill")
+
+[sub_resource type="NoiseTexture2D" id="nt_m_hill"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 3.0
+noise = SubResource("n_m_hill")
+
+[sub_resource type="StandardMaterial3D" id="m_hill"]
+albedo_texture = SubResource("t_m_hill")
+roughness = 1.0
+metallic = 0.0
+normal_enabled = true
+normal_texture = SubResource("nt_m_hill")
+normal_scale = 0.6
+uv1_triplanar = true
+uv1_scale = Vector3(0.05, 0.05, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="m_leaves"]
+albedo_color = Color(0.15, 0.35, 0.12, 1.0)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_lava"]
+albedo_color = Color(0.9, 0.35, 0.1, 1.0)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.4, 0.1, 1.0)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="StandardMaterial3D" id="m_poster"]
+albedo_color = Color(0.85, 0.7, 0.35, 1.0)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_beige"]
+albedo_color = Color(0.72, 0.66, 0.54, 1.0)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="m_binder"]
+albedo_color = Color(0.35, 0.08, 0.07, 1.0)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="m_paper"]
+albedo_color = Color(0.85, 0.8, 0.68, 1.0)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_mug"]
+albedo_color = Color(0.8, 0.78, 0.72, 1.0)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="m_btn_green"]
+albedo_color = Color(0.1, 0.5, 0.15, 1.0)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.2, 1, 0.3, 1.0)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="m_btn_red"]
+albedo_color = Color(0.5, 0.05, 0.05, 1.0)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.1, 0.1, 1.0)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="m_amber"]
+albedo_color = Color(0.6, 0.4, 0.1, 1.0)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.65, 0.2, 1.0)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="m_knob"]
+albedo_color = Color(0.85, 0.83, 0.78, 1.0)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="m_lampshade"]
+albedo_color = Color(0.18, 0.28, 0.16, 1.0)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="m_roof"]
+albedo_color = Color(0.07, 0.06, 0.06, 1.0)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_truck"]
+albedo_color = Color(0.35, 0.18, 0.08, 1.0)
+roughness = 0.45
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="m_houseglow"]
+albedo_color = Color(0.9, 0.7, 0.4, 1.0)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.72, 0.4, 1.0)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="m_townlight"]
+albedo_color = Color(1, 0.8, 0.5, 1.0)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.75, 0.45, 1.0)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="StandardMaterial3D" id="m_beacon"]
+albedo_color = Color(1, 0.1, 0.1, 1.0)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.1, 0.05, 1.0)
+emission_energy_multiplier = 8.0
+
+[sub_resource type="StandardMaterial3D" id="m_bulb"]
+albedo_color = Color(1, 0.6, 0.3, 1.0)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.55, 0.2, 1.0)
+emission_energy_multiplier = 10.0
+
+[sub_resource type="FastNoiseLite" id="n_m_foam"]
+noise_type = 2
+frequency = 0.6
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="g_m_foam"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.06, 0.06, 0.07, 1.0, 0.14, 0.14, 0.16, 1.0)
+
+[sub_resource type="NoiseTexture2D" id="t_m_foam"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("n_m_foam")
+color_ramp = SubResource("g_m_foam")
+
+[sub_resource type="NoiseTexture2D" id="nt_m_foam"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 8.0
+noise = SubResource("n_m_foam")
+
+[sub_resource type="StandardMaterial3D" id="m_foam"]
+albedo_texture = SubResource("t_m_foam")
+roughness = 1.0
+metallic = 0.0
+normal_enabled = true
+normal_texture = SubResource("nt_m_foam")
+normal_scale = 0.6
+uv1_triplanar = true
+uv1_scale = Vector3(4, 4, 4)
+
+[sub_resource type="StandardMaterial3D" id="m_frame"]
+albedo_color = Color(0.08, 0.05, 0.03, 1.0)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="m_photo"]
+albedo_color = Color(0.42, 0.4, 0.36, 1.0)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="m_banner"]
+albedo_color = Color(0.35, 0.06, 0.05, 1.0)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="m_mustard"]
+albedo_color = Color(0.75, 0.55, 0.18, 1.0)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_card"]
+albedo_color = Color(0.88, 0.84, 0.72, 1.0)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_glass"]
+albedo_color = Color(0.6, 0.7, 0.8, 0.08)
+roughness = 0.05
+metallic = 0.3
+transparency = 1
+
+[sub_resource type="ProceduralSkyMaterial" id="skymat"]
+sky_top_color = Color(0.008, 0.012, 0.03, 1.0)
+sky_horizon_color = Color(0.05, 0.06, 0.1, 1.0)
+ground_bottom_color = Color(0.005, 0.005, 0.01, 1.0)
+ground_horizon_color = Color(0.04, 0.045, 0.07, 1.0)
+sun_angle_max = 0.01
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("skymat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.35
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.15
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 2.5
+ssil_enabled = true
+ssil_intensity = 0.7
+glow_enabled = true
+glow_intensity = 0.9
+glow_strength = 1.1
+glow_bloom = 0.06
+glow_hdr_threshold = 0.85
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.85, 0.85, 0.9, 1.0)
+volumetric_fog_length = 48.0
+volumetric_fog_ambient_inject = 0.2
+adjustment_enabled = true
+adjustment_contrast = 1.12
+adjustment_saturation = 0.92
+
+[sub_resource type="BoxShape3D" id="bs1"]
+size = Vector3(0.9, 0.164, 0.368)
+
+[sub_resource type="BoxMesh" id="bm2"]
+size = Vector3(0.372, 0.034, 0.002)
+material = SubResource("m_btn_green")
+
+[sub_resource type="BoxShape3D" id="bs3"]
+size = Vector3(0.162, 0.244, 0.188)
+
+[sub_resource type="BoxShape3D" id="bs4"]
+size = Vector3(0.2, 0.3, 0.272)
+
+[sub_resource type="BoxShape3D" id="bs5"]
+size = Vector3(0.45, 0.406, 0.327)
+
+[sub_resource type="BoxShape3D" id="bs6"]
+size = Vector3(0.604, 0.04, 0.38)
+
+[sub_resource type="BoxShape3D" id="bs7"]
+size = Vector3(0.23, 0.022, 0.31)
+
+[sub_resource type="BoxShape3D" id="bs8"]
+size = Vector3(0.36, 0.347, 0.36)
+
+[sub_resource type="BoxShape3D" id="bs9"]
+size = Vector3(0.5, 0.226, 0.321)
+
+[sub_resource type="BoxShape3D" id="bs10"]
+size = Vector3(0.5, 0.933, 0.432)
+
+[sub_resource type="CylinderMesh" id="wirelamp"]
+top_radius = 0.0135
+bottom_radius = 0.0135
+height = 0.004
+material = SubResource("m_beige")
+
+[sub_resource type="CylinderMesh" id="pot"]
+top_radius = 0.06
+bottom_radius = 0.045
+height = 0.1
+material = SubResource("m_crate")
+
+[sub_resource type="SphereMesh" id="leaves"]
+radius = 0.09
+height = 0.18
+material = SubResource("m_leaves")
+
+[sub_resource type="CylinderMesh" id="lava"]
+top_radius = 0.03
+bottom_radius = 0.05
+height = 0.3
+material = SubResource("m_lava")
+
+[sub_resource type="BoxMesh" id="bm11"]
+size = Vector3(0.01, 0.6, 0.45)
+material = SubResource("m_poster")
+
+[sub_resource type="BoxMesh" id="bm12"]
+size = Vector3(2.32, 0.06, 0.16)
+material = SubResource("m_frame")
+
+[sub_resource type="BoxMesh" id="bm13"]
+size = Vector3(2.4, 0.05, 0.26)
+material = SubResource("m_frame")
+
+[sub_resource type="BoxMesh" id="bm14"]
+size = Vector3(0.06, 1.26, 0.16)
+material = SubResource("m_frame")
+
+[sub_resource type="BoxMesh" id="bm15"]
+size = Vector3(0.06, 1.26, 0.16)
+material = SubResource("m_frame")
+
+[sub_resource type="BoxMesh" id="bm16"]
+size = Vector3(0.04, 1.2, 0.04)
+material = SubResource("m_frame")
+
+[sub_resource type="BoxMesh" id="bm17"]
+size = Vector3(2.2, 1.2, 0.01)
+material = SubResource("m_glass")
+
+[sub_resource type="BoxMesh" id="bm18"]
+size = Vector3(0.6, 0.2, 0.08)
+material = SubResource("m_frame")
+
+[sub_resource type="StandardMaterial3D" id="pm_sign_on_air_OnAirSign"]
+albedo_texture = ExtResource("tx_7")
+roughness = 0.85
+emission_enabled = true
+emission_texture = ExtResource("tx_7")
+emission_energy_multiplier = 2.2
+
+[sub_resource type="QuadMesh" id="q_sign_on_air_OnAirSign"]
+size = Vector2(0.6, 0.2)
+material = SubResource("pm_sign_on_air_OnAirSign")
+
+[sub_resource type="BoxMesh" id="bm19"]
+size = Vector3(1.3, 0.3, 0.01)
+material = SubResource("m_banner")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_banner_Banner"]
+albedo_texture = ExtResource("tx_8")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_banner_Banner"]
+size = Vector2(1.3, 0.3)
+material = SubResource("pm_poster_banner_Banner")
+
+[sub_resource type="BoxMesh" id="bm20"]
+size = Vector3(0.52, 0.4, 0.02)
+material = SubResource("m_frame")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_team_photo_TeamPhoto"]
+albedo_texture = ExtResource("tx_9")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_team_photo_TeamPhoto"]
+size = Vector2(0.52, 0.4)
+material = SubResource("pm_poster_team_photo_TeamPhoto")
+
+[sub_resource type="BoxMesh" id="bm21"]
+size = Vector3(0.2, 0.15, 0.004)
+material = SubResource("m_card")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_note_marge_Card1"]
+albedo_texture = ExtResource("tx_10")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_note_marge_Card1"]
+size = Vector2(0.2, 0.15)
+material = SubResource("pm_poster_note_marge_Card1")
+
+[sub_resource type="BoxMesh" id="bm22"]
+size = Vector3(0.2, 0.15, 0.004)
+material = SubResource("m_card")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_note_thanks_Card2"]
+albedo_texture = ExtResource("tx_11")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_note_thanks_Card2"]
+size = Vector2(0.2, 0.15)
+material = SubResource("pm_poster_note_thanks_Card2")
+
+[sub_resource type="BoxMesh" id="bm23"]
+size = Vector3(0.2, 0.15, 0.004)
+material = SubResource("m_card")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_note_best_Card3"]
+albedo_texture = ExtResource("tx_12")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_note_best_Card3"]
+size = Vector2(0.2, 0.15)
+material = SubResource("pm_poster_note_best_Card3")
+
+[sub_resource type="BoxMesh" id="bm24"]
+size = Vector3(0.3, 0.36, 0.02)
+material = SubResource("m_frame")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_landscape_1_PrintLeft"]
+albedo_texture = ExtResource("tx_13")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_landscape_1_PrintLeft"]
+size = Vector2(0.3, 0.36)
+material = SubResource("pm_poster_landscape_1_PrintLeft")
+
+[sub_resource type="BoxMesh" id="bm25"]
+size = Vector3(0.22, 0.17, 0.004)
+material = SubResource("m_card")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_note_best_NoteBack"]
+albedo_texture = ExtResource("tx_12")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_note_best_NoteBack"]
+size = Vector2(0.22, 0.17)
+material = SubResource("pm_poster_note_best_NoteBack")
+
+[sub_resource type="BoxMesh" id="bm26"]
+size = Vector3(0.42, 0.58, 0.01)
+material = SubResource("m_mustard")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_county_fair_FairPoster"]
+albedo_texture = ExtResource("tx_14")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_county_fair_FairPoster"]
+size = Vector2(0.42, 0.58)
+material = SubResource("pm_poster_county_fair_FairPoster")
+
+[sub_resource type="BoxMesh" id="bm27"]
+size = Vector3(0.44, 0.2, 0.01)
+material = SubResource("m_frame")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_mining_sign_MiningSign"]
+albedo_texture = ExtResource("tx_15")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_mining_sign_MiningSign"]
+size = Vector2(0.44, 0.2)
+material = SubResource("pm_poster_mining_sign_MiningSign")
+
+[sub_resource type="BoxMesh" id="bm28"]
+size = Vector3(0.25, 0.3, 0.02)
+material = SubResource("m_frame")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_landscape_2_PrintRight"]
+albedo_texture = ExtResource("tx_16")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_landscape_2_PrintRight"]
+size = Vector2(0.25, 0.3)
+material = SubResource("pm_poster_landscape_2_PrintRight")
+
+[sub_resource type="BoxMesh" id="bm29"]
+size = Vector3(0.34, 0.44, 0.004)
+material = SubResource("m_card")
+
+[sub_resource type="StandardMaterial3D" id="pm_poster_calendar_Calendar"]
+albedo_texture = ExtResource("tx_17")
+roughness = 0.85
+
+[sub_resource type="QuadMesh" id="q_poster_calendar_Calendar"]
+size = Vector2(0.34, 0.44)
+material = SubResource("pm_poster_calendar_Calendar")
+
+[sub_resource type="BoxMesh" id="bm30"]
+size = Vector3(0.28, 0.28, 0.05)
+material = SubResource("m_foam")
+
+[sub_resource type="BoxMesh" id="bm31"]
+size = Vector3(0.28, 0.28, 0.05)
+material = SubResource("m_foam")
+
+[sub_resource type="BoxMesh" id="bm32"]
+size = Vector3(0.28, 0.28, 0.05)
+material = SubResource("m_foam")
+
+[sub_resource type="BoxMesh" id="bm33"]
+size = Vector3(0.28, 0.28, 0.05)
+material = SubResource("m_foam")
+
+[sub_resource type="BoxMesh" id="bm34"]
+size = Vector3(0.28, 0.28, 0.05)
+material = SubResource("m_foam")
+
+[sub_resource type="BoxMesh" id="bm35"]
+size = Vector3(0.28, 0.28, 0.05)
+material = SubResource("m_foam")
+
+[sub_resource type="BoxMesh" id="bm36"]
+size = Vector3(1.2, 0.06, 0.3)
+material = SubResource("m_metal")
+
+[sub_resource type="PlaneMesh" id="lot"]
+size = Vector2(200, 120)
+material = SubResource("m_gravel")
+
+[sub_resource type="FogMaterial" id="mist"]
+density = 0.025
+albedo = Color(0.75, 0.77, 0.85, 1.0)
+
+[sub_resource type="BoxMesh" id="bm37"]
+size = Vector3(0.12, 4.5, 0.12)
+material = SubResource("m_metal")
+
+[sub_resource type="BoxMesh" id="bm38"]
+size = Vector3(0.6, 0.08, 0.12)
+material = SubResource("m_metal")
+
+[sub_resource type="BoxMesh" id="bm39"]
+size = Vector3(0.45, 0.1, 0.28)
+material = SubResource("m_metal")
+
+[sub_resource type="BoxMesh" id="bm40"]
+size = Vector3(0.3, 0.02, 0.16)
+material = SubResource("m_bulb")
+
+[sub_resource type="BoxMesh" id="bm41"]
+size = Vector3(1.8, 0.9, 1.6)
+material = SubResource("m_truck")
+
+[sub_resource type="BoxMesh" id="bm42"]
+size = Vector3(1.8, 0.5, 1.0)
+material = SubResource("m_truck")
+
+[sub_resource type="BoxMesh" id="bm43"]
+size = Vector3(1.8, 0.4, 2.2)
+material = SubResource("m_truck")
+
+[sub_resource type="CylinderMesh" id="wheel"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.25
+material = SubResource("m_roof")
+
+[sub_resource type="BoxMesh" id="bm44"]
+size = Vector3(7, 3, 5)
+material = SubResource("m_house")
+
+[sub_resource type="PrismMesh" id="roof"]
+size = Vector3(7.6, 1.6, 5.6)
+material = SubResource("m_roof")
+
+[sub_resource type="BoxMesh" id="bm45"]
+size = Vector3(2.4, 0.3, 1.2)
+material = SubResource("m_wood")
+
+[sub_resource type="BoxMesh" id="bm46"]
+size = Vector3(0.9, 1.9, 0.02)
+material = SubResource("m_door")
+
+[sub_resource type="BoxMesh" id="bm47"]
+size = Vector3(1.1, 0.8, 0.02)
+material = SubResource("m_houseglow")
+
+[sub_resource type="PrismMesh" id="hill0"]
+size = Vector3(70, 22, 30)
+material = SubResource("m_hill")
+
+[sub_resource type="PrismMesh" id="hill1"]
+size = Vector3(90, 30, 30)
+material = SubResource("m_hill")
+
+[sub_resource type="PrismMesh" id="hill2"]
+size = Vector3(60, 18, 30)
+material = SubResource("m_hill")
+
+[sub_resource type="BoxMesh" id="bm48"]
+size = Vector3(0.5, 0.35, 0.1)
+material = SubResource("m_townlight")
+
+[sub_resource type="BoxMesh" id="bm49"]
+size = Vector3(0.4, 8, 0.4)
+material = SubResource("m_metal")
+
+[sub_resource type="BoxMesh" id="bm50"]
+size = Vector3(0.4, 8, 0.4)
+material = SubResource("m_metal")
+
+[sub_resource type="BoxMesh" id="bm51"]
+size = Vector3(3.4, 0.3, 0.3)
+material = SubResource("m_metal")
+
+[sub_resource type="CylinderMesh" id="sheave"]
+top_radius = 1.3
+bottom_radius = 1.3
+height = 0.2
+material = SubResource("m_metal")
+
+[sub_resource type="BoxMesh" id="bm52"]
+size = Vector3(0.4, 0.4, 0.4)
+material = SubResource("m_beacon")
+
+[sub_resource type="BoxMesh" id="bm53"]
+size = Vector3(0.4, 20, 0.4)
+material = SubResource("m_metal")
+
+[sub_resource type="BoxMesh" id="bm54"]
+size = Vector3(0.35, 0.35, 0.35)
+material = SubResource("m_beacon")
+
+[sub_resource type="StyleBoxFlat" id="box_style"]
+bg_color = Color(0.02, 0.02, 0.03, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.88, 0.82, 1)
+
+[sub_resource type="ShaderMaterial" id="film"]
+shader = ExtResource("23_film")
+
+[node name="Booth" type="Node3D"]
+script = ExtResource("1_booth")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 10, 0)
+light_color = Color(0.55, 0.62, 0.85, 1.0)
+light_energy = 0.15
+
+[node name="Room" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Floor" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.25)
+size = Vector3(4.2, 0.1, 3.7)
+material = SubResource("m_carpet")
+
+[node name="Ceiling" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, -0.25)
+size = Vector3(4.2, 0.1, 3.7)
+material = SubResource("m_ceiling")
+
+[node name="BackWall" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -2.05)
+size = Vector3(4.2, 2.7, 0.1)
+material = SubResource("m_wood")
+
+[node name="WindowHole" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -2.05)
+size = Vector3(2.2, 1.2, 0.4)
+material = SubResource("m_wood")
+operation = 2
+
+[node name="LeftWall" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 1.3, -0.25)
+size = Vector3(0.1, 2.7, 3.7)
+material = SubResource("m_wood")
+
+[node name="RightWall" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.3, -0.25)
+size = Vector3(0.1, 2.7, 3.7)
+material = SubResource("m_wood")
+
+[node name="FrontWall" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 1.55)
+size = Vector3(4.2, 2.7, 0.1)
+material = SubResource("m_wood")
+
+[node name="Door" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.99, 1.0, 0.6)
+size = Vector3(0.06, 2.0, 0.9)
+material = SubResource("m_door")
+
+[node name="ShelfLeft" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.77, -1.3)
+size = Vector3(0.6, 0.04, 0.45)
+material = SubResource("m_desk")
+
+[node name="ShelfRight" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.77, -1.3)
+size = Vector3(0.6, 0.04, 0.45)
+material = SubResource("m_desk")
+
+[node name="Desk" type="Node3D" parent="."]
+
+[node name="MixingBoard" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.852, -0.75)
+script = ExtResource("2_interactable")
+id = &"board"
+prompt = "Read a station ID"
+
+[node name="Model" parent="Desk/MixingBoard" instance=ExtResource("m_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.082, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/MixingBoard"]
+shape = SubResource("bs1")
+
+[node name="DeadAirMeter" type="Node3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8715, -0.985)
+
+[node name="Model" parent="Desk/DeadAirMeter" instance=ExtResource("m_meter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1015, 0)
+
+[node name="Bar" type="MeshInstance3D" parent="Desk/DeadAirMeter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.0005, 0.0245)
+mesh = SubResource("bm2")
+
+[node name="Phone" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.892, -0.72)
+script = ExtResource("2_interactable")
+id = &"phone"
+prompt = "Answer the phones"
+
+[node name="Model" parent="Desk/Phone" instance=ExtResource("m_lines")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.122, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/Phone"]
+shape = SubResource("bs3")
+
+[node name="Ringer" type="AudioStreamPlayer3D" parent="Desk/Phone"]
+stream = ExtResource("7_ring")
+bus = &"SFX"
+unit_size = 2.5
+max_db = 0.0
+
+[node name="CartMachine" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64, 0.92, -1.05)
+script = ExtResource("2_interactable")
+id = &"carts"
+prompt = "Play an ad"
+
+[node name="Model" parent="Desk/CartMachine" instance=ExtResource("m_carts")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/CartMachine"]
+shape = SubResource("bs4")
+
+[node name="TapeDeck" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 0.973, -1.02)
+script = ExtResource("2_interactable")
+id = &"tape_deck"
+prompt = "Use the tape deck"
+
+[node name="Model" parent="Desk/TapeDeck" instance=ExtResource("m_deck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.203, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/TapeDeck"]
+shape = SubResource("bs5")
+
+[node name="Rewind" type="AudioStreamPlayer3D" parent="Desk/TapeDeck"]
+stream = ExtResource("20_rewind")
+bus = &"SFX"
+unit_size = 2.0
+
+[node name="Binder" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.79, -0.5)
+script = ExtResource("2_interactable")
+id = &"binder"
+prompt = "Read the station rules"
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/Binder"]
+shape = SubResource("bs6")
+
+[node name="Closed" parent="Desk/Binder" instance=ExtResource("m_binder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.02, 0)
+
+[node name="Open" parent="Desk/Binder" instance=ExtResource("m_binder_open")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+visible = false
+
+[node name="Logbook" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.59, 0.781, -0.455)
+script = ExtResource("2_interactable")
+id = &"logbook"
+prompt = "Open the call log"
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/Logbook"]
+shape = SubResource("bs7")
+
+[node name="Notepad" parent="Desk/Logbook" instance=ExtResource("m_notepad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.011, 0)
+
+[node name="Log" parent="Desk/Logbook" instance=ExtResource("m_log")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.011, 0)
+visible = false
+
+[node name="Records" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.9635, -1.3)
+script = ExtResource("2_interactable")
+id = &"records"
+prompt = "Pick a record"
+
+[node name="Model" parent="Desk/Records" instance=ExtResource("m_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1735, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/Records"]
+shape = SubResource("bs8")
+
+[node name="Tuner" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.903, -1.3)
+script = ExtResource("2_interactable")
+id = &"dial"
+prompt = "Tune the dial"
+
+[node name="Model" parent="Desk/Tuner" instance=ExtResource("m_tuner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.113, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/Tuner"]
+shape = SubResource("bs9")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="DeskModel" parent="Props" instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.75)
+
+[node name="Mug" parent="Props" instance=ExtResource("m_mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.77, -0.45)
+
+[node name="MugDead" parent="Props" instance=ExtResource("m_mug_dead")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.77, -0.45)
+visible = false
+
+[node name="DonutBox" parent="Props" instance=ExtResource("m_donut")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.08, 0.77, -0.6)
+
+[node name="CoffeeJar" parent="Props" instance=ExtResource("m_jar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0.77, -0.84)
+
+[node name="Ashtray" parent="Props" instance=ExtResource("m_ashtray")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.77, -1.0)
+visible = false
+
+[node name="MicBoom" parent="Props" instance=ExtResource("m_micboom")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18250000000000005, 0.785, -0.8619999999999999)
+
+[node name="Lamp" parent="Props" instance=ExtResource("m_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.77, -0.98)
+
+[node name="WireMachine" type="StaticBody3D" parent="Desk" groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.4665, -0.6)
+script = ExtResource("2_interactable")
+id = &"wire"
+prompt = "Check the weather wire"
+
+[node name="Model" parent="Desk/WireMachine" instance=ExtResource("m_wire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4665, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Desk/WireMachine"]
+shape = SubResource("bs10")
+
+[node name="Lamp" type="MeshInstance3D" parent="Desk/WireMachine"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.19, 0.3435, 0.152)
+mesh = SubResource("wirelamp")
+
+[node name="Teletype" type="AudioStreamPlayer3D" parent="Desk/WireMachine"]
+stream = ExtResource("21_teletype")
+bus = &"SFX"
+unit_size = 2.5
+
+[node name="Decor" type="Node3D" parent="Desk"]
+
+[node name="Plant" type="Node3D" parent="Desk/Decor"]
+visible = false
+
+[node name="Pot" type="MeshInstance3D" parent="Desk/Decor/Plant"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.82, -0.4)
+mesh = SubResource("pot")
+
+[node name="Leaves" type="MeshInstance3D" parent="Desk/Decor/Plant"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.96, -0.4)
+mesh = SubResource("leaves")
+
+[node name="LavaLamp" type="Node3D" parent="Desk/Decor"]
+visible = false
+
+[node name="Glass" type="MeshInstance3D" parent="Desk/Decor/LavaLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0.92, -1.05)
+mesh = SubResource("lava")
+
+[node name="Glow" type="OmniLight3D" parent="Desk/Decor/LavaLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0.9700000000000001, -1.05)
+light_color = Color(1, 0.45, 0.1, 1.0)
+light_energy = 0.6
+omni_range = 1.0
+
+[node name="Poster" type="Node3D" parent="Desk/Decor"]
+visible = false
+
+[node name="Sheet" type="MeshInstance3D" parent="Desk/Decor/Poster"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.99, 1.6, -0.4)
+mesh = SubResource("bm11")
+
+[node name="Text" type="Label3D" parent="Desk/Decor/Poster"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.98, 1.62, -0.4)
+pixel_size = 0.0018
+text = "THE COLDWATER
+RAMBLERS
+
+Live at the
+County Fair"
+font_size = 48
+outline_size = 0
+modulate = Color(0.15, 0.08, 0.05, 1.0)
+
+[node name="Window" type="Node3D" parent="."]
+
+[node name="FrameTop" type="MeshInstance3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, -2.03)
+mesh = SubResource("bm12")
+
+[node name="Sill" type="MeshInstance3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, -1.98)
+mesh = SubResource("bm13")
+
+[node name="FrameL" type="MeshInstance3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.13, 1.45, -2.03)
+mesh = SubResource("bm14")
+
+[node name="FrameR" type="MeshInstance3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.13, 1.45, -2.03)
+mesh = SubResource("bm15")
+
+[node name="Mullion" type="MeshInstance3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -2.05)
+mesh = SubResource("bm16")
+
+[node name="Glass" type="MeshInstance3D" parent="Window"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -2.06)
+mesh = SubResource("bm17")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="Alive" type="Node3D" parent="Walls"]
+
+[node name="Dead" type="Node3D" parent="Walls"]
+visible = false
+
+[node name="OnAirSign" type="Node3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.32, -1.96)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/OnAirSign"]
+mesh = SubResource("bm18")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/OnAirSign"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.042)
+mesh = SubResource("q_sign_on_air_OnAirSign")
+
+[node name="Banner" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.995, 2.12, -1.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Banner"]
+mesh = SubResource("bm19")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Banner"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+mesh = SubResource("q_poster_banner_Banner")
+
+[node name="TeamPhoto" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.99, 1.62, -0.25)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/TeamPhoto"]
+mesh = SubResource("bm20")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/TeamPhoto"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+mesh = SubResource("q_poster_team_photo_TeamPhoto")
+
+[node name="Card1" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.998, 1.42, 0.35)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Card1"]
+mesh = SubResource("bm21")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Card1"]
+transform = Transform3D(0.99863, 0.052336, 0, -0.052336, 0.99863, 0, 0, 0, 1, 0, 0, 0.004)
+mesh = SubResource("q_poster_note_marge_Card1")
+
+[node name="Card2" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.998, 1.5, 0.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Card2"]
+mesh = SubResource("bm22")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Card2"]
+transform = Transform3D(0.997564, -0.0697565, 0, 0.0697565, 0.997564, 0, 0, 0, 1, 0, 0, 0.004)
+mesh = SubResource("q_poster_note_thanks_Card2")
+
+[node name="Card3" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.998, 1.38, 0.85)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Card3"]
+mesh = SubResource("bm23")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Card3"]
+transform = Transform3D(0.999391, 0.0348995, 0, -0.0348995, 0.999391, 0, 0, 0, 1, 0, 0, 0.004)
+mesh = SubResource("q_poster_note_best_Card3")
+
+[node name="PrintLeft" type="Node3D" parent="Walls/Alive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.78, -1.99)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Alive/PrintLeft"]
+mesh = SubResource("bm24")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Alive/PrintLeft"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+mesh = SubResource("q_poster_landscape_1_PrintLeft")
+
+[node name="NoteBack" type="Node3D" parent="Walls/Alive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.32, -1.998)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Alive/NoteBack"]
+mesh = SubResource("bm25")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Alive/NoteBack"]
+transform = Transform3D(0.99863, -0.052336, 0, 0.052336, 0.99863, 0, 0, 0, 1, 0, 0, 0.004)
+mesh = SubResource("q_poster_note_best_NoteBack")
+
+[node name="FairPoster" type="Node3D" parent="Walls/Dead"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.72, -1.995)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Dead/FairPoster"]
+mesh = SubResource("bm26")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Dead/FairPoster"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+mesh = SubResource("q_poster_county_fair_FairPoster")
+
+[node name="MiningSign" type="Node3D" parent="Walls/Dead"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.25, -1.995)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Dead/MiningSign"]
+mesh = SubResource("bm27")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Dead/MiningSign"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+mesh = SubResource("q_poster_mining_sign_MiningSign")
+
+[node name="PrintRight" type="Node3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.33, 1.82, -1.99)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/PrintRight"]
+mesh = SubResource("bm28")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/PrintRight"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+mesh = SubResource("q_poster_landscape_2_PrintRight")
+
+[node name="Calendar" type="Node3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 1.7, -1.998)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Calendar"]
+mesh = SubResource("bm29")
+
+[node name="Face" type="MeshInstance3D" parent="Walls/Calendar"]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+mesh = SubResource("q_poster_calendar_Calendar")
+
+[node name="Foam00" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.975, 1.55, -1.68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Foam00"]
+mesh = SubResource("bm30")
+
+[node name="Foam01" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.975, 1.55, -1.37)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Foam01"]
+mesh = SubResource("bm31")
+
+[node name="Foam02" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.975, 1.55, -1.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Foam02"]
+mesh = SubResource("bm32")
+
+[node name="Foam10" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.975, 1.86, -1.68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Foam10"]
+mesh = SubResource("bm33")
+
+[node name="Foam11" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.975, 1.86, -1.37)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Foam11"]
+mesh = SubResource("bm34")
+
+[node name="Foam12" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.975, 1.86, -1.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Foam12"]
+mesh = SubResource("bm35")
+
+[node name="CeilingFixture" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.57, -0.6)
+mesh = SubResource("bm36")
+
+[node name="DeskLamp" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1.1, 1.12, -0.93)
+light_color = Color(1, 0.68, 0.36, 1.0)
+light_energy = 9.0
+spot_range = 2.6
+spot_angle = 62.0
+spot_attenuation = 0.8
+shadow_enabled = true
+light_volumetric_fog_energy = 0.6
+
+[node name="LampBulbGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.16, -0.93)
+light_color = Color(1, 0.7, 0.4, 1.0)
+light_energy = 0.5
+omni_range = 1.2
+
+[node name="RoomFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.25, -0.15)
+light_color = Color(1, 0.76, 0.5, 1.0)
+light_energy = 0.55
+omni_range = 3.6
+
+[node name="ShelfGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.35, -1.1)
+light_color = Color(1, 0.6, 0.3, 1.0)
+light_energy = 0.5
+omni_range = 1.8
+
+[node name="OnAirGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -1.8)
+light_color = Color(1, 0.15, 0.1, 1.0)
+light_energy = 0.8
+omni_range = 1.8
+
+[node name="BoardGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.7)
+light_color = Color(1, 0.65, 0.25, 1.0)
+light_energy = 0.4
+omni_range = 1.0
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="Lot" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -60)
+mesh = SubResource("lot")
+
+[node name="LotMist" type="FogVolume" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -30)
+size = Vector3(70, 4, 56)
+material = SubResource("mist")
+
+[node name="StreetlightPole" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.25, -8)
+mesh = SubResource("bm37")
+
+[node name="StreetlightArm" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 4.5, -8)
+mesh = SubResource("bm38")
+
+[node name="StreetlightHead" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.44, -8)
+mesh = SubResource("bm39")
+
+[node name="StreetlightBulb" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.38, -8)
+mesh = SubResource("bm40")
+
+[node name="Streetlight" type="SpotLight3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.5, 4.35, -8)
+light_color = Color(1, 0.55, 0.2, 1.0)
+light_energy = 45.0
+spot_range = 12.0
+spot_angle = 55.0
+shadow_enabled = true
+light_volumetric_fog_energy = 2.5
+
+[node name="Pickup" type="Node3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -9.0)
+
+[node name="Cab" type="MeshInstance3D" parent="Outside/Pickup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -1.0)
+mesh = SubResource("bm41")
+
+[node name="Hood" type="MeshInstance3D" parent="Outside/Pickup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -2.3)
+mesh = SubResource("bm42")
+
+[node name="Bed" type="MeshInstance3D" parent="Outside/Pickup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.9)
+mesh = SubResource("bm43")
+
+[node name="Wheel1" type="MeshInstance3D" parent="Outside/Pickup"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.85, 0.35, -2.2)
+mesh = SubResource("wheel")
+
+[node name="Wheel2" type="MeshInstance3D" parent="Outside/Pickup"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.85, 0.35, -2.2)
+mesh = SubResource("wheel")
+
+[node name="Wheel3" type="MeshInstance3D" parent="Outside/Pickup"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.85, 0.35, 1.2)
+mesh = SubResource("wheel")
+
+[node name="Wheel4" type="MeshInstance3D" parent="Outside/Pickup"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.85, 0.35, 1.2)
+mesh = SubResource("wheel")
+
+[node name="House" type="Node3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -26)
+
+[node name="Walls" type="MeshInstance3D" parent="Outside/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("bm44")
+
+[node name="Roof" type="MeshInstance3D" parent="Outside/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+mesh = SubResource("roof")
+
+[node name="Porch" type="MeshInstance3D" parent="Outside/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.15, 3.0)
+mesh = SubResource("bm45")
+
+[node name="Door" type="MeshInstance3D" parent="Outside/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.1, 2.51)
+mesh = SubResource("bm46")
+
+[node name="WindowL" type="MeshInstance3D" parent="Outside/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.6, 2.51)
+mesh = SubResource("bm47")
+
+[node name="PorchLight" type="OmniLight3D" parent="Outside/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.3, 3.2)
+light_color = Color(1, 0.72, 0.4, 1.0)
+light_energy = 6.0
+omni_range = 6.0
+light_volumetric_fog_energy = 1.5
+
+[node name="TVGlow" type="OmniLight3D" parent="Outside/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.4, 2.0)
+light_color = Color(0.5, 0.65, 1.0, 1.0)
+light_energy = 1.2
+omni_range = 3.0
+
+[node name="Hills" type="Node3D" parent="Outside"]
+
+[node name="Hill1" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 10.0, -95)
+mesh = SubResource("hill0")
+
+[node name="Hill2" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 14.0, -110)
+mesh = SubResource("hill1")
+
+[node name="Hill3" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 8.0, -95)
+mesh = SubResource("hill2")
+
+[node name="TownLight1" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.8, -78)
+mesh = SubResource("bm48")
+
+[node name="TownLight2" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 1.7000000000000002, -80)
+mesh = SubResource("bm48")
+
+[node name="TownLight3" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 2.6, -82)
+mesh = SubResource("bm48")
+
+[node name="TownLight4" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.8, -84)
+mesh = SubResource("bm48")
+
+[node name="TownLight5" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.7000000000000002, -78)
+mesh = SubResource("bm48")
+
+[node name="TownLight6" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 2.6, -80)
+mesh = SubResource("bm48")
+
+[node name="TownLight7" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.8, -82)
+mesh = SubResource("bm48")
+
+[node name="TownLight8" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.7000000000000002, -84)
+mesh = SubResource("bm48")
+
+[node name="TownLight9" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.6, -78)
+mesh = SubResource("bm48")
+
+[node name="TownLight10" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.8, -80)
+mesh = SubResource("bm48")
+
+[node name="TownLight11" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1.7000000000000002, -82)
+mesh = SubResource("bm48")
+
+[node name="TownLight12" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.6, -84)
+mesh = SubResource("bm48")
+
+[node name="TownLight13" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.8, -78)
+mesh = SubResource("bm48")
+
+[node name="TownLight14" type="MeshInstance3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.7000000000000002, -80)
+mesh = SubResource("bm48")
+
+[node name="Headframe" type="Node3D" parent="Outside/Hills"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 10, -92)
+
+[node name="LegL" type="MeshInstance3D" parent="Outside/Hills/Headframe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 4, 0)
+mesh = SubResource("bm49")
+
+[node name="LegR" type="MeshInstance3D" parent="Outside/Hills/Headframe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 4, 0)
+mesh = SubResource("bm50")
+
+[node name="Brace" type="MeshInstance3D" parent="Outside/Hills/Headframe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+mesh = SubResource("bm51")
+
+[node name="Wheel" type="MeshInstance3D" parent="Outside/Hills/Headframe"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 8.3, 0)
+mesh = SubResource("sheave")
+
+[node name="MineLight" type="MeshInstance3D" parent="Outside/Hills/Headframe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.8, 0)
+mesh = SubResource("bm52")
+
+[node name="Tower" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 10, -38)
+mesh = SubResource("bm53")
+
+[node name="TowerBeaconBulb" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 20.2, -38)
+mesh = SubResource("bm54")
+
+[node name="TowerBeacon" type="OmniLight3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 20.3, -38)
+light_color = Color(1, 0.1, 0.1, 1.0)
+light_energy = 4.0
+omni_range = 8.0
+
+[node name="Player" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.35)
+
+[node name="Camera" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 0, 0)
+script = ExtResource("3_camera")
+fov = 70.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Prompt" type="Label" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -80.0
+offset_right = 300.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.9, 0.7, 1.0)
+
+[node name="Log" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 500.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 0.8)
+
+[node name="PhoneSystem" type="Node" parent="." node_paths=PackedStringArray("dialogue", "ringer", "handset", "panel_model")]
+script = ExtResource("5_phone")
+dialogue = NodePath("../HUD/DialogueBox")
+ringer = NodePath("../Desk/Phone/Ringer")
+handset = NodePath("Handset")
+panel_model = NodePath("../Desk/Phone/Model")
+
+[node name="Handset" type="AudioStreamPlayer" parent="PhoneSystem"]
+stream = ExtResource("9_handset")
+bus = &"SFX"
+
+[node name="DialogueBox" type="PanelContainer" parent="HUD"]
+script = ExtResource("4_dialogue")
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 160.0
+offset_top = -210.0
+offset_right = -160.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("box_style")
+
+[node name="Margin" type="MarginContainer" parent="HUD/DialogueBox"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/DialogueBox/Margin"]
+
+[node name="Name" type="Label" parent="HUD/DialogueBox/Margin/VBox"]
+theme_override_font_sizes/font_size = 18
+
+[node name="Text" type="Label" parent="HUD/DialogueBox/Margin/VBox"]
+size_flags_vertical = 3
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 24
+
+[node name="Hint" type="Label" parent="HUD/DialogueBox/Margin/VBox"]
+text = "v"
+horizontal_alignment = 2
+modulate = Color(1, 1, 1, 0.5)
+theme_override_font_sizes/font_size = 14
+
+[node name="BlipPhone" type="AudioStreamPlayer" parent="HUD/DialogueBox"]
+stream = ExtResource("8_blip")
+bus = &"Phone"
+volume_db = -6.0
+
+[node name="BlipRoom" type="AudioStreamPlayer" parent="HUD/DialogueBox"]
+stream = ExtResource("8_blip")
+bus = &"SFX"
+volume_db = -10.0
+
+[node name="PhonePanel" type="PanelContainer" parent="HUD" node_paths=PackedStringArray("phone")]
+script = ExtResource("6_panel")
+phone = NodePath("../../PhoneSystem")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -175.0
+offset_right = 340.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("box_style")
+
+[node name="Margin" type="MarginContainer" parent="HUD/PhonePanel"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="HUD/PhonePanel/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/PhonePanel/Margin/VBox"]
+text = "KVLT 1340  -  PHONE LINES"
+theme_override_font_sizes/font_size = 20
+
+[node name="Lines" type="VBoxContainer" parent="HUD/PhonePanel/Margin/VBox"]
+theme_override_constants/separation = 8
+
+[node name="Close" type="Button" parent="HUD/PhonePanel/Margin/VBox"]
+text = "Close (Esc)"
+size_flags_horizontal = 8
+
+[node name="Broadcast" type="Node" parent="." node_paths=PackedStringArray("phone", "dialogue", "music", "meter_bar")]
+script = ExtResource("11_broadcast")
+phone = NodePath("../PhoneSystem")
+dialogue = NodePath("../HUD/DialogueBox")
+music = NodePath("Music")
+meter_bar = NodePath("../Desk/DeadAirMeter/Bar")
+
+[node name="Music" type="AudioStreamPlayer" parent="Broadcast"]
+stream = ExtResource("15_music")
+bus = &"Music"
+
+[node name="Money" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 74.0
+offset_right = -16.0
+offset_bottom = 100.0
+grow_horizontal = 0
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.55, 0.85, 0.45, 1.0)
+
+[node name="NowPlaying" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -520.0
+offset_top = 48.0
+offset_right = -16.0
+offset_bottom = 74.0
+grow_horizontal = 0
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="RecordPanel" type="PanelContainer" parent="HUD"]
+script = ExtResource("12_picker")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -210.0
+offset_right = 340.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("box_style")
+title = "RECORD CRATE"
+
+[node name="CartPanel" type="PanelContainer" parent="HUD"]
+script = ExtResource("12_picker")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -150.0
+offset_right = 340.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("box_style")
+title = "AD CARTRIDGES"
+
+[node name="BinderPanel" type="PanelContainer" parent="HUD"]
+script = ExtResource("13_binder")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -230.0
+offset_right = 300.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LogbookPanel" type="PanelContainer" parent="HUD"]
+script = ExtResource("14_logbook")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -260.0
+offset_right = 360.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Tapes" type="Node" parent="." node_paths=PackedStringArray("phone", "dialogue", "director", "rewind_sound")]
+script = ExtResource("17_tapes")
+phone = NodePath("../PhoneSystem")
+dialogue = NodePath("../HUD/DialogueBox")
+director = NodePath("../NightDirector")
+rewind_sound = NodePath("../Desk/TapeDeck/Rewind")
+
+[node name="Wire" type="Node" parent="." node_paths=PackedStringArray("director", "broadcast", "teletype", "lamp")]
+script = ExtResource("18_wire")
+director = NodePath("../NightDirector")
+broadcast = NodePath("../Broadcast")
+teletype = NodePath("../Desk/WireMachine/Teletype")
+lamp = NodePath("../Desk/WireMachine/Lamp")
+
+[node name="DialPanel" type="PanelContainer" parent="HUD" node_paths=PackedStringArray("director")]
+script = ExtResource("16_dial")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -170.0
+offset_right = 360.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("box_style")
+director = NodePath("../../NightDirector")
+
+[node name="TapePanel" type="PanelContainer" parent="HUD"]
+script = ExtResource("12_picker")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -180.0
+offset_right = 340.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("box_style")
+title = "TAPE DECK  -  TONIGHT'S CALLS"
+
+[node name="WirePanel" type="PanelContainer" parent="HUD" node_paths=PackedStringArray("wire")]
+script = ExtResource("19_wirepanel")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = -250.0
+offset_right = 330.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+wire = NodePath("../../Wire")
+
+[node name="NightDirector" type="Node" parent="." node_paths=PackedStringArray("phone")]
+script = ExtResource("10_director")
+phone = NodePath("../PhoneSystem")
+
+[node name="Clock" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 48.0
+grow_horizontal = 0
+horizontal_alignment = 2
+text = "12:00 AM"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.25, 0.2, 1.0)
+
+[node name="Thought" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 70.0
+offset_right = 400.0
+offset_bottom = 110.0
+grow_horizontal = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.85, 0.82, 0.75, 1.0)
+
+[node name="ShiftOverlay" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Text" type="Label" parent="HUD/ShiftOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1.0)
+
+[node name="ShopPanel" type="PanelContainer" parent="HUD"]
+script = ExtResource("22_shop")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -300.0
+offset_right = 380.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Post" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Film" type="ColorRect" parent="Post"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("film")

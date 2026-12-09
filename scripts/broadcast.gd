@@ -1,0 +1,328 @@
+class_name Broadcast
+extends Node
+## Tracks what is going out over the air right now: a song, an ad, the host
+## talking, a caller, or nothing at all (dead air). Runs the dead-air meter on
+## the desk and breaks the "no dead air" rule when silence lasts too long.
+
+enum Content { NONE, SONG, AD, TALK }
+
+signal now_playing_changed(text: String)
+signal dead_air_limit_reached
+## An ad played all the way through; `amount` is what it paid (0 if already paid tonight).
+signal ad_completed(ad: Dictionary, amount: int)
+signal ad_jammed
+signal ad_lost(ad: Dictionary)
+
+const STATION_ID := [
+	{ "speaker": "host", "text": "You're listening to KVLT 1340 AM, the Voice of the Valley." },
+	{ "speaker": "host", "text": "It's {time}. Stay with us." },
+]
+## Songs and ads without their own "file" fall back to the placeholder tape;
+## ads are sped up so they sound different from songs.
+const AD_PITCH := 1.4
+## Record surface noise under every song, and an occasional skip, so any song
+## (even a clean modern recording) sounds like it's coming off old vinyl.
+const CRACKLE_PATH := "res://audio/sfx/vinyl_crackle.wav"
+const SKIP_PATH := "res://audio/sfx/record_skip.wav"
+const CRACKLE_DB := -14.0
+## Seconds between skips while a song plays (random in this range).
+const SKIP_EVERY := Vector2(35.0, 80.0)
+
+@export var phone: PhoneSystem
+@export var dialogue: DialogueBox
+@export var music: AudioStreamPlayer
+@export var meter_bar: MeshInstance3D
+
+## Set by the booth when the shift starts; no dead air is counted before that.
+var enabled: bool = false
+var dead_air_limit: float = 15.0
+var dead_air: float = 0.0
+var content: Content = Content.NONE
+
+## Tonight's ad difficulty, from the night file's "ads" block (see apply_ad_settings).
+var pay_multiplier: float = 1.0
+var length_multiplier: float = 1.0
+var jam_chance: float = 0.0
+var jam_window: float = 5.0
+## True while a cart is jammed and waiting for the player to fix it.
+var jammed: bool = false
+
+var _ad: Dictionary = {}
+var _jam_at: float = -1.0      # seconds left on the ad when it will jam; -1 = it won't
+var _jam_timer: float = 0.0
+var _paid_tonight: Dictionary = {}
+
+var _title: String = ""
+var _remaining: float = 0.0
+var _placeholder: AudioStream
+var _crackle: AudioStreamPlayer
+var _skip: AudioStreamPlayer
+var _skip_in: float = 0.0
+var _song: Dictionary = {}
+var _broke_rule: bool = false
+var _last_text: String = ""
+var _meter_mat: StandardMaterial3D
+var _bar_width: float = 0.44
+var _bar_x: float = 0.0
+var _blink: float = 0.0
+
+
+func _ready() -> void:
+	_placeholder = music.stream
+	_crackle = _make_player(CRACKLE_PATH, CRACKLE_DB)
+	_crackle.finished.connect(_on_crackle_finished)
+	_skip = _make_player(SKIP_PATH, -6.0)
+	_meter_mat = StandardMaterial3D.new()
+	_meter_mat.emission_enabled = true
+	meter_bar.material_override = _meter_mat
+	_bar_x = meter_bar.position.x
+	if meter_bar.mesh is BoxMesh:
+		_bar_width = (meter_bar.mesh as BoxMesh).size.x
+	phone.line_changed.connect(_on_line_changed)
+	music.finished.connect(_on_music_finished)
+
+
+# ---------- what the player can put on air ----------
+
+func play_song(song: Dictionary) -> bool:
+	if caller_on_air():
+		return false
+	var stream := _stream_for(song)
+	# A real recording plays to its end; the placeholder tape loops for "length".
+	var length := stream.get_length() if stream != _placeholder else float(song.get("length", 45))
+	_start(Content.SONG, "%s  -  %s" % [song.get("title", "?"), song.get("artist", "?")],
+			length, 1.0, stream)
+	_song = song
+	_crackle.play()
+	_skip_in = randf_range(SKIP_EVERY.x, SKIP_EVERY.y)
+	GameState.record_song(song.get("id", ""))
+	return true
+
+
+func apply_ad_settings(settings: Dictionary) -> void:
+	pay_multiplier = float(settings.get("pay_multiplier", 1.0))
+	length_multiplier = float(settings.get("length_multiplier", 1.0))
+	jam_chance = float(settings.get("jam_chance", 0.0))
+	jam_window = float(settings.get("jam_window", 5.0))
+	if GameState.owns("fresh_carts"):
+		jam_chance *= 0.5
+
+
+func play_ad(ad: Dictionary) -> bool:
+	if caller_on_air():
+		return false
+	var length := float(ad.get("length", 15)) * length_multiplier
+	var stream := _stream_for(ad)
+	# Later nights stretch the spots: the jingle loops until the time is up.
+	_start(Content.AD, "AD: %s" % ad.get("title", "?"), length,
+			AD_PITCH if stream == _placeholder else 1.0, stream)
+	_ad = ad
+	# Decide now whether this cart will jam, and when: somewhere in the middle half.
+	_jam_at = randf_range(0.25, 0.75) * length if randf() < jam_chance else -1.0
+	return true
+
+
+## The player clicked the cart machine while it was jammed: the ad carries on.
+func fix_jam() -> void:
+	if not jammed:
+		return
+	jammed = false
+	music.play()
+
+
+func ad_pay(ad: Dictionary) -> int:
+	return int(round(float(ad.get("pays", 0)) * pay_multiplier))
+
+
+func station_id(time_text: String) -> void:
+	var lines: Array = []
+	for line in STATION_ID:
+		var copy: Dictionary = line.duplicate()
+		copy["text"] = String(copy["text"]).format({"time": time_text})
+		lines.append(copy)
+	await talk("Station ID", lines)
+
+
+## Puts the host's voice on air (station IDs, weather bulletins). Returns false
+## if it can't right now because a caller is on air or someone is already talking.
+func talk(title: String, lines: Array) -> bool:
+	if caller_on_air() or dialogue.is_active():
+		return false
+	_stop()  # talking over a song: the song stops, like a real DJ break
+	content = Content.TALK
+	_title = title
+	await dialogue.play(lines, false)
+	if content == Content.TALK:
+		_stop()
+	return true
+
+
+func can_talk() -> bool:
+	return not caller_on_air() and not dialogue.is_active()
+
+
+func caller_on_air() -> bool:
+	return PhoneSystem.LineState.ON_AIR in phone.states
+
+
+func is_live() -> bool:
+	# A jammed cart is silent, so it doesn't count as being on air.
+	return (content != Content.NONE and not jammed) or caller_on_air()
+
+
+# ---------- internals ----------
+
+func _start(kind: Content, title: String, length: float, pitch: float, stream: AudioStream = null) -> void:
+	content = kind
+	_title = title
+	_remaining = length
+	music.stream = stream if stream else _placeholder
+	music.pitch_scale = pitch
+	music.play()
+
+
+## The song's or ad's own audio ("file" in songs.json / ads.json), or the
+## placeholder tape if it has none or the file is missing.
+func _stream_for(item: Dictionary) -> AudioStream:
+	var path: String = item.get("file", "")
+	if path != "" and ResourceLoader.exists(path):
+		return load(path)
+	return _placeholder
+
+
+func _make_player(path: String, db: float) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = load(path)
+	p.bus = &"Music"
+	p.volume_db = db
+	add_child(p)
+	return p
+
+
+func _on_crackle_finished() -> void:
+	if content == Content.SONG:
+		_crackle.play()   # the crackle file is a short loop
+
+
+## The needle jumps: a click, and the song drops out for a moment.
+func _record_skip() -> void:
+	_skip.play()
+	music.stream_paused = true
+	await get_tree().create_timer(randf_range(0.08, 0.18)).timeout
+	music.stream_paused = false
+
+
+func _stop() -> void:
+	content = Content.NONE
+	_title = ""
+	_ad = {}
+	_song = {}
+	_crackle.stop()
+	music.stream_paused = false
+	jammed = false
+	music.stop()
+
+
+func _jam() -> void:
+	_jam_at = -1.0  # a cart jams at most once
+	jammed = true
+	_jam_timer = jam_window
+	music.stop()
+	ad_jammed.emit()
+
+
+func _finish() -> void:
+	var ad := _ad
+	var was_ad := content == Content.AD
+	_stop()
+	if not was_ad:
+		return
+	# Each sponsor pays once per night, so the same ad can't be looped for money.
+	var id: String = ad.get("id", "")
+	var amount := 0 if _paid_tonight.has(id) else ad_pay(ad)
+	_paid_tonight[id] = true
+	if amount > 0:
+		GameState.add_money(amount)
+	ad_completed.emit(ad, amount)
+
+
+func paid_tonight(ad_id: String) -> bool:
+	return _paid_tonight.has(ad_id)
+
+
+func _on_line_changed(_line: int, state: PhoneSystem.LineState) -> void:
+	# Putting a caller on air cuts whatever was playing.
+	if state == PhoneSystem.LineState.ON_AIR and content in [Content.SONG, Content.AD]:
+		_stop()
+
+
+func _on_music_finished() -> void:
+	# The placeholder tape (and the ad jingles) loop until the item's time is up.
+	if content in [Content.SONG, Content.AD] and not jammed:
+		music.play()
+
+
+func _process(delta: float) -> void:
+	if content == Content.AD and jammed:
+		_jam_timer -= delta
+		if _jam_timer <= 0.0:
+			var lost := _ad
+			_stop()
+			ad_lost.emit(lost)
+	elif content in [Content.SONG, Content.AD]:
+		_remaining -= delta
+		if content == Content.SONG and _song.get("skips", true):
+			_skip_in -= delta
+			if _skip_in <= 0.0:
+				_skip_in = randf_range(SKIP_EVERY.x, SKIP_EVERY.y)
+				_record_skip()
+		if content == Content.AD and _jam_at >= 0.0 and _remaining <= _jam_at:
+			_jam()
+		elif _remaining <= 0.0:
+			_finish()
+
+	if enabled and not is_live():
+		dead_air += delta
+		if dead_air >= dead_air_limit and not _broke_rule:
+			_broke_rule = true  # one penalty per silence, not one per frame
+			GameState.add_static(1, "dead air")
+			dead_air_limit_reached.emit()
+	else:
+		dead_air = 0.0
+		_broke_rule = false
+
+	_update_meter(delta)
+	_update_text()
+
+
+func _update_meter(delta: float) -> void:
+	_blink += delta
+	var f := clampf(dead_air / dead_air_limit, 0.0, 1.0)
+	# Scale the bar from its left edge: shrink it, then shift it left by half the lost width.
+	meter_bar.scale.x = maxf(f, 0.001)
+	meter_bar.position.x = _bar_x - (1.0 - f) * _bar_width / 2.0
+	var color := Color(0.2, 0.9, 0.3).lerp(Color(1.0, 0.6, 0.1), f)
+	if f >= 1.0:
+		color = Color(1.0, 0.1, 0.08)
+	_meter_mat.albedo_color = color.darkened(0.4)
+	_meter_mat.emission = color
+	var flashing := f >= 1.0 and fmod(_blink, 0.4) < 0.2
+	_meter_mat.emission_energy_multiplier = 0.2 if flashing else 1.5 + f * 1.5
+
+
+func _update_text() -> void:
+	var text := ""
+	if jammed:
+		text = "CART JAMMED!  Fix it: %d s" % int(ceil(_jam_timer))
+	elif caller_on_air():
+		text = "ON AIR: CALLER"
+	elif content == Content.TALK:
+		text = "ON AIR: " + _title
+	elif content != Content.NONE:
+		var secs := int(ceil(_remaining))
+		text = "%s   %d:%02d" % [_title, int(secs / 60.0), secs % 60]
+	elif enabled:
+		text = "DEAD AIR  %d s" % int(dead_air)
+	if text != _last_text:
+		_last_text = text
+		now_playing_changed.emit(text)

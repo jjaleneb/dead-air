@@ -1,0 +1,430 @@
+extends Node3D
+## Root of the booth scene. Connects the systems to each other and to the HUD:
+## desk objects -> panels and actions, phone -> GameState and logbook,
+## night director -> clock/thoughts, broadcast -> now-playing text,
+## and runs the start-of-night and end-of-night screens.
+
+const SONGS_PATH := "res://data/songs.json"
+const ADS_PATH := "res://data/ads.json"
+const OUTCOME_WORDS := { "aired": "put on air", "hung_up": "hung up", "missed": "missed" }
+## Dev tool: if this file exists (and says "enabled": true), the game takes
+## screenshots from fixed camera angles into _captures/ and quits.
+const CAPTURE_REQUEST := "res://_captures/request.json"
+
+@onready var camera: SeatedCamera = $Player/Camera
+@onready var phone: PhoneSystem = $PhoneSystem
+@onready var director: NightDirector = $NightDirector
+@onready var broadcast: Broadcast = $Broadcast
+@onready var dialogue: DialogueBox = $HUD/DialogueBox
+@onready var phone_panel: PhonePanel = $HUD/PhonePanel
+@onready var record_panel: PickerPanel = $HUD/RecordPanel
+@onready var cart_panel: PickerPanel = $HUD/CartPanel
+@onready var binder_panel: BinderPanel = $HUD/BinderPanel
+@onready var logbook_panel: LogbookPanel = $HUD/LogbookPanel
+@onready var dial_panel: DialPanel = $HUD/DialPanel
+@onready var tape_panel: PickerPanel = $HUD/TapePanel
+@onready var wire_panel: WirePanel = $HUD/WirePanel
+@onready var tapes: TapeDeck = $Tapes
+@onready var shop_panel: ShopPanel = $HUD/ShopPanel
+@onready var money_label: Label = $HUD/Money
+@onready var lamp_model: Node3D = $Props/Lamp
+@onready var decor_root: Node3D = $Desk/Decor
+@onready var prompt_label: Label = $HUD/Prompt
+@onready var log_label: Label = $HUD/Log
+@onready var clock_label: Label = $HUD/Clock
+@onready var now_playing_label: Label = $HUD/NowPlaying
+@onready var thought_label: Label = $HUD/Thought
+@onready var overlay: ColorRect = $HUD/ShiftOverlay
+@onready var overlay_label: Label = $HUD/ShiftOverlay/Text
+
+var songs: Array = []
+var ads: Array = []
+var _pause: PauseMenu
+@onready var _film: ShaderMaterial = $Post/Film.material
+var _panels: Array[UIPanel] = []
+var _thought_tween: Tween
+
+
+func _ready() -> void:
+	prompt_label.text = ""
+	log_label.text = ""
+	now_playing_label.text = ""
+	thought_label.modulate.a = 0.0
+	_style_hud()
+	songs = _load_array(SONGS_PATH)
+	ads = _load_array(ADS_PATH)
+	_panels = [phone_panel, record_panel, cart_panel, binder_panel, logbook_panel,
+			dial_panel, tape_panel, wire_panel]
+
+	camera.hovered_changed.connect(_on_hovered_changed)
+	for node in get_tree().get_nodes_in_group("interactable"):
+		(node as Interactable).interacted.connect(_on_interacted)
+	phone.call_ended.connect(_on_call_ended)
+	director.clock_changed.connect(func(text): clock_label.text = text)
+	director.thought.connect(_show_thought)
+	director.shift_ended.connect(_on_shift_ended)
+	broadcast.now_playing_changed.connect(_on_now_playing_changed)
+	broadcast.dead_air_limit_reached.connect(
+			func(): _show_thought("Dead air. The binder was pretty clear about that."))
+	record_panel.picked.connect(broadcast.play_song)
+	cart_panel.picked.connect(broadcast.play_ad)
+	tape_panel.picked.connect(tapes.play)
+	director.wire_received.connect(func(_b): _show_thought("The wire's printing something."))
+	broadcast.ad_completed.connect(_on_ad_completed)
+	broadcast.ad_jammed.connect(func(): _show_thought("The cart's jammed! Click the cart machine, quick."))
+	broadcast.ad_lost.connect(func(ad): _show_thought("Lost the %s spot. No pay for that one." % ad.get("title", "")))
+	shop_panel.bought.connect(_on_bought)
+
+	_light_up_models()
+	_pause = PauseMenu.new()
+	add_child(_pause)
+	Settings.changed.connect(_apply_settings)
+	GameState.static_changed.connect(_on_static_changed)
+	_apply_settings()
+	_begin_night()
+	if OS.is_debug_build() and FileAccess.file_exists(CAPTURE_REQUEST):
+		_run_captures()
+
+
+func _begin_night() -> void:
+	var n := GameState.night
+	if not director.start_night(n):
+		_show_overlay("That's all the nights so far.\n\nMore shifts coming soon.\n\n(F8 restarts from night 1)")
+		return
+	broadcast.dead_air_limit = float(director.data.get("dead_air_limit", 15))
+	broadcast.apply_ad_settings(director.data.get("ads", {}))
+	GameState.earned_tonight = 0
+	_apply_night_props(n)
+	_apply_decor()
+	_update_money()
+	var opening := _find(songs, director.data.get("opening_song", ""))
+	if not opening.is_empty():
+		broadcast.play_song(opening)   # the previous host left a record spinning
+	# Black screen with the night title, then fade into the booth.
+	_show_overlay("NIGHT %d\n\n12:00 AM" % n)
+	await get_tree().create_timer(2.0).timeout
+	var fade := create_tween()
+	fade.tween_property(overlay, "modulate:a", 0.0, 1.5)
+	fade.tween_callback(overlay.hide)
+	broadcast.enabled = true
+
+
+func _on_shift_ended(n: int) -> void:
+	broadcast.enabled = false
+	_close_panels()
+	_show_overlay("5:00 AM\n\nNight %d complete." % n, 2.0)
+	await get_tree().create_timer(3.0).timeout
+	# Spend the night's ad money before the next shift. The catalog sits above the
+	# black overlay; closing it (its button or Esc) starts the next night.
+	shop_panel.open()
+	await shop_panel.closed
+	GameState.advance_night()   # also saves
+	get_tree().reload_current_scene()
+
+
+# ---------- desk interactions ----------
+
+func _on_interacted(id: StringName) -> void:
+	match id:
+		&"phone":
+			_open(phone_panel)
+		&"records":
+			_close_panels()
+			record_panel.open_with(_available_songs(),
+					func(s): return "%s  -  %s   (%d s)" % [s.title, s.artist, int(s.length)],
+					not broadcast.caller_on_air())
+		&"carts":
+			if broadcast.jammed:
+				broadcast.fix_jam()   # clicking a jammed machine re-seats the cart
+				_show_thought("Got it. Back on.")
+				return
+			_close_panels()
+			cart_panel.open_with(ads, _ad_label, not broadcast.caller_on_air())
+		&"binder":
+			_close_panels()
+			binder_panel.open_with(director.rules(), director.night)
+		&"logbook":
+			_close_panels()
+			logbook_panel.open_with(GameState.logbook)
+		&"board":
+			_close_panels()
+			broadcast.station_id(director.clock_text())
+		&"dial":
+			_open(dial_panel)
+		&"tape_deck":
+			_close_panels()
+			tape_panel.open_with(tapes.recordings,
+					func(r): return "%s   %s" % [r.time, _speaker_name(r.call.get("speaker", ""))],
+					tapes.can_play(),
+					"Someone's talking. Wait until they're done.",
+					"No calls recorded yet. Put someone on air first.")
+		&"wire":
+			_open(wire_panel)
+		_:
+			_show_thought("Not now. I'll figure that out later.")
+
+
+func _open(panel: UIPanel) -> void:
+	_close_panels()
+	panel.open()
+
+
+func _close_panels() -> void:
+	# Only one panel at a time, so they never stack on top of each other.
+	for p in _panels:
+		p.close()
+
+
+func _speaker_name(speaker: String) -> String:
+	return dialogue.speakers.get(speaker, {}).get("name", "Caller")
+
+
+func _on_call_ended(call_id: String, outcome: String, speaker: String) -> void:
+	GameState.record_call(call_id, outcome)
+	var who := _speaker_name(speaker)
+	# You only learn who rang if you picked up; a missed call is just "Unknown".
+	if outcome == "missed":
+		who = "Unknown caller"
+	GameState.add_log_entry(director.clock_text(), "%s, %s" % [who, OUTCOME_WORDS.get(outcome, outcome)])
+	print("Call ended: ", call_id, " -> ", outcome)
+
+
+func _ad_label(ad: Dictionary) -> String:
+	var length := int(float(ad.length) * broadcast.length_multiplier)
+	var pay := "paid" if broadcast.paid_tonight(ad.id) else "pays $%d" % broadcast.ad_pay(ad)
+	return "%s   (%d s, %s)" % [ad.title, length, pay]
+
+
+func _on_bought(_item: Dictionary) -> void:
+	_apply_decor()
+	_update_money()
+
+
+func _on_ad_completed(ad: Dictionary, amount: int) -> void:
+	if amount > 0:
+		_show_thought("+$%d from %s." % [amount, ad.get("title", "the sponsor")])
+	else:
+		_show_thought("They already paid for that spot tonight.")
+	_update_money()
+
+
+## Songs on the shelf: the extra ones need the second record crate.
+func _available_songs() -> Array:
+	return songs.filter(func(s): return not s.has("requires") or GameState.owns(s.requires))
+
+
+## Shows bought decor in the booth and applies the equipped lamp shade colour.
+## The lamp model's shade has its own material (DA_lampshade), so only the shade
+## changes colour, not the brass neck and base.
+func _apply_decor() -> void:
+	for child in decor_root.get_children():
+		child.visible = GameState.owns(child.name.to_snake_case())
+	var shade_id: String = GameState.equipped.get("lamp_shade", "")
+	var shade_mat: StandardMaterial3D = null
+	for item in shop_panel.items:
+		if item.id == shade_id and item.has("color"):
+			shade_mat = StandardMaterial3D.new()
+			shade_mat.albedo_color = Color(item.color[0], item.color[1], item.color[2])
+			shade_mat.roughness = 0.45
+	_override_surfaces(lamp_model, "DA_lampshade", shade_mat)
+
+
+## The desk slowly changes with the town (moodboards: alive, slipping, dead).
+func _apply_night_props(n: int) -> void:
+	var dead := n >= 5
+	$Desk/Binder/Closed.visible = not dead
+	$Desk/Binder/Open.visible = dead
+	$Desk/Logbook/Notepad.visible = not dead
+	$Desk/Logbook/Log.visible = dead
+	$Props/Mug.visible = not dead
+	$Props/MugDead.visible = dead
+	$Props/DonutBox.visible = n <= 3
+	$Props/CoffeeJar.visible = not dead
+	$Props/Ashtray.visible = n >= 3
+	$Walls/Alive.visible = not dead
+	$Walls/Dead.visible = dead
+
+
+## Meter faces, the tuner dial and the lamp bulb are exported unlit; light them here
+## so their glow can be tuned in one place (and switched off later in the story).
+func _light_up_models() -> void:
+	var amber := _glow_material(Color(1.0, 0.72, 0.38), Color(1.0, 0.6, 0.22), 1.1)
+	_override_surfaces($Desk/MixingBoard/Model, "DA_meter_face", amber)
+	_override_surfaces($Desk/TapeDeck/Model, "DA_meter_face", amber)
+	_override_surfaces($Desk/TapeDeck/Model, "DA_amber_lamp", _glow_material(Color(1, 0.55, 0.15), Color(1, 0.5, 0.12), 2.5))
+	_override_surfaces($Desk/Tuner/Model, "DA_meter_face", amber)
+	_override_surfaces($Desk/Tuner/Model, "DA_dial", _glow_material(Color(1.0, 0.7, 0.35), Color(1.0, 0.55, 0.2), 1.4))
+	_override_surfaces(lamp_model, "DA_bulb", _glow_material(Color(1, 0.9, 0.7), Color(1, 0.8, 0.5), 4.0))
+
+
+static func _glow_material(albedo: Color, emission: Color, energy: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = albedo
+	mat.emission_enabled = true
+	mat.emission = emission
+	mat.emission_energy_multiplier = energy
+	return mat
+
+
+## Sets (or clears, with null) the override on every surface under `root` whose
+## material is called `mat_name` in Blender. Returns how many surfaces matched.
+static func _override_surfaces(root: Node, mat_name: String, mat: Material) -> int:
+	var count := 0
+	for child in root.get_children():
+		count += _override_surfaces(child, mat_name, mat)
+	var mesh_node := root as MeshInstance3D
+	if mesh_node and mesh_node.mesh:
+		for s in mesh_node.mesh.get_surface_count():
+			var m := mesh_node.mesh.surface_get_material(s)
+			if m and m.resource_name == mat_name:
+				mesh_node.set_surface_override_material(s, mat)
+				count += 1
+	return count
+
+
+# ---------- HUD ----------
+
+## Gives the HUD the VCR on-screen-display look (see UITheme): monospace,
+## hard black edges, the clock in tape-counter red.
+func _style_hud() -> void:
+	# UI under a CanvasLayer doesn't inherit the root window's theme, so hand
+	# it to each top-level HUD control (paper panels keep their own copy).
+	for c in $HUD.get_children():
+		if c is Control and (c as Control).theme == null:
+			(c as Control).theme = UITheme.theme
+	UITheme.style_osd(clock_label, 30, Color(1.0, 0.33, 0.27))
+	UITheme.style_osd(money_label, 20, Color(0.62, 0.92, 0.5))
+	UITheme.style_osd(now_playing_label, 16)
+	UITheme.style_osd(log_label, 15, Color(UITheme.CREAM, 0.75))
+	UITheme.style_osd(prompt_label, 20, UITheme.CREAM)
+	UITheme.style_osd(overlay_label, 34, UITheme.CREAM)
+	thought_label.add_theme_font_override("font", UITheme.font_light)
+	thought_label.add_theme_font_size_override("font_size", 21)
+	thought_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	thought_label.add_theme_constant_override("outline_size", 5)
+	# The dialogue box drops the scene's flat white-bordered box for the shared panel.
+	if dialogue.get_theme_stylebox("panel") is StyleBoxFlat:
+		dialogue.remove_theme_stylebox_override("panel")
+	var name_label := dialogue.get_node("Margin/VBox/Name") as Label
+	name_label.add_theme_font_override("font", UITheme.font_title)
+	name_label.add_theme_font_size_override("font_size", 20)
+	var hint := dialogue.get_node("Margin/VBox/Hint") as Label
+	hint.text = "ENTER ◆"
+	UITheme.style_osd(hint, 13, UITheme.AMBER)
+
+func _update_money() -> void:
+	money_label.text = "$%d" % GameState.money
+
+
+func _on_now_playing_changed(text: String) -> void:
+	now_playing_label.text = text
+	var dead := text.begins_with("DEAD AIR") or text.begins_with("CART JAMMED")
+	now_playing_label.modulate = Color(1, 0.3, 0.25) if dead else Color(0.85, 0.82, 0.75)
+
+
+func _on_hovered_changed(target: Interactable) -> void:
+	prompt_label.text = target.prompt if target else ""
+
+
+func _show_overlay(text: String, fade_in: float = 0.0) -> void:
+	overlay_label.text = text
+	overlay.show()
+	if fade_in > 0.0:
+		overlay.modulate.a = 0.0
+		create_tween().tween_property(overlay, "modulate:a", 1.0, fade_in)
+	else:
+		overlay.modulate.a = 1.0
+
+
+func _show_thought(text: String) -> void:
+	thought_label.text = text
+	if _thought_tween:
+		_thought_tween.kill()  # a new thought replaces one still on screen
+	_thought_tween = create_tween()
+	_thought_tween.tween_property(thought_label, "modulate:a", 1.0, 0.6)
+	_thought_tween.tween_interval(4.0)
+	_thought_tween.tween_property(thought_label, "modulate:a", 0.0, 1.2)
+
+
+func _on_static_changed(_level: int) -> void:
+	_apply_settings()
+
+
+## Graphics quality and the VHS strength (which grows with the Static score).
+func _apply_settings() -> void:
+	Settings.apply_to_environment($WorldEnvironment.environment, [$DeskLamp])
+	_film.set_shader_parameter("vhs_amount", Settings.vhs_amount(GameState.static_level))
+
+
+# ---------- dev screenshots ----------
+
+func _run_captures() -> void:
+	var req = JSON.parse_string(FileAccess.get_file_as_string(CAPTURE_REQUEST))
+	if not req is Dictionary or not req.get("enabled", false):
+		return
+	print("Captures: waiting ", req.get("wait", 5.0), " s")
+	await get_tree().create_timer(float(req.get("wait", 5.0))).timeout
+	print("Captures: starting")
+	if req.get("hide_hud", false):
+		$HUD.hide()
+	if req.has("skip_seconds"):
+		director.elapsed += float(req.skip_seconds)   # e.g. jump to 3 AM for the echo
+	for shot in req.get("shots", []):
+		camera.lock_angles(float(shot.get("yaw", 0)), float(shot.get("pitch", 0)))
+		_capture_open(String(shot.get("open", "")), true)
+		# Give fog, shadows and the temporal effects a moment to settle at the new angle.
+		await get_tree().create_timer(0.6).timeout
+		# Waiting for frame_post_draw hangs while macOS isn't drawing the window
+		# (covered, or the display asleep), so render the frame ourselves.
+		await get_tree().process_frame
+		RenderingServer.force_draw(false)   # render now even if macOS isn't drawing the window
+		var image := get_viewport().get_texture().get_image()
+		var path := "res://_captures/%s.png" % shot.get("name", "shot")
+		image.save_png(ProjectSettings.globalize_path(path))
+		print("Captured ", path)
+		_capture_open(String(shot.get("open", "")), false)
+	get_tree().quit()
+
+
+## Lets a capture shot show a menu or panel ("open": "pause", "phone", ...).
+func _capture_open(what: String, show_it: bool) -> void:
+	match what:
+		"pause":
+			if show_it: _pause.open()
+			else: _pause.close()
+		"phone":
+			if show_it: phone_panel.open()
+			else: phone_panel.close()
+		"records":
+			if show_it: record_panel.open_with(songs, func(s): return "%s  -  %s" % [s.get("title", ""), s.get("artist", "")])
+			else: record_panel.close()
+		"binder":
+			if show_it: binder_panel.open_with(director.rules(), director.night)
+			else: binder_panel.close()
+		"thought":
+			if show_it: _show_thought("The wire's printing something.")
+
+
+# ---------- helpers ----------
+
+static func _load_array(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	var parsed = JSON.parse_string(file.get_as_text()) if file else null
+	if not parsed is Array:
+		push_error("Missing or invalid: %s" % path)
+		return []
+	return parsed
+
+
+static func _find(items: Array, id: String) -> Dictionary:
+	for item in items:
+		if item.get("id", "") == id:
+			return item
+	return {}
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Open panels close themselves on Esc first (UIPanel); otherwise Esc pauses.
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_pause.open()
