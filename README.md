@@ -8,7 +8,7 @@ Take calls. Run the board. Keep the log. Don't leave dead air. And whatever you 
 
 ## Status
 
-🚧 In development: night 1 is playable start to finish (milestones 1-5 done).
+🚧 In development: nights 1-5 are playable start to finish (milestones 1-6 done) as of 12/10/26.
 
 ## Built with
 
