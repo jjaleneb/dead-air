@@ -615,7 +615,8 @@ func _process(delta: float) -> void:
 	else:
 		_menu_sig.erase("records")
 	if cart_panel.visible:
-		var sig := [broadcast.caller_on_air(), broadcast.song_playing(), broadcast.jammed]
+		var sig := [broadcast.caller_on_air(), broadcast.song_playing(), broadcast.jammed,
+				ads.filter(func(a): return broadcast.paid_tonight(a.id)).size(), broadcast.content]
 		if _menu_sig.get("carts") != sig:
 			var first := not _menu_sig.has("carts")
 			_menu_sig["carts"] = sig
@@ -1076,6 +1077,12 @@ func _capture_open(what: String, show_it: bool) -> void:
 			_close_panels()
 		return
 	match what:
+		"ad_test":   # stop the record, run the shortest ad, and leave the carts open
+			if show_it:
+				broadcast._stop()
+				broadcast.jam_chance = 0.0
+				broadcast.play_ad(ads.reduce(func(a, b): return a if a.get("length", 99) < b.get("length", 99) else b))
+				_open_carts()
 		"carts":
 			if show_it: _on_interacted(&"carts")
 			else: _close_panels()
