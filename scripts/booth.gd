@@ -372,7 +372,7 @@ func _start_booth_threat(call_id: String) -> void:
 	_panic.set_level(0.1, 0.03)
 	var c: Dictionary = director.data.get("calls", {}).get(call_id, {})
 	_place_figure(c.get("figure", FIGURE_DEFAULT))
-	$Outside/Figure.visible = true
+	$Outside/Figure.visible = not blinds.closed
 
 
 ## He's right outside, peeking round the edge of the booth window. Where he stands
@@ -430,9 +430,23 @@ func _on_blinds_reopened() -> void:
 		show_reaction(["...I didn't touch them.", "The blinds are open again.", "...?", "They won't stay shut."][mini(_reopen_count - 1, 3)])
 
 
+## The man in the lot only calls, and only stands at the window, while the blinds
+## are open. Shutting them takes his ringing (or held) call off the line, to ring
+## again once they're open, and he isn't at the glass behind shut slats; if they
+## open again while he's still on the line, he's back.
 func _on_blinds_toggled(closed: bool) -> void:
-	if closed and not _threat.is_empty() and _threat["ended"]:
-		_end_booth_threat()
+	if closed:
+		for i in PhoneSystem.LINE_COUNT:
+			var c = phone.calls[i]
+			if c != null and c.get("describes_booth", false):
+				var taken = phone.withdraw(i)
+				if taken != null:
+					director.ring_again(taken.get("id", ""), i)
+	if not _threat.is_empty():
+		if closed and _threat["ended"]:
+			_end_booth_threat()
+		else:
+			$Outside/Figure.visible = not closed
 
 
 func _end_booth_threat() -> void:

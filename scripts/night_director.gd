@@ -161,6 +161,11 @@ func _ring(event: Dictionary) -> void:
 		_retry_later(event)
 
 
+## Rings a call again a little later (a call taken off the line before it was answered).
+func ring_again(call_id: String, line: int) -> void:
+	_retry_later({"type": "ring", "call": call_id, "line": line + 1, "at": elapsed})
+
+
 func _retry_later(event: Dictionary) -> void:
 	var again := event.duplicate()
 	again["at"] = elapsed + BUSY_RETRY

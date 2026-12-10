@@ -122,6 +122,17 @@ func drop_waiting_calls() -> void:
 			_end_call(i, "missed")
 
 
+## Takes a call off a line that's still ringing or on hold without ending it: no
+## "missed", no penalty. Returns the call so it can ring again later.
+func withdraw(line: int):
+	if states[line] not in [LineState.RINGING, LineState.HOLD]:
+		return null
+	var c = calls[line]
+	calls[line] = null
+	_set_state(line, LineState.IDLE)
+	return c
+
+
 func is_busy() -> bool:
 	return dialogue.is_active()
 
