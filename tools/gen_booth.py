@@ -376,21 +376,21 @@ board = interactable("MixingBoard", "board", "Read a station ID",
                      place("MixingBoard", (0, on_desk(s[1]), -0.75), s), s, "metal", model="m_board",
                      model_offset=-s[1] / 2)
 
-# The meter rides on a meter bridge: two steel posts at the back edge of the desk lift it
-# clear of the mixing board and the mic boom, so it reads from the chair at a glance.
-RISE = 0.53                      # desk top to the underside of the meter
-BZ = -1.17                       # posts sit right against the back of the desk
-bridge = place("MeterBridge", (0, on_desk(RISE), BZ), (0.56, RISE, 0.02))
-node("MeterBridge", "Node3D", "Desk", transform=xf(*bridge))
-for nm, size, pos in [("PostL", (0.02, RISE, 0.02), (-0.27, 0, 0)),
-                      ("PostR", (0.02, RISE, 0.02), (0.27, 0, 0)),
-                      ("FootL", (0.07, 0.008, 0.05), (-0.27, -RISE / 2 + 0.004, 0.01)),
-                      ("FootR", (0.07, 0.008, 0.05), (0.27, -RISE / 2 + 0.004, 0.01)),
-                      ("Rail", (0.56, 0.018, 0.03), (0, RISE / 2 - 0.009, 0.01))]:
-    node(nm, "MeshInstance3D", "Desk/MeterBridge", transform=xf(*pos), mesh=box_mesh(size, "metal"))
+# The meter sits on a low sheet-metal riser at the back right of the desk, high enough
+# to read over the phone from the chair, tipped back a little toward the operator.
+RISE = 0.2                       # desk top to the underside of the meter
+MX, MZ = 0.545, -1.05
+riser = place("MeterRiser", (MX, on_desk(RISE), MZ), (0.53, RISE, 0.1))
+node("MeterRiser", "Node3D", "Desk", transform=xf(*riser))
+for nm, size, pos in [("Top", (0.53, 0.012, 0.1), (0, RISE / 2 - 0.006, 0)),
+                      ("LegL", (0.012, RISE - 0.012, 0.1), (-0.259, -0.006, 0)),
+                      ("LegR", (0.012, RISE - 0.012, 0.1), (0.259, -0.006, 0)),
+                      ("Brace", (0.506, 0.05, 0.008), (0, -RISE / 2 + 0.04, -0.046)),
+                      ("Lip", (0.506, 0.03, 0.008), (0, RISE / 2 - 0.02, 0.046))]:
+    node(nm, "MeshInstance3D", "Desk/MeterRiser", transform=xf(*pos), mesh=box_mesh(size, "metal"))
 s = (0.502, 0.203, 0.08)
-meter = place("DeadAirMeter", (0, DESK_Y + RISE + s[1] / 2, BZ + 0.035), s, "bridge")
-_c, _s = 0.990, 0.139    # tipped forward 8 degrees so the face looks down at the chair
+meter = place("DeadAirMeter", (MX, DESK_Y + RISE + s[1] / 2, MZ), s, "riser")
+_c, _s = 0.996, -0.087   # tipped back 5 degrees so the face looks up at the chair
 node("DeadAirMeter", "Node3D", "Desk", transform=xf(*meter, basis=f"1,0,0, 0,{_c},{_s}, 0,{-_s},{_c}"))
 model_at("Model", "m_meter", "Desk/DeadAirMeter", (0, -s[1] / 2, 0))
 # The bar fills the model's recessed window; broadcast.gd scales it from the left edge.
@@ -408,7 +408,7 @@ node("Ringer", "AudioStreamPlayer3D", phone, stream='ExtResource("7_ring")',
 
 s = (0.2, 0.3, 0.272)
 carts = interactable("CartMachine", "carts", "Play an ad",
-                     place("CartMachine", (0.64, on_desk(s[1]), -1.05), s), s, "metal", model="m_carts",
+                     place("CartMachine", (-0.72, on_desk(s[1]), -1.03), s), s, "metal", model="m_carts",
                      model_offset=-s[1] / 2)
 
 # The reel-to-reel now sits on the desk, back right, like the moodboard.
@@ -454,12 +454,12 @@ c = place("DonutBox", (1.08, on_desk(0.222), -0.61), (0.25, 0.222, 0.209))
 model_at("DonutBox", "m_donut", "Props", (c[0], DESK, c[2]))
 c = place("CoffeeJar", (-0.86, on_desk(0.144), -0.84), (0.096, 0.144, 0.098))
 model_at("CoffeeJar", "m_jar", "Props", (c[0], DESK, c[2]))
-c = place("Ashtray", (-0.72, on_desk(0.034), -1.0), (0.136, 0.034, 0.136))
+c = place("Ashtray", (1.0, on_desk(0.034), -0.42), (0.136, 0.034, 0.136))
 model_at("Ashtray", "m_ashtray", "Props", (c[0], DESK, c[2]), visible="false")
 
 # Everyday clutter: carts waiting to go back in the rack, the night's program log
 # with a pencil, and the message pad and sticky notes.
-c = place("CartStack", (0.4, on_desk(0.09), -1.07), (0.118, 0.09, 0.146))
+c = place("CartStack", (-0.5, on_desk(0.09), -1.02), (0.118, 0.09, 0.146))
 model_at("CartStack", "m_cartstack", "Props", (c[0], DESK, c[2]))
 c = place("Papers", (-0.25, on_desk(0.011), -0.425), (0.305, 0.011, 0.24))
 node("Papers", "instance:m_papers", "Props", transform=xf(c[0], DESK, c[2], rot_y(90)))
