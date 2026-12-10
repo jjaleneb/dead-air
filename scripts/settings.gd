@@ -7,6 +7,7 @@ extends Node
 signal changed
 
 const PATH := "user://settings.cfg"
+const SETTINGS_VERSION := 2
 ## Quality presets: which expensive screen effects are switched on.
 const QUALITY := {
 	"low":    { "ssao": false, "ssil": false, "fog": false, "glow": true, "shadows": false, "ssr": false, "msaa": Viewport.MSAA_DISABLED },
@@ -36,6 +37,7 @@ var music_volume: float = 0.8
 func _ready() -> void:
 	load_settings()
 	apply()
+	save_settings()
 	# Going fullscreen or resizing the window changes how many pixels there are.
 	get_viewport().size_changed.connect(_apply_render_scale)
 
@@ -62,6 +64,11 @@ func load_settings() -> void:
 	if cfg.load(PATH) != OK:
 		return   # first launch: defaults
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
+	# Settings files from before version 2 were saved windowed by default: move them
+	# to fullscreen + Auto resolution once. After that the player's choice sticks.
+	if int(cfg.get_value("meta", "version", 1)) < SETTINGS_VERSION:
+		fullscreen = true
+		cfg.set_value("video", "render_auto", true)
 	vsync = cfg.get_value("video", "vsync", vsync)
 	render_scale = cfg.get_value("video", "render_scale", render_scale)
 	render_auto = cfg.get_value("video", "render_auto", render_auto)
@@ -85,6 +92,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "vhs_strength", vhs_strength)
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("audio", "music", music_volume)
+	cfg.set_value("meta", "version", SETTINGS_VERSION)
 	cfg.save(PATH)
 
 

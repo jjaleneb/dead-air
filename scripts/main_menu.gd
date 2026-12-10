@@ -52,8 +52,9 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.stream = load("res://audio/music/menu_theme.wav")
 	_music.bus = &"Music"
-	# The WAV is imported with looping on (menu_theme.wav.import, edit/loop_mode=1),
-	# which is seamless; restarting on `finished` left an audible gap.
+	# The WAV is imported with looping on (menu_theme.wav.import, edit/loop_mode=2,
+	# "Forward"), which is seamless. If that setting is ever lost, restart it anyway.
+	_music.finished.connect(_music.play)
 	add_child(_music)
 	_music.play()
 
