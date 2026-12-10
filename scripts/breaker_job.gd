@@ -113,8 +113,8 @@ func _keeps_power(node: Node) -> bool:
 	if walk.walker and walk.walker.is_ancestor_of(node):
 		return true   # the flashlight runs on batteries
 	var path := str(booth.get_path_to(node))
-	for name in KEEP_LIT:
-		if path.begins_with(name) or ("/" + name) in path:
+	for keep in KEEP_LIT:
+		if path.begins_with(keep) or ("/" + keep) in path:
 			return true
 	return false
 

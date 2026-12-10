@@ -125,6 +125,47 @@ def tube_seat():
     return x
 
 
+def blinds():
+    """Venetian blinds tilting: a wand twist, then the slats clattering in a ripple."""
+    d = 0.9; tt = t(d); x = np.zeros_like(tt)
+    for i in range(26):
+        at = int((0.05 + i * 0.012 + rng.uniform(0, 0.006)) * SR)
+        k = t(0.05)
+        tick = rng.normal(0, 1, len(k)) * np.exp(-k * 160) * rng.uniform(0.25, 0.6)
+        tick += np.sin(2 * np.pi * rng.uniform(2400, 3600) * k) * np.exp(-k * 120) * 0.25
+        x[at:at + len(k)] += tick[:max(0, len(x) - at)]
+    w = int(0.12 * SR); x[:w] += lowpass(rng.normal(0, 0.25, w), 6) * np.linspace(1, 0, w)
+    return x
+
+
+def heartbeat():
+    """One heartbeat: a low 'lub' and a softer 'dub', felt more than heard."""
+    d = 0.5; tt = t(d); x = np.zeros_like(tt)
+    for at, amp, f in ((0.0, 1.0, 52), (0.17, 0.65, 64)):
+        k = t(0.16); i = int(at * SR)
+        thump = np.sin(2 * np.pi * f * k * (1 - k * 1.5)) * np.exp(-k * 28) * amp
+        thump += lowpass(rng.normal(0, 0.15, len(k)), 3) * np.exp(-k * 40) * amp
+        x[i:i + len(k)] += thump
+    return x
+
+
+def breath_panic():
+    """Shallow, quick breathing through the nose and mouth: 3 s, loops."""
+    d = 3.0; tt = t(d); x = np.zeros_like(tt)
+    at = 0.0
+    while at < d - 0.4:
+        for inhale in (True, False):
+            n = int(rng.uniform(0.28, 0.4) * SR)
+            env = np.sin(np.linspace(0, np.pi, n)) ** (1.4 if inhale else 2.2)
+            noise = lowpass(rng.normal(0, 1, n), 10 if inhale else 6) * (0.35 if inhale else 0.28)
+            i = int(at * SR); x[i:i + n] += (noise * env)[:max(0, len(x) - i)]
+            at += n / SR + rng.uniform(0.02, 0.08)
+    return x
+
+
+write("blinds.wav", blinds(), 0.7)
+# heartbeat.wav and breath_panic.wav are real recordings now (BigSoundBank, CC0; see
+# CREDITS.md), so they're no longer generated here.
 write("tube_pop.wav", tube_pop())
 write("tube_seat.wav", tube_seat(), 0.75)
 write("power_down.wav", power_down())

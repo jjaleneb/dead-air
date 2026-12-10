@@ -13,6 +13,7 @@ const CAPTURE_REQUEST := "res://_captures/request.json"
 
 @onready var camera: SeatedCamera = $Player/Camera
 @onready var phone: PhoneSystem = $PhoneSystem
+@onready var blinds: Blinds = $Blinds
 @onready var director: NightDirector = $NightDirector
 @onready var broadcast: Broadcast = $Broadcast
 @onready var dialogue: DialogueBox = $HUD/DialogueBox
@@ -63,6 +64,11 @@ func _ready() -> void:
 	for node in get_tree().get_nodes_in_group("interactable"):
 		(node as Interactable).interacted.connect(_on_interacted)
 	phone.call_ended.connect(_on_call_ended)
+	phone.call_ended.connect(_booth_rule_call_ended)
+	blinds.toggled.connect(_on_blinds_toggled)
+	_panic = PanicFX.new()
+	add_child(_panic)
+	_panic.setup($HUD, camera)
 	phone.line_changed.connect(_check_forbidden_line)
 	phone.call_aired.connect(_on_call_aired)
 	broadcast.song_started.connect(_on_song_started)
@@ -162,6 +168,9 @@ func _on_interacted(id: StringName) -> void:
 	if _walk.walking:
 		show_thought("I should sit down first.")
 		return
+	if id == &"blinds":
+		blinds.toggle()   # works with or without power
+		return
 	if _job.power_out:
 		show_thought("Nothing. No power.")
 		return
@@ -246,6 +255,8 @@ func _check_forbidden_line(line: int, state: PhoneSystem.LineState) -> void:
 	# "screen_breaks_rule": screening this caller (asking who they are, who the song
 	# is for...) is itself against the rules.
 	var c = phone.calls[line]
+	if c != null and c.get("describes_booth", false) and _threat.get("call", "") != c.get("id", ""):
+		_start_booth_threat(c.get("id", ""))
 	if c != null and state == PhoneSystem.LineState.SCREENING and c.has("screen_breaks_rule") \
 			and not _penalized_calls.has(c.get("id", "") + ":screen"):
 		_penalized_calls[c.get("id", "") + ":screen"] = true
@@ -264,6 +275,54 @@ func _check_forbidden_line(line: int, state: PhoneSystem.LineState) -> void:
 
 ## A call with "request": "<song id>" waits for the next record you put on:
 ## the right one sets "request:<call>:played", anything else "request:<call>:wrong".
+## Night 4's rule: "If a caller describes the booth, hang up and close the blinds."
+## A call with "describes_booth": true starts a slight panic (and puts someone out in
+## the lot) as soon as you hear it. Airing the call, or leaving it on hold until it
+## drops, costs +1 Static. After the call, the blinds have to be shut within
+## "blinds_seconds" (night file, default 15) or it costs +1 Static more. The panic
+## eases once the call is over and the blinds are shut.
+var _threat := {}
+var _panic: PanicFX
+
+
+func _start_booth_threat(call_id: String) -> void:
+	_threat = {"call": call_id, "ended": false}
+	_panic.start()
+	$Outside/Figure.visible = true
+
+
+func _booth_rule_call_ended(call_id: String, outcome: String, _speaker: String) -> void:
+	if _threat.get("call", "") != call_id:
+		return
+	_threat["ended"] = true
+	if outcome == "aired":
+		GameState.add_static(1, "let a caller describe the booth on air")
+		GameState.set_flag("broke:booth_caller:%s" % call_id)
+	elif outcome == "missed":
+		GameState.add_static(1, "didn't hang up on the caller")
+		GameState.set_flag("broke:booth_caller:%s" % call_id)
+	if blinds.closed:
+		_end_booth_threat()
+		return
+	var threat := _threat
+	await get_tree().create_timer(float(director.data.get("blinds_seconds", 15))).timeout
+	if _threat == threat and not blinds.closed:
+		GameState.add_static(1, "left the blinds open")
+		GameState.set_flag("broke:blinds:%s" % call_id)
+
+
+func _on_blinds_toggled(closed: bool) -> void:
+	if closed and not _threat.is_empty() and _threat["ended"]:
+		_end_booth_threat()
+
+
+func _end_booth_threat() -> void:
+	GameState.set_flag("blinds:closed:%s" % _threat.get("call", ""))
+	_threat = {}
+	_panic.calm()
+	$Outside/Figure.visible = false
+
+
 ## With "request_required": true, ignoring the request breaks the rules: playing a
 ## different record, or none within "request_within" seconds (default 60), costs
 ## +1 Static and sets "request:<call>:missed" in place of "wrong".
@@ -568,7 +627,7 @@ func _run_captures() -> void:
 		var path := "res://_captures/%s.png" % shot.get("name", "shot")
 		image.save_png(ProjectSettings.globalize_path(path))
 		_dev_log("%s static=%d flags=%s" % [path, GameState.static_level,
-				GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request"))])
+				GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request") or k.begins_with("blinds"))] + " panic=%.2f" % _panic.amount)
 		print("Captured ", path, "  content=", broadcast.content, " music_db=", snappedf(broadcast.music.volume_db, 0.1),
 				" paused=", broadcast.music.stream_paused, " pos=", snappedf(broadcast.music.get_playback_position(), 0.1), " static=", GameState.static_level,
 				" flags=", GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request")))
@@ -588,6 +647,29 @@ func _capture_open(what: String, show_it: bool) -> void:
 		"logbook":
 			if show_it: logbook_panel.open_with(GameState.logbook)
 			else: _close_panels()
+		"ring_booth":   # ring the night's first booth-describing caller on line 2 and screen it
+			if show_it:
+				for cid in director.data.get("calls", {}):
+					var c: Dictionary = director.data.calls[cid]
+					if c.get("describes_booth", false):
+						var data := c.duplicate()
+						data["id"] = cid
+						phone.hang_up(1)
+						phone.ring(1, data)
+						phone.screen(1)
+						break
+		"blinds":
+			if show_it: blinds.toggle()
+		"screen_line":   # screen whatever line rings first
+			if show_it:
+				for i in PhoneSystem.LINE_COUNT:
+					if phone.states[i] == PhoneSystem.LineState.RINGING:
+						phone.screen(i)
+						break
+		"hangup_all":
+			if show_it:
+				for i in PhoneSystem.LINE_COUNT:
+					phone.hang_up(i)
 		"screen3":
 			if show_it: phone.screen(2)
 		"request":  # pretend Marge's request aired, then play her song

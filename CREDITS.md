@@ -14,6 +14,9 @@
 - Menu theme, vinyl crackle, record skip and all sound effects are original,
   synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
 - Songs and ad beds: public-domain recordings, listed below. See `docs/MUSIC.md`.
+- Panic heartbeat and breathing (`audio/sfx/heartbeat.wav`, `breath_panic.wav`): trimmed
+  from "Heart beat" (#0218) and "Breathless Man" (#1103) by Joseph Sardin, BigSoundBank.com,
+  CC0 / public domain.
 
 ## Tools
 - Godot 4.7, Blender 4.5 (models in `art/source/desk_props.blend`).

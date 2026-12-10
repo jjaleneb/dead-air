@@ -167,6 +167,11 @@ M = {
     "bulb":    mat("m_bulb", col(1, 0.6, 0.3), col(1, 0.55, 0.2), 10.0),
     "foam":    tmat("m_foam", (0.06, 0.06, 0.07), (0.14, 0.14, 0.16), noise_type=2, freq=0.6, scale=(4, 4, 4), rough=1.0, bump=8.0),
     "frame":   mat("m_frame", col(0.08, 0.05, 0.03), rough=0.6),
+    # 80s almond mini-blinds, yellowed by years of cigarettes and sun; a little vinyl sheen.
+    "blind":   mat("m_blind", col(0.74, 0.62, 0.38), rough=0.42, metallic=0.15),
+    "blind_old": mat("m_blind_old", col(0.62, 0.48, 0.24), rough=0.5, metallic=0.1),
+    "wand":    mat("m_wand", col(0.85, 0.8, 0.62, 0.45), rough=0.15, transparency=1),
+    "cord":    mat("m_cord", col(0.58, 0.5, 0.34), rough=0.9),
     "photo":   mat("m_photo", col(0.42, 0.4, 0.36), rough=0.3),
     "banner":  mat("m_banner", col(0.35, 0.06, 0.05), rough=0.8),
     "mustard": mat("m_mustard", col(0.75, 0.55, 0.18)),
@@ -520,6 +525,35 @@ for name, pos, size in (("FrameTop", (0, 2.08, -2.03), (2.32, 0.06, 0.16)),
 node("Glass", "MeshInstance3D", "Window", transform=xf(0, 1.45, -2.06),
      mesh=box_mesh((2.2, 1.2, 0.01), "glass"))
 
+# ----- venetian blinds (night 4: "hang up and close the blinds") -----
+# Each slat hangs from its own pivot; blinds.gd tilts them shut or open. A couple of
+# slats are bent out of line, like someone has peeked through them for years.
+BLZ = -1.91
+node("Blinds", "Node3D", ".", script='ExtResource("13_blinds")')
+node("HeadRail", "MeshInstance3D", "Blinds", transform=xf(0, 2.035, BLZ), mesh=box_mesh((2.24, 0.045, 0.055), "blind"))
+node("HeadRailLip", "MeshInstance3D", "Blinds", transform=xf(0, 2.02, BLZ + 0.029), mesh=box_mesh((2.24, 0.022, 0.004), "frame"))
+node("BottomRail", "MeshInstance3D", "Blinds", transform=xf(0, 0.885, BLZ), mesh=box_mesh((2.2, 0.018, 0.05), "blind"))
+node("Slats", "Node3D", "Blinds")
+SLAT_TOP, SLAT_GAP, SLATS = 1.985, 0.042, 26
+for i in range(SLATS):
+    y = round(SLAT_TOP - i * SLAT_GAP, 4)
+    node(f"S{i:02d}", "Node3D", "Blinds/Slats", transform=xf(0, y, BLZ))
+    # Every few slats is a shade more stained, the way real ones age unevenly.
+    stain = "blind_old" if i in (3, 4, 11, 17, 18, 23) else "blind"
+    node("Mesh", "MeshInstance3D", f"Blinds/Slats/S{i:02d}", mesh=box_mesh((2.18, 0.0025, 0.048), stain))
+for x in (-0.75, 0.75):          # ladder cords, front and back of the slats
+    for dz in (-0.026, 0.026):
+        node(f"Ladder{'L' if x < 0 else 'R'}{'B' if dz < 0 else 'F'}", "MeshInstance3D", "Blinds",
+             transform=xf(x, 1.46, BLZ + dz), mesh=box_mesh((0.003, 1.15, 0.003), "cord"))
+node("Wand", "MeshInstance3D", "Blinds", transform=xf(1.02, 1.71, BLZ + 0.035),
+     mesh=box_mesh((0.009, 0.62, 0.009), "wand"))
+node("LiftCord", "MeshInstance3D", "Blinds", transform=xf(0.94, 1.5, BLZ + 0.03),
+     mesh=box_mesh((0.003, 1.05, 0.003), "cord"))
+node("Tassel", "MeshInstance3D", "Blinds", transform=xf(0.94, 0.965, BLZ + 0.03),
+     mesh=box_mesh((0.012, 0.04, 0.012), "frame"))
+interactable("Pull", "blinds", "The blinds", (0, 1.44, BLZ), (2.2, 1.16, 0.06), None, parent="Blinds")
+
+
 # ----- wall dressing (the "alive" moodboard: posters, banner, photo, cards, foam) -----
 node("Walls", "Node3D", ".")
 WALL_BASIS = {"back": I, "left": "0, 0, -1, 0, 1, 0, 1, 0, 0", "right": "0, 0, 1, 0, 1, 0, -1, 0, 0"}
@@ -626,6 +660,10 @@ node("LotMist", "FogVolume", "Outside", transform=xf(0, 1.5, -30),
 node("Streetlight", "Node3D", "Outside")
 # model origin is its bounding-box centre: the pole stands 0.34 m right of it
 model_at("Model", "m_streetlight", "Outside/Streetlight", (3 - 0.34, 0, -8))
+# Someone in the lot: only there while a caller is describing the booth (booth.gd).
+node("Figure", "Sprite3D", "Outside", transform=xf(2.2, 0.93, -7.4), visible="false",
+     texture='ExtResource("14_figure")', pixel_size=0.0024, billboard=2, shaded="false",
+     modulate=col(0.03, 0.025, 0.025), alpha_cut=0)
 node("StreetLamp", "SpotLight3D", "Outside", transform=xf(2.5, 4.35, -8, ROT_DOWN),
      light_color=col(1, 0.55, 0.2), light_energy=45.0, spot_range=12.0, spot_angle=55.0,
      shadow_enabled="true", light_volumetric_fog_energy=2.5)
@@ -874,6 +912,8 @@ header = """[gd_scene format=3]
 [ext_resource type="PackedScene" path="res://art/models/desk_lamp.glb" id="m_lamp"]
 [ext_resource type="PackedScene" path="res://art/models/desk.glb" id="m_desk"]
 [ext_resource type="PackedScene" path="res://art/models/dead_air_meter.glb" id="m_meter"]
+[ext_resource type="Script" path="res://scripts/blinds.gd" id="13_blinds"]
+[ext_resource type="Texture2D" path="res://art/textures/figure.png" id="14_figure"]
 [ext_resource type="PackedScene" path="res://art/models/mug.glb" id="m_mug"]
 [ext_resource type="PackedScene" path="res://art/models/mug_dead.glb" id="m_mug_dead"]
 [ext_resource type="PackedScene" path="res://art/models/coffee_jar.glb" id="m_jar"]
