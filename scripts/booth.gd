@@ -63,6 +63,9 @@ func _ready() -> void:
 	for node in get_tree().get_nodes_in_group("interactable"):
 		(node as Interactable).interacted.connect(_on_interacted)
 	phone.call_ended.connect(_on_call_ended)
+	phone.line_changed.connect(_check_forbidden_line)
+	phone.call_aired.connect(_on_call_aired)
+	broadcast.song_started.connect(_on_song_started)
 	director.clock_changed.connect(func(text): clock_label.text = text)
 	director.thought.connect(_show_thought)
 	director.shift_ended.connect(_on_shift_ended)
@@ -98,6 +101,10 @@ func _ready() -> void:
 	Settings.changed.connect(_apply_settings)
 	GameState.static_changed.connect(_on_static_changed)
 	_apply_settings()
+	if OS.is_debug_build() and FileAccess.file_exists(CAPTURE_REQUEST):
+		var req = JSON.parse_string(FileAccess.get_file_as_string(CAPTURE_REQUEST))
+		if req is Dictionary and req.get("enabled", false) and req.has("night"):
+			GameState.night = int(req["night"])   # dev screenshots of a later night
 	_begin_night()
 	if OS.is_debug_build() and FileAccess.file_exists(CAPTURE_REQUEST):
 		_run_captures()
@@ -222,6 +229,43 @@ func _on_call_ended(call_id: String, outcome: String, speaker: String) -> void:
 		who = "Unknown caller"
 	GameState.add_log_entry(director.clock_text(), "%s, %s" % [who, OUTCOME_WORDS.get(outcome, outcome)])
 	print("Call ended: ", call_id, " -> ", outcome)
+
+
+# ---------- rules and requests the game checks by itself ----------
+
+var _penalized_calls := {}
+var _pending_request := {}
+
+
+## "forbidden_lines" in the night file: picking up one of those lines (screening it
+## or putting it on air) breaks the rule once per call: +1 Static and a flag.
+func _check_forbidden_line(line: int, state: PhoneSystem.LineState) -> void:
+	if state not in [PhoneSystem.LineState.SCREENING, PhoneSystem.LineState.ON_AIR]:
+		return
+	var forbidden: Array = director.data.get("forbidden_lines", []).map(func(x): return int(x))
+	if not ((line + 1) in forbidden) or phone.calls[line] == null:
+		return
+	var call_id: String = phone.calls[line].get("id", "")
+	if _penalized_calls.has(call_id):
+		return
+	_penalized_calls[call_id] = true
+	GameState.add_static(1, "picked up line %d" % (line + 1))
+	GameState.set_flag("broke:line%d:night%d" % [line + 1, director.night])
+
+
+## A call with "request": "<song id>" waits for the next record you put on:
+## the right one sets "request:<call>:played", anything else "request:<call>:wrong".
+func _on_call_aired(call_data: Dictionary) -> void:
+	if call_data.has("request"):
+		_pending_request = {"call": call_data.get("id", ""), "song": call_data["request"]}
+
+
+func _on_song_started(song: Dictionary) -> void:
+	if _pending_request.is_empty():
+		return
+	var right: bool = song.get("id", "") == _pending_request["song"]
+	GameState.set_flag("request:%s:%s" % [_pending_request["call"], "played" if right else "wrong"])
+	_pending_request = {}
 
 
 func _ad_label(ad: Dictionary) -> String:
@@ -464,8 +508,11 @@ func _run_captures() -> void:
 		var image := get_viewport().get_texture().get_image()
 		var path := "res://_captures/%s.png" % shot.get("name", "shot")
 		image.save_png(ProjectSettings.globalize_path(path))
+		_dev_log("%s static=%d flags=%s" % [path, GameState.static_level,
+				GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request"))])
 		print("Captured ", path, "  content=", broadcast.content, " music_db=", snappedf(broadcast.music.volume_db, 0.1),
-				" paused=", broadcast.music.stream_paused, " pos=", snappedf(broadcast.music.get_playback_position(), 0.1))
+				" paused=", broadcast.music.stream_paused, " pos=", snappedf(broadcast.music.get_playback_position(), 0.1), " static=", GameState.static_level,
+				" flags=", GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request")))
 		_capture_open(String(shot.get("open", "")), false)
 	get_tree().quit()
 
@@ -479,6 +526,12 @@ func _capture_open(what: String, show_it: bool) -> void:
 		"wire":
 			if show_it: _open(wire_panel)
 			else: _close_panels()
+		"request":  # pretend Marge's request aired, then play her song
+			if show_it:
+				_on_call_aired({"id": "marge_n2", "request": "moonlight_miller_lake"})
+				broadcast.play_song(_find(songs, "moonlight_miller_lake"))
+		"screen5":  # pick up line 5 (breaks night 2's rule)
+			if show_it: phone.screen(4)
 		"caller":   # a caller goes on air over the record (fades it down)
 			if show_it: phone._set_state(0, PhoneSystem.LineState.ON_AIR)
 		"caller_end":
@@ -534,3 +587,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_pause.open()
+
+
+func _dev_log(text: String) -> void:
+	if not OS.is_debug_build():
+		return
+	var path := "res://_captures/log.txt"
+	var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	f.seek_end()
+	f.store_line(text)
+	f.close()

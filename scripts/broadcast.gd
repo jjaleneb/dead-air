@@ -6,6 +6,8 @@ extends Node
 
 enum Content { NONE, SONG, AD, TALK }
 
+## A record went on (requests check which one).
+signal song_started(song: Dictionary)
 signal now_playing_changed(text: String)
 signal dead_air_limit_reached
 ## An ad played all the way through; `amount` is what it paid (0 if already paid tonight).
@@ -104,6 +106,7 @@ func play_song(song: Dictionary) -> bool:
 	_crackle.play()
 	_skip_in = randf_range(SKIP_EVERY.x, SKIP_EVERY.y)
 	GameState.record_song(song.get("id", ""))
+	song_started.emit(song)
 	return true
 
 

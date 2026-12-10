@@ -35,5 +35,11 @@
 		"blip_pitch": 0.5,
 		"chars_per_sec": 10,
 		"silent": true
+	},
+	"line5": {
+		"name": "Line 5",
+		"color": "#9fc4dc",
+		"blip_pitch": 1.9,
+		"chars_per_sec": 24
 	}
 }

@@ -16,6 +16,16 @@ seconds into the shift (`90`).
 | `static` | `amount`, `reason` | Adds to the Static score. |
 | `power_cut` | (none) | **Breaker job.** The booth loses power: lights, phones and the record die, and the dead-air meter keeps filling on its battery. The player has to leave the booth (+1 Static), walk to the utility pole in the lot and pull the main breaker, then sit back down. See `scripts/breaker_job.gd`. |
 
+## Night settings the game checks for you
+
+- `"forbidden_lines": [5]`: picking up one of these lines (Screen or On Air) breaks
+  the rule: +1 Static once per call, and the flag `broke:line5:night2` is set.
+  Letting it ring out or hanging up is safe.
+- A call with `"request": "<song id>"`: after it airs, the next record you put on is
+  checked. The right song sets `request:<call id>:played`, any other sets
+  `request:<call id>:wrong`. Follow-up calls branch on these with `if_flag` /
+  `unless_flag` (night 2's Marge calls back either way).
+
 Any event can take `if_flag` or `unless_flag` to run only when a flag is (or isn't) set.
 
 Example, for a later night:

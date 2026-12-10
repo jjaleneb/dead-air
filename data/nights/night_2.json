@@ -1,0 +1,507 @@
+{
+	"night": 2,
+	"duration_seconds": 900,
+	"dead_air_limit": 15,
+	"opening_song": "blue_highway",
+	"forbidden_lines": [
+		5
+	],
+	"ads": {
+		"pay_multiplier": 1.1,
+		"length_multiplier": 1.1,
+		"jam_chance": 0.25,
+		"jam_window": 5.0
+	},
+	"rules": [
+		"Never leave more than 15 seconds of dead air.",
+		"Do not leave the booth during your shift.",
+		"Only lines 1 to 4 are in service. If line 5 rings, do not answer it."
+	],
+	"events": [
+		{
+			"at": "00:02",
+			"type": "thought",
+			"text": "Night two. There's a new page in the binder."
+		},
+		{
+			"at": "00:06",
+			"type": "ring",
+			"line": 1,
+			"call": "trucker_n2"
+		},
+		{
+			"at": "00:25",
+			"type": "wire",
+			"id": "wx_n2_0025",
+			"title": "WEATHER  12:25 AM",
+			"text": "Cold front over the ridge. Low of 24 in town. Fog returning to Miller Lake and the lake road after 1 AM"
+		},
+		{
+			"at": "00:35",
+			"type": "ring",
+			"line": 5,
+			"call": "line5_n2_a"
+		},
+		{
+			"at": "00:38",
+			"type": "thought",
+			"text": "Line 5's ringing. The binder says that one isn't even hooked up."
+		},
+		{
+			"at": "00:55",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n2"
+		},
+		{
+			"at": "01:25",
+			"type": "ring",
+			"line": 3,
+			"call": "insomniac_n2"
+		},
+		{
+			"at": "01:50",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n2_played",
+			"if_flag": "request:marge_n2:played"
+		},
+		{
+			"at": "01:50",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n2_missed",
+			"if_flag": "call:marge_n2:aired",
+			"unless_flag": "request:marge_n2:played"
+		},
+		{
+			"at": "02:05",
+			"type": "ring",
+			"line": 5,
+			"call": "line5_n2_b"
+		},
+		{
+			"at": "02:15",
+			"type": "wire",
+			"id": "news_n2_0215",
+			"title": "LOCAL NEWS  2:15 AM",
+			"text": "Biscuit the beagle found safe behind Coldwater Elementary. His family thanks KVLT listeners. The school board meets Thursday about reopening the east wing"
+		},
+		{
+			"at": "02:35",
+			"type": "ring",
+			"line": 4,
+			"call": "static_n2"
+		},
+		{
+			"at": "02:55",
+			"type": "ring",
+			"line": 1,
+			"call": "mine_whistle"
+		},
+		{
+			"at": "03:15",
+			"type": "power_cut"
+		},
+		{
+			"at": "03:50",
+			"type": "ring",
+			"line": 1,
+			"call": "trucker_n2_dark",
+			"if_flag": "call:trucker_n2:aired"
+		},
+		{
+			"at": "04:05",
+			"type": "wire",
+			"id": "wx_n2_0405",
+			"title": "WEATHER  4:05 AM",
+			"text": "Power crews report outages along the ridge line. Route 9 closed at the lake bridge until further notice. Fog under a quarter mile"
+		},
+		{
+			"at": "04:15",
+			"type": "ring",
+			"line": 5,
+			"call": "line5_n2_c"
+		},
+		{
+			"at": "04:30",
+			"type": "ring",
+			"line": 3,
+			"call": "bakery_morning"
+		},
+		{
+			"at": "04:50",
+			"type": "thought",
+			"text": "Almost five. Don't look at the phone."
+		}
+	],
+	"calls": {
+		"trucker_n2": {
+			"speaker": "trucker",
+			"screen": [
+				{
+					"speaker": "trucker",
+					"text": "Me again. Same time, same road."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340, you're on the air. Still out on the highway?"
+				},
+				{
+					"speaker": "trucker",
+					"text": "Route 9. Funny thing. I keep passing the same mile marker."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Fog's thick down by the lake. You're about the only thing keeping me awake."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Play that slow one again, would you? For my wife. She waits up."
+				},
+				{
+					"speaker": "host",
+					"text": "For the missus. Keep your eyes on the road."
+				}
+			],
+			"replay": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340, you're on the air. Still out on the highway?"
+				},
+				{
+					"speaker": "trucker",
+					"text": "Route 9. Funny thing. I keep passing the same mile marker."
+				},
+				{
+					"speaker": "trucker",
+					"text": "The water's so cold.",
+					"eerie": true
+				},
+				{
+					"speaker": "trucker",
+					"text": "Play that slow one again, would you? For my wife. She waits up."
+				}
+			]
+		},
+		"trucker_n2_dark": {
+			"speaker": "trucker",
+			"screen": [
+				{
+					"speaker": "trucker",
+					"text": "You still there? Your signal dropped out for a minute."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "trucker",
+					"text": "Your tower light went dark a while ago. I could see it from the road."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Funny. I've been driving toward that light all night and it never gets any closer."
+				},
+				{
+					"speaker": "host",
+					"text": "We had a little power trouble. All fixed now. Get home safe."
+				}
+			]
+		},
+		"marge_n2": {
+			"speaker": "marge",
+			"request": "moonlight_miller_lake",
+			"screen": [
+				{
+					"speaker": "marge",
+					"text": "Is this the request line? I'd like to dedicate a song, dear."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340, you're on the air."
+				},
+				{
+					"speaker": "marge",
+					"text": "This is for my husband. He drives nights, and he always has the radio on."
+				},
+				{
+					"speaker": "marge",
+					"text": "The Moe Uhane Waltz, please. Louise and Ferera. We danced to it at the Grange."
+				},
+				{
+					"speaker": "host",
+					"text": "The Moe Uhane Waltz, for your husband. Let me find it."
+				}
+			]
+		},
+		"marge_n2_played": {
+			"speaker": "marge",
+			"screen": [
+				{
+					"speaker": "marge",
+					"text": "It's me again. About the song."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "marge",
+					"text": "That's the song. But it isn't right."
+				},
+				{
+					"speaker": "marge",
+					"text": "It's too quick. That isn't how they played it that night."
+				},
+				{
+					"speaker": "host",
+					"text": "That night? Ma'am, which night do you mean?"
+				},
+				{
+					"speaker": "marge",
+					"text": "...",
+					"eerie": true
+				}
+			]
+		},
+		"marge_n2_missed": {
+			"speaker": "marge",
+			"screen": [
+				{
+					"speaker": "marge",
+					"text": "You didn't play it."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "marge",
+					"text": "I waited and waited. You didn't play our song."
+				},
+				{
+					"speaker": "marge",
+					"text": "He'll have to find his way home without it, then."
+				},
+				{
+					"speaker": "host",
+					"text": "I'm sorry, ma'am. I'll play it for him next time."
+				}
+			]
+		},
+		"line5_n2_a": {
+			"speaker": "line5",
+			"screen": [
+				{
+					"speaker": "line5",
+					"text": "...hello?",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "line5",
+					"text": "Is this the radio? The one with the red light?",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "Who is this? How are you calling on this line?"
+				},
+				{
+					"speaker": "line5",
+					"text": "...",
+					"eerie": true
+				}
+			],
+			"replay": [
+				{
+					"speaker": "line5",
+					"text": "Is this the radio? The one with the red light?",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "Who is this? How are you calling on this line?"
+				},
+				{
+					"speaker": "line5",
+					"text": "...come get me...",
+					"eerie": true
+				}
+			]
+		},
+		"line5_n2_b": {
+			"speaker": "line5",
+			"screen": [
+				{
+					"speaker": "line5",
+					"text": "...is it dark where you are?",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "line5",
+					"text": "It's dark here too. I can't find the door.",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "Where are you calling from? Are you okay?"
+				},
+				{
+					"speaker": "line5",
+					"text": "...school.",
+					"eerie": true
+				}
+			]
+		},
+		"line5_n2_c": {
+			"speaker": "line5",
+			"screen": [
+				{
+					"speaker": "line5",
+					"text": "...you used to wave.",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "line5",
+					"text": "You used to wave at me. Every morning, from the bus.",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "I... who is this?"
+				},
+				{
+					"speaker": "line5",
+					"text": "Why did you stop?",
+					"eerie": true
+				}
+			]
+		},
+		"insomniac_n2": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "It's me, from last night. Can't sleep again."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "Woke up at the same minute again. 1:17. I checked."
+				},
+				{
+					"speaker": "caller",
+					"text": "This time I heard tires on the gravel out front. Nobody's car out there."
+				},
+				{
+					"speaker": "host",
+					"text": "Probably someone turning around. Stay in, stay warm. We're here."
+				}
+			],
+			"replay": [
+				{
+					"speaker": "caller",
+					"text": "Woke up at the same minute again. 1:17. I checked."
+				},
+				{
+					"speaker": "caller",
+					"text": "This time I heard tires on the gravel out front. Nobody's car out there."
+				},
+				{
+					"speaker": "caller",
+					"text": "It's the same minute the siren went off at the mine.",
+					"eerie": true
+				}
+			]
+		},
+		"static_n2": {
+			"speaker": "static",
+			"screen": [
+				{
+					"speaker": "static",
+					"text": "...",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "static",
+					"text": "... ...",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "Lost that one. Let's keep the music going."
+				}
+			],
+			"replay": [
+				{
+					"speaker": "static",
+					"text": "...the lake road...",
+					"eerie": true
+				},
+				{
+					"speaker": "static",
+					"text": "...so many of us...",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "Lost that one. Let's keep the music going."
+				}
+			]
+		},
+		"mine_whistle": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Hey, quick question for the station."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "Anybody hear the shift whistle up at the mine tonight? Mine didn't go off."
+				},
+				{
+					"speaker": "caller",
+					"text": "Been working there twenty years. That whistle's never once missed."
+				},
+				{
+					"speaker": "host",
+					"text": "Haven't heard it here. Maybe they're fixing it. Have a safe shift."
+				}
+			]
+		},
+		"bakery_morning": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Morning! Calling from the bakery."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "Ovens are warm over at the Coldwater Bakery. Just wanted to say we listen every morning."
+				},
+				{
+					"speaker": "caller",
+					"text": "Funny. Nobody's come in for bread in a long time. We bake it anyway."
+				},
+				{
+					"speaker": "host",
+					"text": "Well, it smells great from here. Thanks for listening."
+				}
+			]
+		}
+	}
+}
