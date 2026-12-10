@@ -119,6 +119,7 @@ func _begin_night() -> void:
 	broadcast.apply_ad_settings(director.data.get("ads", {}))
 	GameState.earned_tonight = 0
 	_apply_night_props(n)
+	_apply_logbook_edits(n)
 	_apply_decor()
 	_update_money()
 	var opening := _find(songs, director.data.get("opening_song", ""))
@@ -242,6 +243,14 @@ var _pending_request := {}
 func _check_forbidden_line(line: int, state: PhoneSystem.LineState) -> void:
 	if state not in [PhoneSystem.LineState.SCREENING, PhoneSystem.LineState.ON_AIR]:
 		return
+	# "screen_breaks_rule": screening this caller (asking who they are, who the song
+	# is for...) is itself against the rules.
+	var c = phone.calls[line]
+	if c != null and state == PhoneSystem.LineState.SCREENING and c.has("screen_breaks_rule") \
+			and not _penalized_calls.has(c.get("id", "") + ":screen"):
+		_penalized_calls[c.get("id", "") + ":screen"] = true
+		GameState.add_static(1, c["screen_breaks_rule"])
+		GameState.set_flag("broke:screen:%s" % c.get("id", ""))
 	var forbidden: Array = director.data.get("forbidden_lines", []).map(func(x): return int(x))
 	if not ((line + 1) in forbidden) or phone.calls[line] == null:
 		return
@@ -255,17 +264,66 @@ func _check_forbidden_line(line: int, state: PhoneSystem.LineState) -> void:
 
 ## A call with "request": "<song id>" waits for the next record you put on:
 ## the right one sets "request:<call>:played", anything else "request:<call>:wrong".
+## With "request_required": true, ignoring the request breaks the rules: playing a
+## different record, or none within "request_within" seconds (default 60), costs
+## +1 Static and sets "request:<call>:missed" in place of "wrong".
 func _on_call_aired(call_data: Dictionary) -> void:
-	if call_data.has("request"):
-		_pending_request = {"call": call_data.get("id", ""), "song": call_data["request"]}
+	if not call_data.has("request"):
+		return
+	var req := {"call": call_data.get("id", ""), "song": call_data["request"],
+			"required": call_data.get("request_required", false)}
+	_pending_request = req
+	if req["required"]:
+		await get_tree().create_timer(float(call_data.get("request_within", 60))).timeout
+		if _pending_request == req:   # still waiting: they never played anything
+			_pending_request = {}
+			GameState.set_flag("request:%s:missed" % req["call"])
+			GameState.add_static(1, "ignored a request")
 
 
 func _on_song_started(song: Dictionary) -> void:
 	if _pending_request.is_empty():
 		return
-	var right: bool = song.get("id", "") == _pending_request["song"]
-	GameState.set_flag("request:%s:%s" % [_pending_request["call"], "played" if right else "wrong"])
+	var req := _pending_request
 	_pending_request = {}
+	var right: bool = song.get("id", "") == req["song"]
+	if right:
+		GameState.set_flag("request:%s:played" % req["call"])
+	elif req["required"]:
+		GameState.set_flag("request:%s:missed" % req["call"])
+		GameState.add_static(1, "played the wrong request")
+	else:
+		GameState.set_flag("request:%s:wrong" % req["call"])
+
+
+## "logbook_edits" in the night file rewrite earlier pages, once per save:
+##   {"night": 1, "match": "The Trucker", "text": "..."}  replaces every entry from
+##       that night whose text contains "match"
+##   {"night": 1, "time": "3:17 AM", "add": "..."}         slips in an entry that was
+##       never written
+func _apply_logbook_edits(n: int) -> void:
+	var edits: Array = director.data.get("logbook_edits", [])
+	if edits.is_empty() or GameState.has_flag("logbook_edited:night%d" % n):
+		return
+	for e in edits:
+		var on_night := int(e.get("night", 1))
+		if e.has("add"):
+			GameState.logbook.append({"night": on_night, "time": e.get("time", "?"), "text": e["add"]})
+			continue
+		for entry in GameState.logbook:
+			if int(entry.get("night", 0)) == on_night and String(e.get("match", "")) in String(entry.get("text", "")):
+				entry["text"] = e.get("text", entry["text"])
+	# Keep the pages in order: by night, then by clock time.
+	GameState.logbook.sort_custom(func(a, b):
+		return [int(a.night), _minutes(a.time)] < [int(b.night), _minutes(b.time)])
+	GameState.set_flag("logbook_edited:night%d" % n)
+
+
+static func _minutes(t: String) -> int:
+	var hm := t.replace(" AM", "").split(":")
+	if hm.size() < 2:
+		return 0
+	return (int(hm[0]) % 12) * 60 + int(hm[1])
 
 
 func _ad_label(ad: Dictionary) -> String:
@@ -289,7 +347,8 @@ func _on_ad_completed(ad: Dictionary, amount: int) -> void:
 
 ## Songs on the shelf: the extra ones need the second record crate.
 func _available_songs() -> Array:
-	return songs.filter(func(s): return not s.has("requires") or GameState.owns(s.requires))
+	return songs.filter(func(s): return (not s.has("requires") or GameState.owns(s.requires)) \
+			and int(s.get("from_night", 1)) <= GameState.night)
 
 
 ## Shows bought decor in the booth and applies the equipped lamp shade colour.
@@ -526,6 +585,11 @@ func _capture_open(what: String, show_it: bool) -> void:
 		"wire":
 			if show_it: _open(wire_panel)
 			else: _close_panels()
+		"logbook":
+			if show_it: logbook_panel.open_with(GameState.logbook)
+			else: _close_panels()
+		"screen3":
+			if show_it: phone.screen(2)
 		"request":  # pretend Marge's request aired, then play her song
 			if show_it:
 				_on_call_aired({"id": "marge_n2", "request": "moonlight_miller_lake"})
