@@ -4,14 +4,38 @@
 
 ## Fonts
 - **Anton** by Vernon Adams, SIL Open Font License 1.1 (`art/fonts/Anton-OFL.txt`).
+- **Fira Sans** by Carrois Apostrophe, SIL Open Font License 1.1 (`art/fonts/FiraSans-OFL.txt`): menu and HUD text.
+- **Anonymous Pro** by Mark Simonson, SIL Open Font License 1.1 (`art/fonts/AnonymousPro-OFL.txt`): VCR on-screen display.
 - Poster and texture lettering (`tools/gen_textures.py`) uses Bitter, Anton, Archivo Black,
   Comic Relief and Lora, all SIL Open Font License 1.1. Desk-prop labels were set in
   macOS system fonts inside Blender and baked into the model textures.
 
 ## Audio
-- Menu theme, ad jingles, vinyl crackle, record skip and all sound effects are original,
-  synthesized by `tools/gen_music.py` and `gen_sfx.py`.
-- Songs: placeholder tape only, for now. See `docs/MUSIC.md` before adding any.
+- Menu theme, vinyl crackle, record skip and all sound effects are original,
+  synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
+- Songs and ad beds: public-domain recordings, listed below. See `docs/MUSIC.md`.
 
 ## Tools
 - Godot 4.7, Blender 4.5 (models in `art/source/desk_props.blend`).
+
+## Songs (record crate)
+Public-domain US instrumental recordings (published 1925 or earlier), digitized by the
+Library of Congress *National Jukebox* and downloaded from the Internet Archive
+(each item marked Public Domain Mark 1.0).
+- "Wailana Waltz" by Louise & Ferera, Victor, 1916 (archive.org/details/loc-jukebox-817644-wailana-waltz)
+- "Kawaihau Waltz" by Louise & Ferera, Victor, 1915 (archive.org/details/loc-jukebox-15049-kawaihau-waltz)
+- "Moe Uhane Waltz" by Louise & Ferera, Victor, 1915 (archive.org/details/loc-jukebox-15050-moe-uhane-waltz)
+- "Kilima Waltz" by David K. Kaili & Pale K. Lua, Victor, 1914 (archive.org/details/loc-jukebox-11886-kilima-waltz)
+- "Bright Moon Waltz" by Frank Ferera & Anthony J. Franchini, Victor, 1920 (archive.org/details/loc-jukebox-36843-bright-moon-waltz)
+- "Missouri Waltz" by Victor Military Band, Victor, 1916 (archive.org/details/loc-jukebox-17181-missouri-waltz)
+- "Sallie Johnson" by Eck Robertson, Victor, rec. 1922 (archive.org/details/loc-jukebox-63074-sallie-johnson)
+- "Done Gone" by Eck Robertson, Victor, rec. 1922 (archive.org/details/loc-jukebox-63079-done-gone)
+- "The Buffalo Rag" by Vess L. Ossman, Victor, 1909 (archive.org/details/loc-jukebox-127251-the-buffalo-rag)
+
+## Ad beds (cart machine)
+Short excerpts (16-22 s, faded) of public-domain US instrumental 78s, downloaded from the
+Internet Archive (Great 78 Project / George Blood transfers and the LOC National Jukebox).
+- Riverside Diner: "Dreamy Melody" by Continental Dance Orchestra, Grey Gull, 1923 (archive.org/details/78_dreamy-melody_continental-dance-orchestra-koeler-magine-naret_gbia0086259a)
+- Coldwater Bakery: "Watermelon Whispers" by George Hamilton Green, Emerson, 1920 (archive.org/details/78_watermelon-whispers_george-hamilton-green-geo-h-green_gbia0289416a)
+- Coldwater Mining Co.: "American Republic March" by Coast Artillery Band, Grey Gull, 1924 (archive.org/details/78_american-republic-march_coast-artillery-band_gbia0045315b)
+- County Fair: "Over the Waves" by Pietro Deiro (accordion), Victor, 1915 (archive.org/details/loc-jukebox-13857-over-the-waves)
