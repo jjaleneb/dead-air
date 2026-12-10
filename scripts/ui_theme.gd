@@ -14,7 +14,7 @@ const AMBER := Color(1.0, 0.69, 0.36)
 const HOT := Color(0.84, 0.27, 0.18)
 const CREAM := Color(0.95, 0.89, 0.78)
 const DIM := Color(0.66, 0.58, 0.5)
-const INK := Color(0.18, 0.13, 0.1)
+const INK := Color(0.07, 0.05, 0.04)
 
 const UI_DIR := "res://art/ui/"
 

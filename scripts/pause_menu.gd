@@ -91,6 +91,7 @@ func open() -> void:
 	_night.text = "NIGHT %d  ◆  SLOT %d" % [GameState.night, GameState.slot]
 	show()
 	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # walking captures the mouse
 	UITheme.focus_first(_buttons)
 
 

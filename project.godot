@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 GameState="*res://scripts/game_state.gd"
 Settings="*res://scripts/settings.gd"
+UITheme="*res://scripts/ui_theme.gd"
 
 [display]
 

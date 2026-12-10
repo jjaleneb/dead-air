@@ -38,7 +38,7 @@ func unread_count() -> int:
 
 
 func read_on_air(bulletin: Dictionary) -> void:
-	if bulletin["read"] or not broadcast.can_talk():
+	if bulletin["read"] or not broadcast.can_talk() or broadcast.song_playing():
 		return
 	bulletin["read"] = true
 	_update_lamp()

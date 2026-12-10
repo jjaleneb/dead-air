@@ -65,10 +65,18 @@ var _meter_mat: StandardMaterial3D
 var _bar_width: float = 0.44
 var _bar_x: float = 0.0
 var _blink: float = 0.0
+## A caller put on air during a song: the song fades down and waits, then comes
+## back up when the call ends. (Ads still get cut.)
+const DUCK_TIME := 1.2
+var _ducked := false
+var _duck := 1.0               # 0..1, multiplies the music volume
+var _duck_tween: Tween
+var _base_db := 0.0
 
 
 func _ready() -> void:
 	_placeholder = music.stream
+	_base_db = music.volume_db
 	_crackle = _make_player(CRACKLE_PATH, CRACKLE_DB)
 	_crackle.finished.connect(_on_crackle_finished)
 	_skip = _make_player(SKIP_PATH, -6.0)
@@ -109,7 +117,7 @@ func apply_ad_settings(settings: Dictionary) -> void:
 
 
 func play_ad(ad: Dictionary) -> bool:
-	if caller_on_air():
+	if caller_on_air() or song_playing():
 		return false
 	var length := float(ad.get("length", 15)) * length_multiplier
 	var stream := _stream_for(ad)
@@ -123,6 +131,43 @@ func play_ad(ad: Dictionary) -> bool:
 
 
 ## The player clicked the cart machine while it was jammed: the ad carries on.
+## Transmitter tube job: the signal fades to nothing over `seconds`, with AM hiss
+## rising under it. At zero the station is off the air (counts as dead air).
+var signal_strength := 1.0
+var _fade_rate := 0.0
+var _hiss: AudioStreamPlayer
+
+
+func start_fade(seconds: float) -> void:
+	_fade_rate = 1.0 / maxf(seconds, 1.0)
+	if not _hiss:
+		_hiss = _make_player("res://audio/sfx/am_static.wav", -40.0)
+		_hiss.finished.connect(func(): if _fade_rate > 0.0 or signal_strength < 1.0: _hiss.play())
+	_hiss.play()
+
+
+func restore_signal() -> void:
+	_fade_rate = 0.0
+	signal_strength = 1.0
+	_apply_volume()
+	if _hiss:
+		_hiss.stop()
+
+
+func _update_signal(delta: float) -> void:
+	if _fade_rate <= 0.0:
+		return
+	signal_strength = maxf(0.0, signal_strength - _fade_rate * delta)
+	_apply_volume()
+	_hiss.volume_db = linear_to_db(maxf(1.0 - signal_strength, 0.02)) - 4.0
+
+
+## The power cut: whatever was playing stops dead (the meter keeps counting on battery).
+func cut_power() -> void:
+	if content in [Content.SONG, Content.AD]:
+		_stop()
+
+
 func fix_jam() -> void:
 	if not jammed:
 		return
@@ -161,12 +206,19 @@ func can_talk() -> bool:
 	return not caller_on_air() and not dialogue.is_active()
 
 
+## Ads and wire bulletins wait until the record is done.
+func song_playing() -> bool:
+	return content == Content.SONG
+
+
 func caller_on_air() -> bool:
 	return PhoneSystem.LineState.ON_AIR in phone.states
 
 
 func is_live() -> bool:
 	# A jammed cart is silent, so it doesn't count as being on air.
+	if signal_strength <= 0.0:
+		return false   # the transmitter's dead: nobody hears anything
 	return (content != Content.NONE and not jammed) or caller_on_air()
 
 
@@ -219,6 +271,12 @@ func _stop() -> void:
 	_song = {}
 	_crackle.stop()
 	music.stream_paused = false
+	_crackle.stream_paused = false
+	if _duck_tween:
+		_duck_tween.kill()
+	_ducked = false
+	_duck = 1.0
+	_apply_volume()
 	jammed = false
 	music.stop()
 
@@ -251,9 +309,35 @@ func paid_tonight(ad_id: String) -> bool:
 
 
 func _on_line_changed(_line: int, state: PhoneSystem.LineState) -> void:
-	# Putting a caller on air cuts whatever was playing.
-	if state == PhoneSystem.LineState.ON_AIR and content in [Content.SONG, Content.AD]:
-		_stop()
+	if state == PhoneSystem.LineState.ON_AIR:
+		if content == Content.SONG and not _ducked:
+			_duck_song(true)        # the record fades down and waits for the call
+		elif content == Content.AD:
+			_stop()                 # an ad is just cut
+	elif _ducked and not caller_on_air():
+		_duck_song(false)           # call's over: bring the record back up
+
+
+func _duck_song(down: bool) -> void:
+	_ducked = down
+	if _duck_tween:
+		_duck_tween.kill()
+	if not down:
+		music.stream_paused = false
+		_crackle.stream_paused = false
+	_duck_tween = create_tween()
+	_duck_tween.tween_method(func(v: float): _duck = v; _apply_volume(), _duck, 0.0 if down else 1.0, DUCK_TIME)
+	if down:
+		_duck_tween.tween_callback(func():
+			if _ducked:
+				music.stream_paused = true
+				_crackle.stream_paused = true)
+
+
+func _apply_volume() -> void:
+	var v := _duck * (maxf(signal_strength, 0.02) if _fade_rate > 0.0 else 1.0)
+	music.volume_db = _base_db + linear_to_db(maxf(v, 0.0005))
+	_crackle.volume_db = CRACKLE_DB + linear_to_db(maxf(_duck, 0.0005))
 
 
 func _on_music_finished() -> void:
@@ -263,13 +347,14 @@ func _on_music_finished() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_signal(delta)
 	if content == Content.AD and jammed:
 		_jam_timer -= delta
 		if _jam_timer <= 0.0:
 			var lost := _ad
 			_stop()
 			ad_lost.emit(lost)
-	elif content in [Content.SONG, Content.AD]:
+	elif content in [Content.SONG, Content.AD] and not _ducked:
 		_remaining -= delta
 		if content == Content.SONG and _song.get("skips", true):
 			_skip_in -= delta
@@ -315,7 +400,7 @@ func _update_text() -> void:
 	if jammed:
 		text = "CART JAMMED!  Fix it: %d s" % int(ceil(_jam_timer))
 	elif caller_on_air():
-		text = "ON AIR: CALLER"
+		text = "ON AIR: CALLER" + ("   (record waiting)" if _ducked else "")
 	elif content == Content.TALK:
 		text = "ON AIR: " + _title
 	elif content != Content.NONE:

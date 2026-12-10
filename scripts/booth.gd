@@ -43,6 +43,9 @@ var _pause: PauseMenu
 @onready var _film: ShaderMaterial = $Post/Film.material
 var _panels: Array[UIPanel] = []
 var _thought_tween: Tween
+var _walk: WalkMode
+var _job: BreakerJob
+var _tube: TubeJob
 
 
 func _ready() -> void:
@@ -76,6 +79,20 @@ func _ready() -> void:
 	shop_panel.bought.connect(_on_bought)
 
 	_light_up_models()
+	# Special jobs: both share the walk mode (getting out of the chair).
+	_walk = WalkMode.new()
+	_walk.booth = self
+	add_child(_walk)
+	_job = BreakerJob.new()
+	_job.booth = self
+	_job.walk = _walk
+	add_child(_job)
+	director.power_cut.connect(_job.start)
+	_tube = TubeJob.new()
+	_tube.booth = self
+	_tube.walk = _walk
+	add_child(_tube)
+	director.tube_blown.connect(_tube.start)
 	_pause = PauseMenu.new()
 	add_child(_pause)
 	Settings.changed.connect(_apply_settings)
@@ -125,6 +142,21 @@ func _on_shift_ended(n: int) -> void:
 # ---------- desk interactions ----------
 
 func _on_interacted(id: StringName) -> void:
+	if id == &"chair":
+		_walk.sit_down()
+		return
+	if id in [&"booth_door", &"breaker"]:
+		_job.on_interact(id)
+		return
+	if id in [&"back_door", &"transmitter"] or String(id).begins_with("tube_box_"):
+		_tube.on_interact(id)
+		return
+	if _walk.walking:
+		show_thought("I should sit down first.")
+		return
+	if _job.power_out:
+		show_thought("Nothing. No power.")
+		return
 	match id:
 		&"phone":
 			_open(phone_panel)
@@ -139,7 +171,10 @@ func _on_interacted(id: StringName) -> void:
 				_show_thought("Got it. Back on.")
 				return
 			_close_panels()
-			cart_panel.open_with(ads, _ad_label, not broadcast.caller_on_air())
+			var song_on := broadcast.song_playing()
+			cart_panel.open_with(ads, _ad_label, not broadcast.caller_on_air() and not song_on,
+					"A record's playing. Ads go on after it ends." if song_on
+					else "A caller is on air. Wait until they're done.")
 		&"binder":
 			_close_panels()
 			binder_panel.open_with(director.rules(), director.night)
@@ -243,6 +278,16 @@ func _apply_night_props(n: int) -> void:
 	$Props/Ashtray.visible = n >= 3
 	$Walls/Alive.visible = not dead
 	$Walls/Dead.visible = dead
+	# Outside: the house and truck rot away on the last night; the TV goes dark from night 3.
+	$Outside/House/Alive.visible = not dead
+	$Outside/House/Dead.visible = dead
+	$Outside/House/PorchLight.visible = not dead
+	$Outside/House/TVGlow.visible = n < 3
+	$Outside/Pickup/Alive.visible = not dead
+	$Outside/Pickup/Dead.visible = dead
+	var tv := _glow_material(Color(0.5, 0.62, 1.0), Color(0.45, 0.6, 1.0), 1.3) if n < 3 \
+			else _glow_material(Color(0.02, 0.02, 0.025), Color.BLACK, 0.0)
+	_override_surfaces($Outside/House/Alive, "DA_house_tv", tv)
 
 
 ## Meter faces, the tuner dial and the lamp bulb are exported unlit; light them here
@@ -255,6 +300,25 @@ func _light_up_models() -> void:
 	_override_surfaces($Desk/Tuner/Model, "DA_meter_face", amber)
 	_override_surfaces($Desk/Tuner/Model, "DA_dial", _glow_material(Color(1.0, 0.7, 0.35), Color(1.0, 0.55, 0.2), 1.4))
 	_override_surfaces(lamp_model, "DA_bulb", _glow_material(Color(1, 0.9, 0.7), Color(1, 0.8, 0.5), 4.0))
+	# Outside: lit windows, porch light, the sodium streetlight and the red beacons.
+	var house := $Outside/House/Alive
+	_override_surfaces(house, "DA_house_window", _glow_material(Color(1, 0.75, 0.45), Color(1, 0.62, 0.3), 1.6))
+	_override_surfaces(house, "DA_porch_light", _glow_material(Color(1, 0.85, 0.6), Color(1, 0.75, 0.45), 4.0))
+	_override_surfaces($Outside/Streetlight/Model, "DA_street_lens", _glow_material(Color(1, 0.6, 0.25), Color(1, 0.55, 0.2), 5.0))
+	var beacon := _glow_material(Color(1, 0.1, 0.08), Color(1, 0.08, 0.05), 6.0)
+	_override_surfaces($Outside/Tower/Model, "DA_beacon", beacon)
+	_override_surfaces($Outside/Hills/Headframe/Model, "DA_beacon", beacon)
+	# Lava lamp (shop decor): tinted see-through glass with glowing wax inside.
+	var lava := $Desk/Decor/LavaLamp/Model
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(1.0, 0.55, 0.2, 0.32)
+	glass.roughness = 0.08
+	glass.emission_enabled = true
+	glass.emission = Color(1.0, 0.42, 0.12)
+	glass.emission_energy_multiplier = 0.45
+	_override_surfaces(lava, "DA_lava_glass", glass)
+	_override_surfaces(lava, "DA_lava_wax", _glow_material(Color(1, 0.5, 0.15), Color(1, 0.38, 0.08), 2.2))
 
 
 static func _glow_material(albedo: Color, emission: Color, energy: float) -> StandardMaterial3D:
@@ -336,6 +400,19 @@ func _show_overlay(text: String, fade_in: float = 0.0) -> void:
 		overlay.modulate.a = 1.0
 
 
+## Public hooks for helper nodes (the breaker job).
+func show_thought(text: String) -> void:
+	_show_thought(text)
+
+
+func on_hovered_changed(target: Interactable) -> void:
+	_on_hovered_changed(target)
+
+
+func close_all_panels() -> void:
+	_close_panels()
+
+
 func _show_thought(text: String) -> void:
 	thought_label.text = text
 	if _thought_tween:
@@ -367,11 +444,17 @@ func _run_captures() -> void:
 	print("Captures: starting")
 	if req.get("hide_hud", false):
 		$HUD.hide()
+	if req.get("show_decor", false):   # show every shop item, owned or not
+		for d in $Desk/Decor.get_children():
+			d.show()
 	if req.has("skip_seconds"):
 		director.elapsed += float(req.skip_seconds)   # e.g. jump to 3 AM for the echo
 	for shot in req.get("shots", []):
 		camera.lock_angles(float(shot.get("yaw", 0)), float(shot.get("pitch", 0)))
 		_capture_open(String(shot.get("open", "")), true)
+		if shot.has("walker"):   # [x, z, yaw, pitch]: stand up and look from there
+			var w: Array = shot["walker"]
+			_tube.debug_walk(w[0], w[1], w[2], w[3])
 		# Give fog, shadows and the temporal effects a moment to settle at the new angle.
 		await get_tree().create_timer(0.6).timeout
 		# Waiting for frame_post_draw hangs while macOS isn't drawing the window
@@ -381,7 +464,8 @@ func _run_captures() -> void:
 		var image := get_viewport().get_texture().get_image()
 		var path := "res://_captures/%s.png" % shot.get("name", "shot")
 		image.save_png(ProjectSettings.globalize_path(path))
-		print("Captured ", path)
+		print("Captured ", path, "  content=", broadcast.content, " music_db=", snappedf(broadcast.music.volume_db, 0.1),
+				" paused=", broadcast.music.stream_paused, " pos=", snappedf(broadcast.music.get_playback_position(), 0.1))
 		_capture_open(String(shot.get("open", "")), false)
 	get_tree().quit()
 
@@ -389,6 +473,16 @@ func _run_captures() -> void:
 ## Lets a capture shot show a menu or panel ("open": "pause", "phone", ...).
 func _capture_open(what: String, show_it: bool) -> void:
 	match what:
+		"carts":
+			if show_it: _on_interacted(&"carts")
+			else: _close_panels()
+		"wire":
+			if show_it: _open(wire_panel)
+			else: _close_panels()
+		"caller":   # a caller goes on air over the record (fades it down)
+			if show_it: phone._set_state(0, PhoneSystem.LineState.ON_AIR)
+		"caller_end":
+			if show_it: phone._set_state(0, PhoneSystem.LineState.IDLE)
 		"pause":
 			if show_it: _pause.open()
 			else: _pause.close()
@@ -403,6 +497,18 @@ func _capture_open(what: String, show_it: bool) -> void:
 			else: binder_panel.close()
 		"thought":
 			if show_it: _show_thought("The wire's printing something.")
+		"power":
+			if show_it: _job.start()
+		"fix":
+			if show_it: _job.on_interact(&"breaker")
+		"sit":
+			if show_it: _walk.sit_down()
+		"blow":
+			if show_it: _tube.start()
+		"take":
+			if show_it: _tube.on_interact(&"tube_box_833A")
+		"install":
+			if show_it: _tube.on_interact(&"transmitter")
 
 
 # ---------- helpers ----------

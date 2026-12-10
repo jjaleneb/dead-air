@@ -30,13 +30,16 @@ func _rebuild() -> void:
 	if wire.bulletins.is_empty():
 		_add_label("(The paper is blank. Nothing has come over the wire yet.)")
 		return
+	var song_on: bool = wire.broadcast.song_playing()
+	if song_on:
+		_add_label("(A record's playing. Read these after it ends.)")
 	var bulletins := wire.bulletins.duplicate()
 	bulletins.reverse()  # newest first
 	for b in bulletins:
 		_add_label("%s\n%s" % [b.get("title", "BULLETIN"), b.get("text", "")])
 		var button := Button.new()
 		button.text = "ALREADY READ" if b["read"] else "READ ON AIR"
-		button.disabled = b["read"] or not wire.broadcast.can_talk()
+		button.disabled = b["read"] or not wire.broadcast.can_talk() or song_on
 		button.size_flags_horizontal = Control.SIZE_SHRINK_END
 		button.pressed.connect(_on_read.bind(b))
 		_body.add_child(button)
@@ -46,7 +49,10 @@ func _add_label(text: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UITheme.style_osd(label, 16)   # teleprinter type
+	# Teleprinter type, printed in plain black ink: no glow or outline on the paper.
+	label.add_theme_font_override("font", UITheme.font_osd)
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", UITheme.INK)
 	_body.add_child(label)
 
 

@@ -70,7 +70,7 @@ func build_frame(title: String, close_text: String = "Close (Esc)") -> VBoxConta
 ## Gives the panel the look of a sheet of paper (binder, logbook).
 func use_paper_style() -> void:
 	var paper := StyleBoxFlat.new()
-	paper.bg_color = Color(0.9, 0.86, 0.74)
+	paper.bg_color = Color(0.88, 0.83, 0.7)
 	paper.set_border_width_all(2)
 	paper.border_color = Color(0.45, 0.35, 0.25)
 	paper.set_corner_radius_all(2)
@@ -78,11 +78,21 @@ func use_paper_style() -> void:
 	# A theme_override only affects this one node, but a Theme is inherited by
 	# every child, so all the labels and buttons inside get dark ink.
 	var ink: Theme = UITheme.theme.duplicate()   # keep the shared look, swap the ink
+	# Heavier, near-black ink: the light body weight washed out on the cream paper.
+	var heavy := FontVariation.new()
+	heavy.base_font = UITheme.font_body
+	heavy.variation_embolden = 0.6
+	ink.default_font = heavy
 	ink.set_color("font_color", "Label", UITheme.INK)
 	ink.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0))
-	ink.set_color("font_color", "Button", Color(UITheme.INK, 0.8))
-	ink.set_color("font_hover_color", "Button", UITheme.INK)
+	# Buttons keep dark ink in every state: the red highlight bar fades out to
+	# almost nothing on paper, so cream text on it was unreadable.
+	for st in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color",
+			"font_hover_pressed_color"]:
+		ink.set_color(st, "Button", UITheme.INK)
+	ink.set_color("font_disabled_color", "Button", Color(UITheme.INK, 0.45))
 	ink.set_color("font_outline_color", "Button", Color(0, 0, 0, 0))
+	ink.set_constant("outline_size", "Button", 0)
 	theme = ink
 	_paper = true
 
