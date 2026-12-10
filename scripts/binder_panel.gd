@@ -4,6 +4,8 @@ extends UIPanel
 ## The rules come from the current night's file, so they can change each night.
 
 var _text: Label
+## Night 5: a page in the host's own handwriting, after Management's rules.
+var _hand: Label
 
 
 func _ready() -> void:
@@ -14,9 +16,17 @@ func _ready() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_font_size_override("font_size", 18)
 	body.add_child(_text)
+	_hand = Label.new()
+	_hand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hand.add_theme_font_override("font", load("res://art/fonts/ReenieBeanie.ttf"))
+	_hand.add_theme_font_size_override("font_size", 30)
+	_hand.add_theme_color_override("font_color", Color(0.1, 0.13, 0.32))   # blue-black biro
+	_hand.add_theme_constant_override("line_spacing", -6)
+	_hand.hide()
+	body.add_child(_hand)
 
 
-func open_with(rules: Array, night: int) -> void:
+func open_with(rules: Array, night: int, handwritten: Array = []) -> void:
 	var lines := PackedStringArray()
 	for i in rules.size():
 		lines.append("%d.  %s" % [i + 1, rules[i]])
@@ -25,4 +35,6 @@ func open_with(rules: Array, night: int) -> void:
 	lines.append("")
 	lines.append("- Management   (night %d)" % night)
 	_text.text = "\n\n".join(lines)
+	_hand.visible = not handwritten.is_empty()
+	_hand.text = "\n".join(handwritten)
 	open()

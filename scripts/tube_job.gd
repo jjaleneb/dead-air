@@ -102,13 +102,15 @@ func on_interact(id: StringName) -> void:
 	if s == "back_door":
 		if walk.walking:
 			_swing_door(not _door_open)
-		elif blown:
+		elif blown or booth.director.data.get("final", false):
 			walk.stand_up(Vector3(-0.3, 0.0, 1.0), 90.0)    # facing the left door
 			_swing_door(true)
 		else:
 			booth.show_thought("I don't need to go in here right now.")
 	elif s == "transmitter":
-		if not blown:
+		if not blown and booth.director.data.get("final", false):
+			booth.endings.try_pull_plug()   # the last night: let it go quiet
+		elif not blown:
 			booth.show_thought("Humming along. Don't touch anything.")
 		elif holding == NEEDED:
 			_install()

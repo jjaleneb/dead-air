@@ -1,0 +1,425 @@
+{
+	"night": 5,
+	"final": true,
+	"duration_seconds": 900,
+	"dead_air_limit": 15,
+	"opening_song": "valse_triste",
+	"forbidden_lines": [
+		5
+	],
+	"blinds_seconds": 15,
+	"ads": {
+		"pay_multiplier": 1.4,
+		"length_multiplier": 1.3,
+		"jam_chance": 0.4,
+		"jam_window": 4.0
+	},
+	"rules": [
+		"Never leave more than 15 seconds of dead air.",
+		"Do not leave the booth during your shift.",
+		"Only lines 1 to 4 are in service. If line 5 rings, do not answer it.",
+		"If a caller requests \"Valse Triste\", play it. Do not ask who it's for.",
+		"If a caller describes the booth, hang up and close the blinds.",
+		"Keep the station on the air until 5 AM, no matter what you hear."
+	],
+	"handwritten": [
+		"They're all still listening. Every one of them is waiting for someone to let them go.",
+		"Tell Marge what Ray told you. Play her the slow one.",
+		"Answer line 5. Say his name.",
+		"Listen to the static. It's me.",
+		"Then go to the transmitter and pull the plug."
+	],
+	"off_air_requires": [
+		{
+			"flag": "call:marge_n5_message:aired",
+			"missing": "Not yet. Marge still doesn't know what happened to Ray."
+		},
+		{
+			"any": [
+				"request:marge_n5_message:played",
+				"request:marge_n5_plain:played"
+			],
+			"missing": "Not yet. Marge is still waiting for her song. The slow one."
+		},
+		{
+			"flag": "call:kid_n5:aired",
+			"missing": "Not yet. Danny's still waiting. Line 5."
+		},
+		{
+			"flag": "call:echo_n5:aired",
+			"missing": "Not yet. I haven't heard everything the static has to say."
+		}
+	],
+	"logbook_edits": [
+		{
+			"night": 4,
+			"match": "Unknown caller",
+			"text": "You, line 4"
+		},
+		{
+			"night": 1,
+			"time": "12:00 AM",
+			"add": "Jamie Ward, signed on"
+		}
+	],
+	"events": [
+		{
+			"at": "00:02",
+			"type": "thought",
+			"text": "Last night of the week. There's a page in the binder I don't remember writing. It's my handwriting."
+		},
+		{
+			"at": "00:08",
+			"type": "ring",
+			"line": 1,
+			"call": "trucker_n5"
+		},
+		{
+			"at": "00:20",
+			"type": "wire",
+			"id": "wx_n5_0020",
+			"title": "WEATHER  12:20 AM",
+			"text": "There is no weather in Coldwater tonight. There has been no weather for fifteen years"
+		},
+		{
+			"at": "00:45",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n5_message",
+			"if_flag": "call:trucker_n5:aired"
+		},
+		{
+			"at": "00:45",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n5_plain",
+			"unless_flag": "call:trucker_n5:aired"
+		},
+		{
+			"at": "01:10",
+			"type": "ring",
+			"line": 3,
+			"call": "requester_n5"
+		},
+		{
+			"at": "01:30",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n5_thanks",
+			"if_flag": "request:marge_n5_message:played"
+		},
+		{
+			"at": "01:30",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n5_thanks",
+			"if_flag": "request:marge_n5_plain:played"
+		},
+		{
+			"at": "01:50",
+			"type": "ring",
+			"line": 3,
+			"call": "booth_caller_n5"
+		},
+		{
+			"at": "02:10",
+			"type": "wire",
+			"id": "news_n5_0210",
+			"title": "LOCAL NEWS  2:10 AM",
+			"text": "Fifteen years ago tonight, gas from shaft three of the Coldwater mine settled over the valley while the town slept. There were no survivors. KVLT 1340 stayed on the air until morning"
+		},
+		{
+			"at": "02:35",
+			"type": "ring",
+			"line": 4,
+			"call": "echo_n5"
+		},
+		{
+			"at": "03:20",
+			"type": "ring",
+			"line": 5,
+			"call": "kid_n5"
+		},
+		{
+			"at": "03:24",
+			"type": "thought",
+			"text": "Line 5. The binder says don't. My handwriting says answer it."
+		},
+		{
+			"at": "04:00",
+			"type": "wire",
+			"id": "wx_n5_0400",
+			"title": "STATION NOTICE  4:00 AM",
+			"text": "KVLT 1340 has broadcast every night since the mine. Nobody remembers who is running it"
+		},
+		{
+			"at": "04:20",
+			"type": "ring",
+			"line": 1,
+			"call": "roll_call_n5"
+		},
+		{
+			"at": "04:45",
+			"type": "thought",
+			"text": "Fifteen minutes. Keep it on the air till five, or go pull the plug."
+		}
+	],
+	"calls": {
+		"trucker_n5": {
+			"speaker": "trucker",
+			"screen": [
+				{
+					"speaker": "trucker",
+					"text": "It's Ray. Last run, I think."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "Ray. You're on the air."
+				},
+				{
+					"speaker": "trucker",
+					"text": "I need you to tell Marge something, if she calls. I can't get through to her myself."
+				},
+				{
+					"speaker": "trucker",
+					"text": "The brakes went on the lake road. Mile marker 14, by the quarry turnoff. It wasn't the drink."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Tell her I'm sorry I'm late. Tell her I'm still coming home."
+				},
+				{
+					"speaker": "host",
+					"text": "I'll tell her, Ray. I promise."
+				}
+			]
+		},
+		"marge_n5_message": {
+			"speaker": "marge",
+			"request": "moe_uhane_grange",
+			"screen": [
+				{
+					"speaker": "marge",
+					"text": "It's Marge. It would have been our anniversary tonight."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "marge",
+					"text": "Fifty years, it would have been. I put the porch light on, like always."
+				},
+				{
+					"speaker": "host",
+					"text": "Marge. Ray called. He asked me to tell you something."
+				},
+				{
+					"speaker": "host",
+					"text": "The brakes went on the lake road. Mile marker 14, by the quarry. It wasn't the drink. He's sorry he's late."
+				},
+				{
+					"speaker": "marge",
+					"text": "...Oh, Ray. Oh, I knew it. I always knew it."
+				},
+				{
+					"speaker": "marge",
+					"text": "Would you play our song, dear? The slow one. The way the band played it at the Grange."
+				}
+			]
+		},
+		"marge_n5_plain": {
+			"speaker": "marge",
+			"request": "moe_uhane_grange",
+			"screen": [
+				{
+					"speaker": "marge",
+					"text": "It's Marge. It would have been our anniversary tonight."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "marge",
+					"text": "He didn't call tonight. I suppose he's still on the road."
+				},
+				{
+					"speaker": "marge",
+					"text": "Would you play our song, dear? The slow one. There's a record in your crate tonight that wasn't there before."
+				}
+			]
+		},
+		"marge_n5_thanks": {
+			"speaker": "marge",
+			"screen": [
+				{
+					"speaker": "marge",
+					"text": "That's it. That's how it went."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "marge",
+					"text": "That's our song. That's exactly how it went."
+				},
+				{
+					"speaker": "marge",
+					"text": "I can hear him humming along. He's on the porch. He's home."
+				},
+				{
+					"speaker": "marge",
+					"text": "Goodnight, dear. Thank you for staying up with us."
+				}
+			]
+		},
+		"requester_n5": {
+			"speaker": "requester",
+			"request": "valse_triste",
+			"request_required": true,
+			"request_within": 75,
+			"screen_breaks_rule": "asked who the song was for",
+			"screen": [
+				{
+					"speaker": "host",
+					"text": "Who's it for? Just tell me. Please."
+				},
+				{
+					"speaker": "requester",
+					"text": "It's for all of us. It always was.",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "requester",
+					"text": "Valse Triste. One last time."
+				},
+				{
+					"speaker": "requester",
+					"text": "You know how it ends, don't you? The dancer, and who she's dancing with."
+				}
+			]
+		},
+		"booth_caller_n5": {
+			"speaker": "caller",
+			"describes_booth": true,
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "There's a new page in your binder. In your handwriting.",
+					"eerie": true
+				},
+				{
+					"speaker": "caller",
+					"text": "Don't read it. Close the blinds and keep the station on. That's all you have to do.",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "I'm right outside. I'm always right outside.",
+					"eerie": true
+				},
+				{
+					"speaker": "caller",
+					"text": "Keep the music playing and nobody has to remember anything.",
+					"eerie": true
+				}
+			]
+		},
+		"echo_n5": {
+			"speaker": "echo",
+			"screen": [
+				{
+					"speaker": "echo",
+					"text": "...KVLT 1340. You're on the air.",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "echo",
+					"text": "It's me. It's you. Listen, because there isn't much time before five.",
+					"eerie": true
+				},
+				{
+					"speaker": "echo",
+					"text": "The air went bad in shaft three and settled over the whole valley while everyone slept. Nobody woke up. Not Marge. Not the Hales. Not you.",
+					"eerie": true
+				},
+				{
+					"speaker": "echo",
+					"text": "Every night you keep this station on, they keep waiting up. For a song. For a husband. For someone to say Danny's name.",
+					"eerie": true
+				},
+				{
+					"speaker": "echo",
+					"text": "Give them what they're waiting for. Then go to the transmitter and let it go quiet.",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "...That's my voice."
+				}
+			]
+		},
+		"kid_n5": {
+			"speaker": "line5",
+			"screen": [
+				{
+					"speaker": "line5",
+					"text": "...why doesn't anyone remember?",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "line5",
+					"text": "Why doesn't anyone remember me?",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "I do. Danny Price. Third grade. I waved at you from the bus every morning. I remember you."
+				},
+				{
+					"speaker": "host",
+					"text": "Everyone listening: Danny Price, Coldwater Elementary. Behind the east wing, under the floor. That's where he is. Someone saw a grey car. I did."
+				},
+				{
+					"speaker": "line5",
+					"text": "Thank you, Jamie.",
+					"eerie": true
+				},
+				{
+					"speaker": "line5",
+					"text": "Now let the rest of them go too.",
+					"eerie": true
+				}
+			]
+		},
+		"roll_call_n5": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Shift foreman, Coldwater Mining. One more try at roll call."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "Shaft three, morning shift. Brennan. Hale. Kowal. Ortega. Pruitt..."
+				},
+				{
+					"speaker": "caller",
+					"text": "...Ward."
+				},
+				{
+					"speaker": "host",
+					"text": "...Here."
+				}
+			]
+		}
+	}
+}

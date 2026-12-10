@@ -83,5 +83,15 @@
 		"skips": false,
 		"from_night": 3,
 		"file": "res://audio/songs/valse_triste.mp3"
+	},
+	{
+		"id": "moe_uhane_grange",
+		"title": "Moe Uhane Waltz (slow, Grange Band)",
+		"artist": "Unlabeled acetate",
+		"length": 254,
+		"mood": "slow",
+		"skips": false,
+		"from_night": 5,
+		"file": "res://audio/songs/moe_uhane_grange.mp3"
 	}
 ]

@@ -6,6 +6,7 @@
 - **Anton** by Vernon Adams, SIL Open Font License 1.1 (`art/fonts/Anton-OFL.txt`).
 - **Fira Sans** by Carrois Apostrophe, SIL Open Font License 1.1 (`art/fonts/FiraSans-OFL.txt`): menu and HUD text.
 - **Anonymous Pro** by Mark Simonson, SIL Open Font License 1.1 (`art/fonts/AnonymousPro-OFL.txt`): VCR on-screen display.
+- **Reenie Beanie** by James Grieshaber, SIL Open Font License 1.1 (`art/fonts/ReenieBeanie-OFL.txt`): the handwritten page in the binder on night 5.
 - Poster and texture lettering (`tools/gen_textures.py`) uses Bitter, Anton, Archivo Black,
   Comic Relief and Lora, all SIL Open Font License 1.1. Desk-prop labels were set in
   macOS system fonts inside Blender and baked into the model textures.

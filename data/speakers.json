@@ -47,5 +47,11 @@
 		"color": "#a9b89c",
 		"blip_pitch": 0.8,
 		"chars_per_sec": 28
+	},
+	"echo": {
+		"name": "You",
+		"color": "#e8dcc4",
+		"blip_pitch": 0.85,
+		"chars_per_sec": 22
 	}
 }
