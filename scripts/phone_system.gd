@@ -56,9 +56,15 @@ func _ready() -> void:
 	_update_lights()
 
 
+## False during a power cut: nothing can ring.
+var powered := true
+
+
 # ---------- actions ----------
 
 func ring(line: int, call_data: Dictionary) -> bool:
+	if not powered:
+		return false   # dead lines during a power cut; the director tries again later
 	if states[line] != LineState.IDLE:
 		return false
 	if line == 4 and GameState.night < LINE_5_FIRST_NIGHT:

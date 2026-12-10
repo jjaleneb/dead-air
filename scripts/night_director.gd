@@ -5,12 +5,17 @@ extends Node
 ##
 ## Debug keys (only in debug builds, i.e. when run from the editor):
 ##   F3  skip ahead 30 seconds     F4  end the shift now     F8  wipe the save
+##   F9  cut the power (breaker job)      F10 blow a transmitter tube (tube job)
 
 signal shift_started(night: int)
 signal clock_changed(text: String)
 signal thought(text: String)
 signal shift_ended(night: int)
 signal wire_received(bulletin: Dictionary)
+## A "power_cut" event: the booth loses power until the breaker is reset.
+signal power_cut
+## A "tube_blown" event: the transmitter loses a tube and the signal starts to fade.
+signal tube_blown
 
 const NIGHT_PATH := "res://data/nights/night_%d.json"
 ## The shift runs from midnight (0) to 5 AM (300 minutes).
@@ -123,6 +128,10 @@ func _run(event: Dictionary) -> void:
 			wire_received.emit(event)
 		"flag":
 			GameState.set_flag(event.get("flag", ""), event.get("value", true))
+		"power_cut":
+			power_cut.emit()
+		"tube_blown":
+			tube_blown.emit()
 		"static":
 			GameState.add_static(int(event.get("amount", 1)), event.get("reason", ""))
 		var unknown:

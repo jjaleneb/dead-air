@@ -26,6 +26,19 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Turns the chair view on or off (off while the host is up and walking).
+func set_active(on: bool) -> void:
+	set_process(on)
+	set_process_unhandled_input(on)
+	if _hovered:
+		_hovered.set_highlight(false)
+		_hovered = null
+		hovered_changed.emit(null)
+	if on:
+		make_current()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 ## Points the camera at a fixed angle (degrees) and stops following the mouse.
 func lock_angles(yaw_deg: float, pitch_deg: float) -> void:
 	locked = true
