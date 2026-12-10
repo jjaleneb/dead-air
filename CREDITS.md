@@ -71,3 +71,24 @@ Internet Archive (Great 78 Project / George Blood transfers and the LOC National
 - Coldwater Bakery: "Watermelon Whispers" by George Hamilton Green, Emerson, 1920 (archive.org/details/78_watermelon-whispers_george-hamilton-green-geo-h-green_gbia0289416a)
 - Coldwater Mining Co.: "American Republic March" by Coast Artillery Band, Grey Gull, 1924 (archive.org/details/78_american-republic-march_coast-artillery-band_gbia0045315b)
 - County Fair: "Over the Waves" by Pietro Deiro (accordion), Victor, 1915 (archive.org/details/loc-jukebox-13857-over-the-waves)
+
+## Songs by Kevin MacLeod (CC BY 4.0)
+Blues, rock, rap and synth-pop records in the crate, loudness-normalised by
+`tools/prep_incompetech.py`; otherwise unchanged. Each:
+"<Title>" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0,
+http://creativecommons.org/licenses/by/4.0/
+
+- "Slow Burn" Kevin MacLeod (incompetech.com)
+- "Whiskey on the Mississippi" Kevin MacLeod (incompetech.com)
+- "I Feel You" Kevin MacLeod (incompetech.com)
+- "MTA" Kevin MacLeod (incompetech.com)
+- "Newer Wave" Kevin MacLeod (incompetech.com)
+- "Porch Blues" Kevin MacLeod (incompetech.com)
+- "Twisted" Kevin MacLeod (incompetech.com)
+- "Too Cool" Kevin MacLeod (incompetech.com)
+- "Dirt Rhodes" Kevin MacLeod (incompetech.com)
+- "Eighties Action" Kevin MacLeod (incompetech.com)
+- "Galactic Rap" Kevin MacLeod (incompetech.com)
+- "OctoBlues" Kevin MacLeod (incompetech.com)
+- "Motherlode" Kevin MacLeod (incompetech.com)
+- "Griphop" Kevin MacLeod (incompetech.com)

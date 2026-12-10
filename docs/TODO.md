@@ -99,7 +99,7 @@
   and thinks "Ray Delaney. The trucker. Mile marker 14." The trucker should feel familiar
   but not identified: hold back the name connection (and the "How do I know his name is
   Ray?" thought on night 3) until Marge's message on night 5, or keep it to a hunch.
-- [ ] **More variety in the record crate.** Almost everything is a waltz. Add other genres
+- [x] **More variety in the record crate.** Almost everything is a waltz. Add other genres
   that fit an 80s AM station (blues, rock, rap/hip-hop, country, soul...). Must be free to
   ship: CC0 / CC BY / public domain, with credits; find real recordings.
 - [x] **The knock can happen while Jamie is outside or opening the door.** `ambience.gd`

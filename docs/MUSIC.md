@@ -1,6 +1,6 @@
 # Music and ads: what's in the game and how to add real songs
 
-Everything below is either original (generated in code) or public domain, so
+Everything below is original (generated in code), public domain or CC BY (credited), so
 the repository is safe to make public:
 
 | File | What it is | Made by |
@@ -10,6 +10,7 @@ the repository is safe to make public:
 | `audio/sfx/vinyl_crackle.wav` | Record surface noise under every song | `tools/gen_music.py` |
 | `audio/sfx/record_skip.wav` | The needle jumping a groove | `tools/gen_music.py` |
 | `audio/songs/*.mp3` | Nine public-domain instrumental 78s (1909-1922), plus "Valse Triste" (1915), the creepy song from night 3 | Library of Congress via archive.org, see `CREDITS.md` |
+| `audio/songs/` (14 more) | Blues, rock, rap and synth-pop instrumentals by Kevin MacLeod, CC BY 4.0, some unlocking on later nights | incompetech.com, see `CREDITS.md`; levelled by `tools/prep_incompetech.py` |
 | `audio/songs/placeholder_loop.wav` | Fallback if a song file is missing | `gen_sfx.py` |
 
 The **Music** audio bus band-limits everything (110 Hz to 5.2 kHz) so it sounds
