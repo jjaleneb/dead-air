@@ -132,7 +132,8 @@ def tmat(sid, dark, light, noise_type=3, freq=0.02, scale=(1, 1, 1), rough=0.85,
 
 M = {
     "brick":   mat("m_brick", col(0.2, 0.075, 0.05), rough=0.95),
-    "concrete": mat("m_concrete", col(0.28, 0.28, 0.27), rough=0.95),
+    "concrete": tmat("m_concrete", (0.2, 0.2, 0.19), (0.31, 0.3, 0.28), noise_type=3, freq=0.012,
+                     scale=(0.6, 0.6, 0.6), rough=0.95, bump=1.2, octaves=5),
     # Wood panelling: grain stretched vertically (small Y scale = long streaks).
     # Vertical tongue-and-groove walnut planks, 10 cm wide, one texture per metre.
     "wood":    imat("m_wood", "wall_planks_albedo.png", "wall_planks_normal.png", "wall_planks_rough.png"),
@@ -143,6 +144,24 @@ M = {
     "door":    imat("m_door", "wall_planks_albedo.png", "wall_planks_normal.png", "wall_planks_rough.png", scale=(1.4, 1, 1.4)),
     "crate":   tmat("m_crate", (0.25, 0.17, 0.08), (0.5, 0.36, 0.2), freq=0.04, scale=(0.3, 2, 2)),
     "metal":   tmat("m_metal", (0.1, 0.1, 0.11), (0.24, 0.24, 0.26), freq=0.08, scale=(2, 2, 2), rough=0.45, bump=1.0, metallic=0.4),
+    "asphalt": sub("StandardMaterial3D", "m_asphalt", albedo_texture=tex("asphalt_albedo.png"),
+                   normal_enabled="true", normal_texture=tex("asphalt_normal.png"), normal_scale=0.8,
+                   roughness=0.82, uv1_scale=v3(0.25, 0.25, 0.25), uv1_triplanar="true"),
+    "road":    sub("StandardMaterial3D", "m_road", albedo_texture=tex("asphalt_albedo.png"),
+                   albedo_color=col(0.72, 0.72, 0.74), normal_enabled="true", normal_texture=tex("asphalt_normal.png"),
+                   roughness=0.78, uv1_scale=v3(0.2, 0.2, 0.2), uv1_triplanar="true"),
+    "dirt":    sub("StandardMaterial3D", "m_dirt", albedo_texture=tex("dirt_albedo.png"),
+                   normal_enabled="true", normal_texture=tex("dirt_normal.png"), roughness=1.0,
+                   uv1_scale=v3(0.12, 0.12, 0.12), uv1_triplanar="true"),
+    "sidewalk": sub("StandardMaterial3D", "m_sidewalk", albedo_texture=tex("sidewalk_albedo.png"), roughness=0.9,
+                    uv1_scale=v3(0.67, 0.67, 0.67), uv1_triplanar="true"),
+    "paint_y": mat("m_paint_y", col(0.62, 0.48, 0.12), rough=0.8),
+    "paint_w": mat("m_paint_w", col(0.55, 0.54, 0.5), rough=0.8),
+    "puddle":  mat("m_puddle", col(0.16, 0.17, 0.19), rough=0.03, metallic=0.3),
+    "chainlink": sub("StandardMaterial3D", "m_chainlink", albedo_texture=tex("chainlink.png"),
+                     transparency=2, alpha_scissor_threshold=0.5, cull_mode=2, metallic=0.6, roughness=0.5,
+                     uv1_scale=v3(3, 3, 1)),
+    "guy":     mat("m_guy", col(0.18, 0.18, 0.19), rough=0.4, metallic=0.8),
     "gravel":  tmat("m_gravel", (0.14, 0.13, 0.12), (0.36, 0.34, 0.3), noise_type=2, freq=0.5, scale=(1.5, 1.5, 1.5), rough=1.0, bump=6.0),
     "house":   tmat("m_house", (0.22, 0.2, 0.17), (0.36, 0.33, 0.28), noise_type=5, freq=0.06, scale=(0.4, 3, 0.4), bump=2.0),
     "brick":   tmat("m_brick", (0.22, 0.09, 0.06), (0.42, 0.2, 0.13), noise_type=2, freq=0.3, scale=(1.5, 3, 1.5), bump=4.0),
@@ -193,6 +212,7 @@ env = sub("Environment", "env",
           tonemap_mode=4, tonemap_exposure=1.15,
           ssao_enabled="true", ssao_radius=0.8, ssao_intensity=2.5,
           ssil_enabled="true", ssil_intensity=0.7,
+          ssr_enabled="true", ssr_max_steps=48, ssr_fade_in=0.15, ssr_fade_out=2.0,
           glow_enabled="true", glow_intensity=0.9, glow_strength=1.1, glow_bloom=0.06,
           glow_hdr_threshold=0.85,
           volumetric_fog_enabled="true", volumetric_fog_density=0.012,
@@ -205,7 +225,7 @@ node("Booth", "Node3D", script='ExtResource("1_booth")')
 node("WorldEnvironment", "WorldEnvironment", ".", environment=env)
 node("Moonlight", "DirectionalLight3D", ".",
      transform=xf(0, 10, 0, ROT_SUN),
-     light_color=col(0.55, 0.62, 0.85), light_energy=0.15)
+     light_color=col(0.5, 0.58, 0.85), light_energy=0.42, shadow_enabled="true")
 
 # ---------- room (CSG) ----------
 node("Room", "CSGCombiner3D", ".", use_collision="true")
@@ -314,6 +334,57 @@ node("BulbMesh", "MeshInstance3D", "Back", transform=xf(-3.9, 2.32, 0.3),
      mesh=sub("SphereMesh", "bulbmesh", radius=0.035, height=0.07, material=M["bulb"]))
 node("BulbCord", "MeshInstance3D", "Back", transform=xf(-3.9, 2.46, 0.3),
      mesh=box_mesh((0.008, 0.28, 0.008), "metal"))
+
+# ----- transmitter room dressing: equipment, signs, conduit and grime -----
+TX_MODELS = {"m_tx_rack": "tx_rack", "m_tx_panel": "tx_panel", "m_tx_desk": "tx_desk", "m_tx_ext": "tx_ext",
+             "m_tx_boxes": "tx_boxes", "m_tx_coil": "tx_coil", "m_tx_tray": "tx_tray"}
+DECAL_WALL_W = "0, 0, 1, 1, 0, 0, 0, 1, 0"      # projects into the far (x = -5.45) wall
+DECAL_WALL_BACK = "1, 0, 0, 0, 0, 1, 0, -1, 0"  # projects into the back (z = -1.05) wall
+DECAL_WALL_FRONT = "1, 0, 0, 0, 0, -1, 0, 1, 0" # projects into the front (z = 1.75) wall
+DECAL_CEIL = "1, 0, 0, 0, -1, 0, 0, 0, -1"      # projects up into the ceiling
+node("Dressing", "Node3D", "Back")
+for nm, mid, pos, basis in (
+        ("Rack", "m_tx_rack", (-5.12, 0, 1.3), rot_y(90)),
+        ("Panel", "m_tx_panel", (-3.55, 1.0, 1.655), rot_y(180)),
+        ("WorkDesk", "m_tx_desk", (-4.75, 0, -0.74), I),
+        ("Extinguisher", "m_tx_ext", (-2.545, 0.9, 0.2), rot_y(-90)),
+        ("Boxes", "m_tx_boxes", (-2.7, 0, -0.55), rot_y(-90)),
+        ("Coil", "m_tx_coil", (-4.05, 0, 1.0), rot_y(30)),
+        ("Tray", "m_tx_tray", (-3.95, 2.25, 1.0), I)):
+    node(nm, f"instance:{mid}", "Back/Dressing", transform=xf(*pos, basis))
+# conduit: from the panel up into the ceiling, and along the top of the front wall
+for i, x in enumerate((-3.23, -3.38, -3.53, -3.83)):
+    node(f"Conduit{i}", "MeshInstance3D", "Back/Dressing", transform=xf(x, 2.31, 1.655),
+         mesh=sub("CylinderMesh", f"cond_v{i}", top_radius=0.022, bottom_radius=0.022, height=0.58,
+                  radial_segments=12, material=M["metal"]))
+node("ConduitRun", "MeshInstance3D", "Back/Dressing", transform=xf(-3.1, 2.48, 1.69, "0, -1, 0, 1, 0, 0, 0, 0, 1"),
+     mesh=sub("CylinderMesh", "cond_h", top_radius=0.02, bottom_radius=0.02, height=1.3,
+              radial_segments=12, material=M["metal"]))
+for k, x in enumerate((-3.6, -3.0, -2.6)):
+    node(f"Strap{k}", "MeshInstance3D", "Back/Dressing", transform=xf(x, 2.48, 1.72),
+         mesh=box_mesh((0.03, 0.06, 0.02), "metal"))
+# signs and paperwork on the walls
+def tx_sign(name, image, pos, basis, w, h, frame=None):
+    node(name, "Node3D", "Back/Dressing", transform=xf(*pos, basis))
+    node("Back", "MeshInstance3D", f"Back/Dressing/{name}", mesh=box_mesh((w + 0.02, h + 0.02, 0.012), frame or "metal"))
+    node("Face", "MeshInstance3D", f"Back/Dressing/{name}", transform=xf(0, 0, 0.0075),
+         mesh=sub("QuadMesh", f"q_{name}", size=f"Vector2({w}, {h})", material=poster_mat(f"pm_{name}", image)))
+tx_sign("HighVoltage", "sign_hv.png", (-5.44, 1.55, -0.62), rot_y(90), 0.42, 0.29)
+tx_sign("License", "sign_fcc.png", (-4.62, 1.55, -1.04), I, 0.3, 0.39, frame="frame")
+tx_sign("Calendar1971", "cal_1971.png", (-5.12, 1.45, -1.045), rot_y(3), 0.22, 0.31, frame="frame")
+tx_sign("Notice", "sign_auth.png", (-4.45, 1.7, 1.74), rot_y(180), 0.5, 0.2)
+tx_sign("HVDoor", "sign_hv.png", (-2.46, 1.75, 0.15), rot_y(-90), 0.3, 0.21)
+# grime: a leak in the ceiling, oil under the transmitter, rust running down the walls
+for nm, pos, basis, size, img in (
+        ("Leak", (-4.4, 2.6, 0.1), DECAL_CEIL, (1.0, 0.3, 1.0), "decal_water.png"),
+        ("LeakWall", (-3.2, 1.7, -1.05), DECAL_WALL_BACK, (0.9, 0.3, 1.3), "decal_water.png"),
+        ("Oil", (-4.55, 0.0, 0.35), I, (0.9, 0.3, 0.8), "decal_oil.png"),
+        ("Oil2", (-3.4, 0.0, 0.9), I, (0.5, 0.3, 0.45), "decal_oil.png"),
+        ("RustPanel", (-3.3, 1.2, 1.75), DECAL_WALL_FRONT, (0.22, 0.3, 0.8), "decal_rust.png"),
+        ("RustWall", (-5.45, 1.9, 1.0), DECAL_WALL_W, (0.25, 0.3, 1.0), "decal_rust.png"),
+        ("RustBack", (-4.0, 2.0, -1.05), DECAL_WALL_BACK, (0.2, 0.3, 0.9), "decal_rust.png")):
+    node(nm, "Decal", "Back/Dressing", transform=xf(*pos, basis), size=v3(*size),
+         texture_albedo=tex(img), upper_fade=0.2, lower_fade=0.2)
 
 # The chair: only clickable while you're up and walking around.
 interactable("Chair", "chair", "Sit back down", (0, 0.5, 0.62), (0.5, 0.5, 0.4), None, parent=".")
@@ -649,8 +720,70 @@ node("BoardGlow", "OmniLight3D", ".", transform=xf(0, 0.95, -0.7),
 
 # ---------- outside ----------
 node("Outside", "Node3D", ".")
-node("Lot", "MeshInstance3D", "Outside", transform=xf(0, -0.02, -60),
-     mesh=sub("PlaneMesh", "lot", size="Vector2(200, 120)", material=M["gravel"]))
+node("Lot", "MeshInstance3D", "Outside", transform=xf(0, -0.03, -60),
+     mesh=sub("PlaneMesh", "lot", size="Vector2(220, 130)", material=M["dirt"]))
+
+
+def plane(name, centre, size, material, parent="Outside", y=0.0, basis=I):
+    node(name, "MeshInstance3D", parent, transform=xf(centre[0], y, centre[1], basis),
+         mesh=sub("PlaneMesh", f"pl_{name}", size=f"Vector2({size[0]}, {size[1]})", material=M[material]))
+
+
+def line(name, a, b, r, material, parent="Outside", sides=6):
+    """A thin cylinder from point a to point b (wires, cables, rails)."""
+    import math
+    d = [b[i] - a[i] for i in range(3)]; L = math.sqrt(sum(x * x for x in d))
+    yv = [x / L for x in d]
+    ref = [0, 0, 1] if abs(yv[2]) < 0.9 else [1, 0, 0]
+    xv = [yv[1] * ref[2] - yv[2] * ref[1], yv[2] * ref[0] - yv[0] * ref[2], yv[0] * ref[1] - yv[1] * ref[0]]
+    n = math.sqrt(sum(x * x for x in xv)); xv = [x / n for x in xv]
+    zv = [xv[1] * yv[2] - xv[2] * yv[1], xv[2] * yv[0] - xv[0] * yv[2], xv[0] * yv[1] - xv[1] * yv[0]]
+    basis = ", ".join(f"{v:.5f}" for v in xv + yv + zv)
+    mid = [(a[i] + b[i]) / 2 for i in range(3)]
+    node(name, "MeshInstance3D", parent, transform=xf(*mid, basis),
+         mesh=sub("CylinderMesh", f"ln_{name}", top_radius=r, bottom_radius=r, height=round(L, 4),
+                  radial_segments=sides, rings=1, material=M[material]))
+
+
+# The station lot: old asphalt, faded stripes, wheel stops; then the sidewalk and Mill Road.
+node("Ground", "Node3D", "Outside")
+plane("LotAsphalt", (0.5, -8.4), (15, 12.0), "asphalt", parent="Outside/Ground", y=-0.008)
+plane("SidewalkN", (0, -15.1), (220, 1.6), "sidewalk", parent="Outside/Ground", y=0.04)
+plane("Road", (0, -19.6), (220, 7.4), "road", parent="Outside/Ground", y=-0.01)
+plane("SidewalkS", (0, -24.1), (220, 1.6), "sidewalk", parent="Outside/Ground", y=0.04)
+for k, z in enumerate((-14.3, -24.9)):
+    node(f"Curb{k}", "MeshInstance3D", "Outside/Ground", transform=xf(0, 0.02, z),
+         mesh=sub("BoxMesh", f"curb{k}", size=v3(220, 0.12, 0.18), material=M["sidewalk"]))
+for side, z in (("A", -19.48), ("B", -19.72)):          # double yellow centre line
+    plane(f"Centre{side}", (0, z), (220, 0.1), "paint_y", parent="Outside/Ground", y=-0.004)
+for side, z in (("N", -16.2), ("S", -23.0)):            # white edge lines
+    plane(f"Edge{side}", (0, z), (220, 0.12), "paint_w", parent="Outside/Ground", y=-0.004)
+for i, x in enumerate((-5.4, -2.9, -0.4, 2.1, 4.6, 7.1)):   # faded parking stripes, nose-in to the station
+    plane(f"Stripe{i}", (x, -6.2), (0.1, 4.6), "paint_w", parent="Outside/Ground", y=-0.005)
+for i, x in enumerate((-4.15, -1.65, 0.85, 3.35, 5.85)):
+    node(f"WheelStop{i}", "instance:m_lot_curbstop", "Outside/Ground", transform=xf(x, -0.008, -4.4, rot_y((i * 37) % 7 - 3)))
+for i, (x, z, w, d) in enumerate(((-2.2, -9.6, 1.6, 0.9), (3.9, -7.8, 1.1, 0.7), (1.2, -12.6, 2.2, 1.0), (-5.5, -11.4, 0.9, 0.6),
+                                  (11.0, -21.8, 2.4, 0.9), (-18.0, -17.6, 1.8, 0.8))):
+    node(f"Puddle{i}", "MeshInstance3D", "Outside/Ground", transform=xf(x, -0.003, z, f"1, 0, 0, 0, 1, 0, 0, 0, {d / w:.3f}"),
+         mesh=sub("CylinderMesh", f"puddle{i}", top_radius=w / 2, bottom_radius=w / 2, height=0.002,
+                  radial_segments=20, material=M["puddle"]))
+# Weeds in the cracks, along the walls and the fence line.
+WEEDS = [(-2.2, -2.7), (-1.1, -2.6), (1.9, -2.65), (2.6, -3.4), (2.65, -0.8), (2.6, 1.4), (-6.8, -3.5), (-6.9, -6.0),
+         (-6.7, -8.8), (-6.85, -12.0), (7.6, -3.0), (7.8, -9.0), (5.0, -13.9), (-3.0, -13.8), (0.6, -14.0), (9.5, -14.1),
+         (12.0, 3.0), (14.5, -6.0), (3.5, 5.2), (10.2, 5.0), (-0.4, -7.1), (4.1, -10.9), (6.4, -1.0), (-4.6, -14.0)]
+for i, (x, z) in enumerate(WEEDS):
+    sc = 0.8 + (i * 0.37) % 0.7
+    node(f"Weeds{i}", "instance:m_lot_weeds", "Outside/Ground", transform=xf(x, 0, z, f"{sc:.2f}, 0, 0, 0, {sc:.2f}, 0, 0, 0, {sc:.2f}"))
+# Chain-link along the lot's west edge, posts every 2.5 m.
+node("Fence", "Node3D", "Outside")
+for i in range(5):
+    z0 = -3.0 - i * 2.5
+    node(f"FencePanel{i}", "MeshInstance3D", "Outside/Fence", transform=xf(-7.2, 0.9, z0 - 1.25, rot_y(90)),
+         mesh=sub("QuadMesh", f"fence{i}", size="Vector2(2.5, 1.8)", material=M["chainlink"]))
+for i in range(6):
+    z0 = -3.0 - i * 2.5
+    line(f"FencePost{i}", (-7.2, 0, z0), (-7.2, 1.9, z0), 0.03, "guy", parent="Outside/Fence", sides=8)
+line("FenceRail", (-7.2, 1.82, -3.0), (-7.2, 1.82, -15.5), 0.02, "guy", parent="Outside/Fence", sides=8)
 # Mist hangs over the lot: a fog volume much denser than the haze inside.
 node("LotMist", "FogVolume", "Outside", transform=xf(0, 1.5, -30),
      size=v3(70, 4, 56), material=sub("FogMaterial", "mist", density=0.025,
@@ -700,6 +833,64 @@ for i, (pos, size) in enumerate((((8, -0.15, -2), (16, 0.3, 16)), ((15.5, 1.5, -
                                  ((0.2, 1.5, 3.95), (0.4, 3, 4.1)), ((0.2, 1.5, -6.2), (0.4, 3, 7.6)))):
     node(f"Bound{i}", "CollisionShape3D", "Outside/WalkArea", transform=xf(*pos), shape=box_shape(size))
 
+# Coldwater itself: houses across Mill Road, Main Street a block back, the church and the
+# water tower, power poles along the road and pines up the hills. Lit windows use the
+# DA_town_window material, so booth.gd can put the town's lights out on the later nights.
+node("Town", "Node3D", "Outside")
+TOWN = [("House2A", "m_town_house2", (14.0, -31.0), 0), ("House2B", "m_town_house2", (-33.0, -31.5), 4),
+        ("BungalowA", "m_town_bungalow", (-17.5, -30.0), -3), ("BungalowB", "m_town_bungalow", (31.0, -30.5), 180 + 2),
+        ("BungalowC", "m_town_bungalow", (-44.0, -50.0), 8), ("BungalowD", "m_town_bungalow", (44.0, -49.0), -10),
+        ("House2C", "m_town_house2", (36.0, -64.0), 6), ("House2D", "m_town_house2", (-46.0, -66.0), -5),
+        ("Shops", "m_town_shops", (-6.0, -50.0), 0), ("Church", "m_town_church", (24.0, -56.0), -4),
+        ("WaterTower", "m_town_watertower", (-27.0, -60.0), 0)]
+for nm, mid, (x, z), deg in TOWN:
+    node(nm, f"instance:{mid}", "Outside/Town", transform=xf(x, 0, z, rot_y(deg)))
+node("PowerLine", "instance:m_town_powerline", "Outside/Town", transform=xf(0, 0, -25.4))
+plane("MainStreet", (0, -42.5), (220, 8.0), "road", parent="Outside/Town", y=-0.012)
+plane("MainSidewalk", (0, -46.8), (220, 1.6), "sidewalk", parent="Outside/Town", y=0.03)
+BARE = [(-9.5, -27.5), (7.5, -28.5), (21.0, -33.0), (-26.0, -29.5), (-8.2, -11.5), (40.0, -36.0), (-38.0, -40.0), (12.0, -45.5)]
+for i, (x, z) in enumerate(BARE):
+    sc = 0.85 + (i * 0.29) % 0.5
+    node(f"Bare{i}", "instance:m_tree_bare", "Outside/Town",
+         transform=xf(x, 0, z, f"{sc:.2f}, 0, 0, 0, {sc:.2f}, 0, 0, 0, {sc:.2f}"))
+import random as _r
+_r.seed(12)
+for i in range(46):
+    x = _r.uniform(-95, 95); z = _r.uniform(-84, -79)
+    if -30 < x < -5 and z > -83:
+        continue
+    sc = _r.uniform(0.8, 1.5)
+    node(f"Pine{i}", "instance:m_tree_pine", "Outside/Town",
+         transform=xf(x, -1.0 + (abs(z) - 79) * 1.2, z, f"{sc:.2f}, 0, 0, 0, {sc:.2f}, 0, 0, 0, {sc:.2f}"))
+
+# The cemetery on the east hillside, where the Off the Air ending comes to rest.
+CEM = (58.0, -66.0)
+node("Cemetery", "Node3D", ".", transform=xf(CEM[0], 0, CEM[1]))
+node("Memorial", "instance:m_grave_memorial", "Cemetery", transform=xf(0, 0, 0, rot_y(90)))
+node("Names", "Node3D", "Cemetery", transform=xf(0.2, 0, 0, rot_y(90)))
+_r.seed(31)
+for i in range(16):
+    gx = -6.5 + (i % 4) * 3.4 + _r.uniform(-0.4, 0.4); gz = -6.0 + (i // 4) * 3.8 + _r.uniform(-0.3, 0.3)
+    if abs(gz) < 4.6 and gx > -3.2:
+        continue   # keep the walk up to the memorial clear
+    kind = "m_grave_cross" if i % 5 == 2 else "m_grave_stones"
+    node(f"Grave{i}", f"instance:{kind}", "Cemetery", transform=xf(gx, 0, gz, rot_y(90 + _r.uniform(-9, 9))))
+for i in range(6):
+    node(f"FenceN{i}", "instance:m_grave_fence", "Cemetery", transform=xf(-8.5 + i * 3.0 + 1.5, 0, -8.5))
+    node(f"FenceS{i}", "instance:m_grave_fence", "Cemetery", transform=xf(-8.5 + i * 3.0 + 1.5, 0, 8.5))
+for i in range(6):
+    if i in (2, 3):
+        continue   # the gate gap on the town side
+    node(f"FenceW{i}", "instance:m_grave_fence", "Cemetery", transform=xf(-8.5, 0, -8.5 + i * 3.0 + 1.5, rot_y(90)))
+    node(f"FenceE{i}", "instance:m_grave_fence", "Cemetery", transform=xf(9.5, 0, -8.5 + i * 3.0 + 1.5, rot_y(90)))
+node("CemTree", "instance:m_tree_bare", "Cemetery", transform=xf(-4.0, 0, 5.5, "1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3"))
+node("CemTree2", "instance:m_tree_bare", "Cemetery", transform=xf(5.0, 0, -6.5, rot_y(140)))
+for i, (x, z) in enumerate(((1.2, -1.6), (1.4, 1.5), (-2.0, 3.0), (3.0, 4.2), (-5.0, -3.0), (2.5, -5.0))):
+    node(f"CemWeeds{i}", "instance:m_lot_weeds", "Cemetery", transform=xf(x, 0, z))
+node("CemMist", "FogVolume", "Cemetery", transform=xf(0, 0.8, 0), size=v3(26, 2.0, 26),
+     material=sub("FogMaterial", "cemmist", density=0.06, albedo=col(0.95, 0.88, 0.86)))
+node("Camera", "Camera3D", "Cemetery", transform=xf(9.0, 2.2, 0.0, rot_y(90)), fov=55.0, current="false")
+
 # Hills on the horizon, with the town's lights at their feet and the mine headframe on top.
 node("Hills", "Node3D", "Outside")
 for i, (x, z, w, h) in enumerate(((-40, -95, 70, 22), (10, -110, 90, 30), (55, -95, 60, 18))):
@@ -712,15 +903,52 @@ for i, x in enumerate((-30, -26, -24.5, -19, -15, -12.5, -6, -3, 4, 9, 13.5, 18,
 node("Headframe", "Node3D", "Outside/Hills", transform=xf(-18, 10, -92))
 model_at("Model", "m_headframe", "Outside/Hills/Headframe", (2.404, -0.065, 0))
 
+# The station's outside: rooftop sign, floodlight over the lot, AC unit, meter, dumpster,
+# a payphone at the lot's edge and a newspaper box by the road.
+node("StationExt", "Node3D", "Outside")
+node("RoofSign", "instance:m_lot_sign", "Outside/StationExt", transform=xf(0, 3.0, -1.7, rot_y(180)))
+node("SignGlow", "OmniLight3D", "Outside/StationExt", transform=xf(-0.4, 3.9, -2.4),
+     light_color=col(1, 0.3, 0.12), light_energy=1.4, omni_range=4.0, light_volumetric_fog_energy=1.0)
+node("Flood", "instance:m_lot_flood", "Outside/StationExt", transform=xf(1.75, 2.72, -2.41, rot_y(180)))
+node("FloodLight", "SpotLight3D", "Outside/StationExt", transform=xf(1.75, 2.62, -2.85, "1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5"),
+     light_color=col(1, 0.85, 0.62), light_energy=16.0, spot_range=15.0, spot_angle=48.0,
+     shadow_enabled="true", light_volumetric_fog_energy=0.8)
+node("AC", "instance:m_lot_ac", "Outside/StationExt", transform=xf(2.41, 1.55, -1.3, rot_y(90)))
+node("Meter", "instance:m_lot_meter", "Outside/StationExt", transform=xf(2.41, 0, -0.35, rot_y(90)))
+node("Dumpster", "StaticBody3D", "Outside/StationExt", transform=xf(5.2, 0, -7.6, rot_y(-12)))
+node("Model", "instance:m_lot_dumpster", "Outside/StationExt/Dumpster")
+node("Shape", "CollisionShape3D", "Outside/StationExt/Dumpster", transform=xf(0, 0.6, 0), shape=box_shape((2.0, 1.2, 1.3)))
+node("Payphone", "instance:m_lot_payphone", "Outside/StationExt", transform=xf(6.6, 0.04, -14.6, rot_y(200)))
+node("PaperBox", "instance:m_lot_paperbox", "Outside/StationExt", transform=xf(-3.3, 0.04, -14.7, rot_y(175)))
+
 # Transmitter tower with its red beacon.
 node("Tower", "Node3D", "Outside", transform=xf(9, -0.2, -38))
 model_at("Model", "m_tower", "Outside/Tower", (0, 0, 0))
 node("TowerBeacon", "OmniLight3D", "Outside", transform=xf(9, 20.1, -38),
      light_color=col(1, 0.1, 0.1), light_energy=4.0, omni_range=8.0)
+# Guy wires out to three anchors, and a fence and a hut at the base.
+import math as _m
+for i, ang in enumerate((30, 150, 270)):
+    ax, az = 9 + 15 * _m.cos(_m.radians(ang)), -38 + 15 * _m.sin(_m.radians(ang))
+    for j, h in enumerate((8.0, 14.0, 19.0)):
+        line(f"Guy{i}{j}", (9, h, -38), (ax, 0.2, az), 0.012, "guy", parent="Outside/Tower" if False else "Outside", sides=4)
+    node(f"Anchor{i}", "MeshInstance3D", "Outside", transform=xf(ax, 0.15, az),
+         mesh=sub("BoxMesh", f"anchor{i}", size=v3(0.8, 0.3, 0.8), material=M["concrete"]))
+for i, (a0, a1) in enumerate((((5.5, -34.5), (12.5, -34.5)), ((12.5, -34.5), (12.5, -41.5)),
+                              ((12.5, -41.5), (5.5, -41.5)), ((5.5, -41.5), (5.5, -34.5)))):
+    cx, cz = (a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2
+    rot = I if a0[1] == a1[1] else rot_y(90)
+    node(f"TowerFence{i}", "MeshInstance3D", "Outside", transform=xf(cx, 1.0, cz, rot),
+         mesh=sub("QuadMesh", f"tfence{i}", size="Vector2(7, 2)", material=M["chainlink"]))
+    line(f"TowerFencePost{i}", (a0[0], 0, a0[1]), (a0[0], 2.1, a0[1]), 0.04, "guy", sides=8)
+node("TxHut", "MeshInstance3D", "Outside", transform=xf(7.2, 1.2, -36.4),
+     mesh=sub("BoxMesh", "txhut", size=v3(2.4, 2.4, 2.0), material=M["brick"]))
+node("TxHutRoof", "MeshInstance3D", "Outside", transform=xf(7.2, 2.45, -36.4),
+     mesh=sub("BoxMesh", "txhutroof", size=v3(2.6, 0.12, 2.2), material=M["concrete"]))
 
 # ---------- player ----------
 node("Player", "Node3D", ".", transform=xf(0, 1.2, 0.35))
-node("Camera", "Camera3D", "Player", transform=xf(0, 0, 0, ROT_X_DOWN12),
+node("Camera", "Camera3D", "Player", transform=xf(0, 0, 0, ROT_X_DOWN12), current="true",
      script='ExtResource("3_camera")', fov=70.0)
 
 # ---------- HUD ----------
@@ -942,6 +1170,34 @@ header = """[gd_scene format=3]
 [ext_resource type="PackedScene" path="res://art/models/transmitter.glb" id="m_transmitter"]
 [ext_resource type="PackedScene" path="res://art/models/steel_shelf.glb" id="m_steel_shelf"]
 [ext_resource type="PackedScene" path="res://art/models/tube_box.glb" id="m_tubebox"]
+[ext_resource type="PackedScene" path="res://art/models/town_house2.glb" id="m_town_house2"]
+[ext_resource type="PackedScene" path="res://art/models/town_bungalow.glb" id="m_town_bungalow"]
+[ext_resource type="PackedScene" path="res://art/models/town_shops.glb" id="m_town_shops"]
+[ext_resource type="PackedScene" path="res://art/models/town_church.glb" id="m_town_church"]
+[ext_resource type="PackedScene" path="res://art/models/town_watertower.glb" id="m_town_watertower"]
+[ext_resource type="PackedScene" path="res://art/models/town_powerline.glb" id="m_town_powerline"]
+[ext_resource type="PackedScene" path="res://art/models/tree_pine.glb" id="m_tree_pine"]
+[ext_resource type="PackedScene" path="res://art/models/tree_bare.glb" id="m_tree_bare"]
+[ext_resource type="PackedScene" path="res://art/models/grave_memorial.glb" id="m_grave_memorial"]
+[ext_resource type="PackedScene" path="res://art/models/grave_stones.glb" id="m_grave_stones"]
+[ext_resource type="PackedScene" path="res://art/models/grave_cross.glb" id="m_grave_cross"]
+[ext_resource type="PackedScene" path="res://art/models/grave_fence.glb" id="m_grave_fence"]
+[ext_resource type="PackedScene" path="res://art/models/lot_dumpster.glb" id="m_lot_dumpster"]
+[ext_resource type="PackedScene" path="res://art/models/lot_curbstop.glb" id="m_lot_curbstop"]
+[ext_resource type="PackedScene" path="res://art/models/lot_weeds.glb" id="m_lot_weeds"]
+[ext_resource type="PackedScene" path="res://art/models/lot_sign.glb" id="m_lot_sign"]
+[ext_resource type="PackedScene" path="res://art/models/lot_ac.glb" id="m_lot_ac"]
+[ext_resource type="PackedScene" path="res://art/models/lot_meter.glb" id="m_lot_meter"]
+[ext_resource type="PackedScene" path="res://art/models/lot_flood.glb" id="m_lot_flood"]
+[ext_resource type="PackedScene" path="res://art/models/lot_payphone.glb" id="m_lot_payphone"]
+[ext_resource type="PackedScene" path="res://art/models/lot_paperbox.glb" id="m_lot_paperbox"]
+[ext_resource type="PackedScene" path="res://art/models/tx_rack.glb" id="m_tx_rack"]
+[ext_resource type="PackedScene" path="res://art/models/tx_panel.glb" id="m_tx_panel"]
+[ext_resource type="PackedScene" path="res://art/models/tx_desk.glb" id="m_tx_desk"]
+[ext_resource type="PackedScene" path="res://art/models/tx_ext.glb" id="m_tx_ext"]
+[ext_resource type="PackedScene" path="res://art/models/tx_boxes.glb" id="m_tx_boxes"]
+[ext_resource type="PackedScene" path="res://art/models/tx_coil.glb" id="m_tx_coil"]
+[ext_resource type="PackedScene" path="res://art/models/tx_tray.glb" id="m_tx_tray"]
 [ext_resource type="PackedScene" path="res://art/models/tube.glb" id="m_tube"]
 """
 

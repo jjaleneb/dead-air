@@ -47,6 +47,9 @@ var _thought_tween: Tween
 var _walk: WalkMode
 var _job: BreakerJob
 var _tube: TubeJob
+var endings: Endings
+## True while the dev screenshot tool is running, so nothing it triggers touches the save.
+var capturing := false
 
 
 func _ready() -> void:
@@ -97,6 +100,9 @@ func _ready() -> void:
 	_job.walk = _walk
 	add_child(_job)
 	director.power_cut.connect(_job.start)
+	endings = Endings.new()
+	endings.booth = self
+	add_child(endings)
 	_tube = TubeJob.new()
 	_tube.booth = self
 	_tube.walk = _walk
@@ -141,6 +147,9 @@ func _begin_night() -> void:
 
 
 func _on_shift_ended(n: int) -> void:
+	if director.data.get("final", false):
+		endings.sign_off()   # the last night: no shop, no next shift
+		return
 	broadcast.enabled = false
 	_close_panels()
 	_show_overlay("5:00 AM\n\nNight %d complete." % n, 2.0)
@@ -194,7 +203,7 @@ func _on_interacted(id: StringName) -> void:
 					else "A caller is on air. Wait until they're done.")
 		&"binder":
 			_close_panels()
-			binder_panel.open_with(director.rules(), director.night)
+			binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []))
 		&"logbook":
 			_close_panels()
 			logbook_panel.open_with(GameState.logbook)
@@ -450,12 +459,26 @@ func _apply_night_props(n: int) -> void:
 	var tv := _glow_material(Color(0.5, 0.62, 1.0), Color(0.45, 0.6, 1.0), 1.3) if n < 3 \
 			else _glow_material(Color(0.02, 0.02, 0.025), Color.BLACK, 0.0)
 	_override_surfaces($Outside/House/Alive, "DA_house_tv", tv)
+	# Coldwater's windows and the Bijou's marquee: lit for the first three nights, then
+	# the town goes dark ("every light in Coldwater is out except one window").
+	var town_lit := n < 4
+	var win := _glow_material(Color(1.0, 0.78, 0.5), Color(1.0, 0.68, 0.32), 1.6) if town_lit \
+			else _glow_material(Color(0.03, 0.03, 0.035), Color.BLACK, 0.0)
+	var bulbs := _glow_material(Color(1.0, 0.85, 0.55), Color(1.0, 0.75, 0.4), 3.0) if n < 3 \
+			else _glow_material(Color(0.1, 0.09, 0.08), Color.BLACK, 0.0)
+	_override_surfaces($Outside/Town, "DA_town_window", win)
+	_override_surfaces($Outside/Town, "DA_marquee", bulbs)
+	_override_surfaces($Outside/StationExt, "DA_sign_neon", _glow_material(Color(1.0, 0.35, 0.2), Color(1.0, 0.25, 0.1), 4.0))
+	_override_surfaces($Outside/StationExt, "DA_flood_lens", _glow_material(Color(1.0, 0.9, 0.7), Color(1.0, 0.85, 0.6), 5.0))
 
 
 ## Meter faces, the tuner dial and the lamp bulb are exported unlit; light them here
 ## so their glow can be tuned in one place (and switched off later in the story).
 func _light_up_models() -> void:
 	var amber := _glow_material(Color(1.0, 0.72, 0.38), Color(1.0, 0.6, 0.22), 1.1)
+	# The transmitter room's equipment rack: modulation meters and pilot lamps.
+	_override_surfaces($Back/Dressing/Rack, "DA_rack_meter", _glow_material(Color(1.0, 0.75, 0.45), Color(1.0, 0.62, 0.3), 1.2))
+	_override_surfaces($Back/Dressing/Rack, "DA_rack_lamp", _glow_material(Color(1.0, 0.25, 0.08), Color(1.0, 0.18, 0.05), 3.0))
 	_override_surfaces($Desk/MixingBoard/Model, "DA_meter_face", amber)
 	_override_surfaces($Desk/TapeDeck/Model, "DA_meter_face", amber)
 	_override_surfaces($Desk/TapeDeck/Model, "DA_amber_lamp", _glow_material(Color(1, 0.55, 0.15), Color(1, 0.5, 0.12), 2.5))
@@ -604,6 +627,7 @@ func _run_captures() -> void:
 	print("Captures: waiting ", req.get("wait", 5.0), " s")
 	await get_tree().create_timer(float(req.get("wait", 5.0))).timeout
 	print("Captures: starting")
+	capturing = true
 	if req.get("hide_hud", false):
 		$HUD.hide()
 	if req.get("show_decor", false):   # show every shop item, owned or not
@@ -618,7 +642,7 @@ func _run_captures() -> void:
 			var w: Array = shot["walker"]
 			_tube.debug_walk(w[0], w[1], w[2], w[3])
 		# Give fog, shadows and the temporal effects a moment to settle at the new angle.
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(float(shot.get("delay", 0.6))).timeout
 		# Waiting for frame_post_draw hangs while macOS isn't drawing the window
 		# (covered, or the display asleep), so render the frame ourselves.
 		await get_tree().process_frame
@@ -647,6 +671,31 @@ func _capture_open(what: String, show_it: bool) -> void:
 		"logbook":
 			if show_it: logbook_panel.open_with(GameState.logbook)
 			else: _close_panels()
+		"clues":   # pretend every last request on the final night was met
+			if show_it:
+				for req in director.data.get("off_air_requires", []):
+					GameState.set_flag(req.get("any", [req.get("flag", "")])[0])
+		"pull_plug":
+			if show_it:
+				_tube.debug_walk(-4.3, 0.35, 90, -8)
+				endings.try_pull_plug()
+		"walk_out":
+			if show_it: _tube.debug_walk(3.2, 0.9, -90, 2)
+		"cemetery":   # look at the memorial with the names carved, at dawn
+			if show_it:
+				endings._carve_names($Cemetery/Names)
+				endings._dawn(0.1)
+				$Cemetery/Camera.current = true
+		"cem_close":
+			if show_it:
+				$Cemetery/Camera.position = Vector3(2.3, 1.8, 0.0)
+				$Cemetery/Camera.rotation_degrees.x = -6.0
+		"cem_name":
+			if show_it:
+				$Cemetery/Camera.position = Vector3(1.15, 1.0, 0.0)
+				$Cemetery/Camera.rotation_degrees.x = -8.0
+		"sign_off":
+			if show_it: endings.sign_off()
 		"ring_booth":   # ring the night's first booth-describing caller on line 2 and screen it
 			if show_it:
 				for cid in director.data.get("calls", {}):
@@ -692,7 +741,7 @@ func _capture_open(what: String, show_it: bool) -> void:
 			if show_it: record_panel.open_with(songs, func(s): return "%s  -  %s" % [s.get("title", ""), s.get("artist", "")])
 			else: record_panel.close()
 		"binder":
-			if show_it: binder_panel.open_with(director.rules(), director.night)
+			if show_it: binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []))
 			else: binder_panel.close()
 		"thought":
 			if show_it: _show_thought("The wire's printing something.")
