@@ -18,7 +18,7 @@
 		"name": "Second record crate",
 		"price": 20,
 		"type": "upgrade",
-		"desc": "Three more records to play."
+		"desc": "Every record the station's got, on the shelf tonight, plus three old ones nobody else plays."
 	},
 	{
 		"id": "plant",

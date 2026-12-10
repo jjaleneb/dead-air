@@ -555,6 +555,7 @@ func _on_ad_completed(ad: Dictionary, amount: int) -> void:
 ## turntable's pause button and "queue next" for when a record's already on.
 func _open_records() -> void:
 	_close_panels()
+	_notice_new_records()
 	var opts := {}
 	if broadcast.song_playing():
 		opts["header"] = _turntable_text()
@@ -702,10 +703,28 @@ func _pick_opening_song(n: int) -> Dictionary:
 	return song
 
 
-## Songs on the shelf: the extra ones need the second record crate.
+## Songs on the shelf: the extra ones need the second record crate. New records turn
+## up in the crate every night; with the second crate bought, every record marked
+## "early_with" is on the shelf from the start (story songs like Valse Triste still wait).
 func _available_songs() -> Array:
 	return songs.filter(func(s): return (not s.has("requires") or GameState.owns(s.requires)) \
-			and int(s.get("from_night", 1)) <= GameState.night)
+			and (int(s.get("from_night", 1)) <= GameState.night \
+				or (s.has("early_with") and GameState.owns(s.early_with))))
+
+
+## The first time the crate opens on a night that brought new records (and they
+## weren't already on the shelf thanks to the second crate), Jamie notices them.
+var _new_records_noticed := false
+
+
+func _notice_new_records() -> void:
+	if _new_records_noticed:
+		return
+	_new_records_noticed = true
+	var fresh := songs.filter(func(s): return int(s.get("from_night", 1)) == GameState.night \
+			and s.has("early_with") and not GameState.owns(s.early_with))
+	if not fresh.is_empty():
+		show_reaction("Someone left a few new records in the crate.")
 
 
 ## Shows bought decor in the booth and applies the equipped lamp shade colour.

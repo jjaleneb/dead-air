@@ -93,5 +93,149 @@
 		"skips": false,
 		"from_night": 5,
 		"file": "res://audio/songs/moe_uhane_grange.mp3"
+	},
+	{
+		"id": "slow_burn",
+		"title": "Slow Burn",
+		"artist": "Kevin MacLeod",
+		"length": 229,
+		"mood": "slow",
+		"genre": "blues",
+		"file": "res://audio/songs/slow_burn.mp3"
+	},
+	{
+		"id": "whiskey_on_the_mississippi",
+		"title": "Whiskey on the Mississippi",
+		"artist": "Kevin MacLeod",
+		"length": 195,
+		"mood": "upbeat",
+		"genre": "blues",
+		"file": "res://audio/songs/whiskey_on_the_mississippi.mp3"
+	},
+	{
+		"id": "i_feel_you",
+		"title": "I Feel You",
+		"artist": "Kevin MacLeod",
+		"length": 188,
+		"mood": "slow",
+		"genre": "rock",
+		"file": "res://audio/songs/i_feel_you.mp3"
+	},
+	{
+		"id": "mta",
+		"title": "MTA",
+		"artist": "Kevin MacLeod",
+		"length": 177,
+		"mood": "upbeat",
+		"genre": "rap",
+		"file": "res://audio/songs/mta.mp3"
+	},
+	{
+		"id": "newer_wave",
+		"title": "Newer Wave",
+		"artist": "Kevin MacLeod",
+		"length": 175,
+		"mood": "upbeat",
+		"genre": "synth pop",
+		"file": "res://audio/songs/newer_wave.mp3"
+	},
+	{
+		"id": "porch_blues",
+		"title": "Porch Blues",
+		"artist": "Kevin MacLeod",
+		"length": 116,
+		"mood": "slow",
+		"genre": "blues",
+		"from_night": 2,
+		"file": "res://audio/songs/porch_blues.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "twisted",
+		"title": "Twisted",
+		"artist": "Kevin MacLeod",
+		"length": 187,
+		"mood": "upbeat",
+		"genre": "rock",
+		"from_night": 2,
+		"file": "res://audio/songs/twisted.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "too_cool",
+		"title": "Too Cool",
+		"artist": "Kevin MacLeod",
+		"length": 182,
+		"mood": "slow",
+		"genre": "rap",
+		"from_night": 2,
+		"file": "res://audio/songs/too_cool.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "dirt_rhodes",
+		"title": "Dirt Rhodes",
+		"artist": "Kevin MacLeod",
+		"length": 120,
+		"mood": "slow",
+		"genre": "blues",
+		"from_night": 3,
+		"file": "res://audio/songs/dirt_rhodes.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "eighties_action",
+		"title": "Eighties Action",
+		"artist": "Kevin MacLeod",
+		"length": 171,
+		"mood": "upbeat",
+		"genre": "rock",
+		"from_night": 3,
+		"file": "res://audio/songs/eighties_action.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "galactic_rap",
+		"title": "Galactic Rap",
+		"artist": "Kevin MacLeod",
+		"length": 142,
+		"mood": "upbeat",
+		"genre": "rap",
+		"from_night": 3,
+		"file": "res://audio/songs/galactic_rap.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "octoblues",
+		"title": "OctoBlues",
+		"artist": "Kevin MacLeod",
+		"length": 256,
+		"mood": "slow",
+		"genre": "blues",
+		"from_night": 4,
+		"file": "res://audio/songs/octoblues.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "motherlode",
+		"title": "Motherlode",
+		"artist": "Kevin MacLeod",
+		"length": 237,
+		"mood": "upbeat",
+		"genre": "rock",
+		"from_night": 4,
+		"file": "res://audio/songs/motherlode.mp3",
+		"early_with": "extra_crate"
+	},
+	{
+		"id": "griphop",
+		"title": "Griphop",
+		"artist": "Kevin MacLeod",
+		"length": 207,
+		"mood": "upbeat",
+		"genre": "rap",
+		"from_night": 4,
+		"file": "res://audio/songs/griphop.mp3",
+		"early_with": "extra_crate"
 	}
 ]
