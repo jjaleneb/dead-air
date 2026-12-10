@@ -1,7 +1,7 @@
-"""Sounds for the rising eeriness (ambient events) and the tuning dial's new
-stations: a knock on the booth door, whispering, a shadow brushing the blinds,
-a far-off phone, and a whispered name loop for the dial. All synthesized here
-(numpy only), so they're free to ship; see CREDITS.md.
+"""Synthesized stand-ins for the ambient-event and dial sounds (knock, whispers,
+shadow brush, distant phone). The game now uses real CC0 recordings from
+BigSoundBank instead (tools/prep_bigsoundbank.sh, see CREDITS.md), so these are
+written with a synth_ prefix and only kept as a fallback / for comparison.
 
     python3 tools/gen_eerie_sfx.py <project root>
 """
@@ -125,9 +125,9 @@ def whispered_name():
     return np.concatenate([phrase, gap] * 3)
 
 
-write("knock.wav", knock(), 0.8)
-write("whisper_loop.wav", whisper(7.0, 1), 0.7)
-write("whisper_2.wav", whisper(4.0, 5), 0.7)
-write("shadow_brush.wav", shadow_brush(), 0.6)
-write("phone_distant.wav", distant_phone(), 0.6)
-write("whisper_name.wav", whispered_name(), 0.7)
+write("synth_knock.wav", knock(), 0.8)
+write("synth_whisper_loop.wav", whisper(7.0, 1), 0.7)
+write("synth_whisper_2.wav", whisper(4.0, 5), 0.7)
+write("synth_shadow_brush.wav", shadow_brush(), 0.6)
+write("synth_phone_distant.wav", distant_phone(), 0.6)
+write("synth_whisper_name.wav", whispered_name(), 0.7)

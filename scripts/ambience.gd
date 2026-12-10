@@ -20,8 +20,6 @@ const DEFAULTS := {
 	4: {"every": [35, 70], "flicker_every": [18, 45], "events": ["footsteps", "knock", "static", "shadow", "phone", "footsteps"], "whisper_chance": 0.9},
 	5: {"every": [22, 50], "flicker_every": [8, 25], "events": ["footsteps", "knock", "static", "shadow", "shadow", "knock"], "whisper_chance": 1.0},
 }
-const STEPS := ["res://audio/sfx/step_gravel_1.wav", "res://audio/sfx/step_gravel_2.wav",
-		"res://audio/sfx/step_gravel_3.wav", "res://audio/sfx/step_gravel_4.wav"]
 const KNOCK_THOUGHTS := ["...?", "Hello?", "Who's there?", "That came from the door.", "...Don't open it."]
 
 var booth: Node3D
@@ -105,23 +103,22 @@ func trigger(what: String) -> void:
 
 
 func _footsteps() -> void:
-	# Someone crossing the gravel just outside the window, left to right or back.
+	# Someone crossing the gravel just outside the window, left to right or back
+	# (a real recording of steps, carried along the front of the booth).
 	var dir := 1.0 if randf() < 0.5 else -1.0
-	var count := randi_range(4, 7 + night)
-	var start := Vector3(-2.6 * dir, 0.2, -3.6)
-	for i in count:
-		var p := AudioStreamPlayer3D.new()
-		p.bus = &"SFX"
-		p.stream = load(STEPS[randi() % STEPS.size()])
-		p.pitch_scale = randf_range(0.82, 0.95)
-		p.unit_size = 2.0
-		p.volume_db = -4.0 + night
-		p.position = start + Vector3(dir * i * 0.65, 0, randf_range(-0.2, 0.2))
-		booth.add_child(p)
-		p.play()
-		p.finished.connect(p.queue_free)
-		await get_tree().create_timer(randf_range(0.55, 0.75)).timeout
+	var p := AudioStreamPlayer3D.new()
+	p.bus = &"SFX"
+	p.stream = load("res://audio/sfx/footsteps_outside.wav")
+	p.pitch_scale = randf_range(0.9, 1.0)
+	p.unit_size = 2.5
+	p.volume_db = -6.0 + night
+	p.position = Vector3(-3.0 * dir, 0.3, -3.6)
+	booth.add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+	create_tween().tween_property(p, "position:x", 3.0 * dir, 6.5 / p.pitch_scale)
 	if night >= 3 and randf() < 0.4:
+		await get_tree().create_timer(4.0).timeout
 		booth.show_thought(["...Footsteps?", "Someone's out on the gravel.", "...?"][randi() % 3])
 
 
@@ -130,7 +127,7 @@ func _knock() -> void:
 	_player3d.position = Vector3(2.3, 1.3, 0.6)   # just outside the booth door
 	_player3d.volume_db = -6.0 + night * 1.5
 	_player3d.play()
-	await get_tree().create_timer(3.6).timeout
+	await get_tree().create_timer(4.3).timeout
 	booth.show_thought(KNOCK_THOUGHTS[mini(night - 1 + randi() % 2, KNOCK_THOUGHTS.size() - 1)])
 
 
@@ -145,9 +142,9 @@ func _distant_phone() -> void:
 
 
 func _static_burst() -> void:
-	_sfx.stream = load("res://audio/sfx/am_static.wav")
+	_sfx.stream = load("res://audio/sfx/static_burst.wav")
 	_sfx.volume_db = -8.0 + night
-	_sfx.play(randf() * 1.0)
+	_sfx.play(randf() * 2.0)
 	flicker(0.4)
 	await get_tree().create_timer(randf_range(0.5, 1.3)).timeout
 	_sfx.stop()

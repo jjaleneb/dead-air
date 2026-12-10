@@ -18,14 +18,16 @@
   synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
 - Songs and ad beds: public-domain recordings, listed below. See `docs/MUSIC.md`.
   The songs were loudness-normalised (ffmpeg loudnorm, -16 LUFS); otherwise unchanged.
-- Ambient events and dial sounds (`audio/sfx/knock.wav`, `whisper_loop.wav`, `whisper_2.wav`,
-  `whisper_name.wav`, `shadow_brush.wav`, `phone_distant.wav`) are original, synthesized by
-  `tools/gen_eerie_sfx.py`. (No CC0 recordings were downloaded for these: the build machine
-  had no network access, so they were generated instead.) Footsteps reuse `step_gravel_*.wav`
-  and the static bursts reuse `am_static.wav`.
-- Panic heartbeat and breathing (`audio/sfx/heartbeat.wav`, `breath_panic.wav`): trimmed
-  from "Heart beat" (#0218) and "Breathless Man" (#1103) by Joseph Sardin, BigSoundBank.com,
-  CC0 / public domain.
+- Ambient events and dial sounds: CC0 / public-domain recordings from BigSoundBank.com,
+  trimmed and processed by `tools/prep_bigsoundbank.sh` (muffled, slowed, levelled):
+  - `knock.wav`: "Door" (#0015) by Joseph Sardin (bigsoundbank.com/door-s0015.html)
+  - `whisper_loop.wav`: "Whisper #1" (#3255) by Joseph Sardin & Axeline T. (bigsoundbank.com/whisper-1-s3255.html)
+  - `whisper_2.wav`, `whisper_name.wav`: "Whisper #2" (#3256) by Joseph Sardin & Axeline T. (bigsoundbank.com/whisper-2-s3256.html)
+  - `footsteps_outside.wav`: "Footsteps on gravels #1" (#0510) by Joseph Sardin (bigsoundbank.com/steps-on-gravels-s0510.html)
+  - `phone_distant.wav`: "Dial Phone #1" (#0001) by Joseph Sardin (bigsoundbank.com/dial-phone-s0001.html)
+  - `static_burst.wav`: "Crackling Radio #2" (#0313) by DenisChardonnet (bigsoundbank.com/crackling-radio-2-s0313.html)
+  - `shadow_brush.wav`: "Synthetic Coat Rubbed" (#1104) by Joseph Sardin (bigsoundbank.com/synthetic-coat-rubbed-s1104.html)
+  `tools/gen_eerie_sfx.py` still makes synthesized stand-ins (`synth_*.wav`, not used by the game).
 
 ## Tools
 - Godot 4.7, Blender 4.5 (models in `art/source/desk_props.blend`, including the studio chair,
