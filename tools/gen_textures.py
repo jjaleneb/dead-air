@@ -317,7 +317,7 @@ def save(img, name):
 
 a, r, n = wall_planks(); save(a, "wall_planks_albedo.png"); save(r, "wall_planks_rough.png"); save(n, "wall_planks_normal.png")
 a, n = carpet(); save(a, "carpet_albedo.png"); save(n, "carpet_normal.png")
-a, n = ceiling_tiles(); save(a, "ceiling_albedo.png"); save(n, "ceiling_normal.png")
+# The ceiling tiles moved to gen_textures3.py (acoustic drop-ceiling, 4x4 tiles per texture).
 save(banner(), "poster_banner.png")
 save(team_photo(), "poster_team_photo.png")
 save(note(["Thank you for", "keepin' us", "company! -Marge"], 61, heart=True), "poster_note_marge.png")
