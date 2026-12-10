@@ -39,7 +39,7 @@ seconds into the shift (`90`).
 - `"on_open": {"logbook": [...], "binder": [...]}`: thoughts shown the first time the
   player closes that panel this night (so Jamie only reacts after reading it).
 - `"blinds_reopen": 40`: seconds before closed blinds swing open by themselves
-  (default per night: 75, 60, 45, 40, 30). They can't stay shut.
+  (default per night: 30, 26, 22, 18, 15). For the last 4 s the slats shiver and rattle as a warning. They can't stay shut.
 - A call with `"describes_booth": true` only rings while the blinds are open
   (`night_director.ring_filter`); it retries until they are.
 - `"figure": {"pose": "peek" | "crouch" | "glass", "pos": [x, z], "yaw": 0, "flip": false}`

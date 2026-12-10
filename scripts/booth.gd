@@ -153,7 +153,7 @@ func _begin_night() -> void:
 	broadcast.set_warped(bool(director.data.get("warp_music", false)))
 	# Shut blinds open again by themselves after a while, sooner each night, so they
 	# can't just stay closed; and the man in the lot only rings while they're open.
-	blinds.reopen_after = float(director.data.get("blinds_reopen", [0, 75, 60, 45, 40, 30][clampi(n, 0, 5)]))
+	blinds.reopen_after = float(director.data.get("blinds_reopen", [0, 30, 26, 22, 18, 15][clampi(n, 0, 5)]))
 	director.ring_filter = func(c: Dictionary) -> bool: return not (c.get("describes_booth", false) and blinds.closed)
 	var opening := _pick_opening_song(n)
 	if not opening.is_empty():
