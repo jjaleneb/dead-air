@@ -68,3 +68,64 @@ walk into the transmitter room, take the **833A** from the shelf (one box is mar
 BAD), click the transmitter to seat it, then click the chair. Leaving the booth
 costs +1 Static. Debug key: **F10**. Code: `scripts/tube_job.gd`, walking shared with
 the breaker job in `scripts/walk_mode.gd`.
+
+## New fields (December batch)
+
+### On a call
+- `"after_thought": "..."` - what Jamie thinks once the call is over (shown if
+  the call was aired or hung up, not if it was missed). Even "...?" helps.
+- `"request_from": "Marge"` - the name shown on the request board for a call
+  with `"request"` (defaults to the speaker's name). Every request call is
+  listed on the board (click the sticky notes on the desk) with its status:
+  not played yet / PLAYED / played (late) / wrong record / MISSED.
+- `"figure": {"pos": [x, y, z], "scale": 1.0, "flip": false, "texture": "res://..."}`
+  - where the man in the lot stands while a `describes_booth` caller is on the
+  line. Night 4's two calls and night 5's each use a different spot and pose
+  (`figure_peek.png` peeking round the window edge, `figure_hands.png` with a
+  hand on the glass).
+
+### On a dialogue line
+- `"panic": 0.0..1.0` - for booth-describing callers. The panic effect starts
+  faint (0.1, rising very slowly) when the call comes in and moves toward each
+  line's value as the line appears; higher values rise faster. Write low values
+  while he chats normally and 0.6-1.0 once he describes the room.
+
+### On a night
+- `"binder_ps": "..."` - a postscript under Management's signature in the binder.
+- `"frequencies"` - every night now has its own dial list. Kinds: `numbers`,
+  `broadcast`, `echo` (next caller's first words), `1971` (an old KVLT broadcast
+  from the night of the gas), `whisper` (optional `"sound"`), and `ahead` (your
+  own station a few seconds early; `"seconds"`, optional `"text"` with `{song}`
+  and `{seconds}`). `"from": "02:00"` keeps a station silent until then.
+- `"opening_forced": true` with `"opening_song"` - force the opening record
+  (otherwise it's random; see docs/MUSIC.md).
+- `"warp_music": true` - night 5's distorted music.
+- `"ambience": {"every": [min, max], "flicker_every": [min, max], "events": [...],
+  "whisper_chance": 0..1}` - overrides the random ambient events
+  (`scripts/ambience.gd`; defaults rise from night 1 to 5). Events: `footsteps`,
+  `knock`, `phone`, `static`, `shadow`.
+
+### Deterioration
+`booth.gd` `DECAY` sets, per night, how far the posters tilt, how big the water
+stains are, how thick the dust on the desk is, the fog density outside, and how
+many ceiling tiles sag or fall out (nodes under `Decay/` in the scene). Litter
+in the lot and the van's flat tyres follow the night too, and a lamp is on in
+the manager's office upstairs on nights 4-5.
+
+## Story notes
+The man in the lot who describes the booth is the grey-car man who took Danny
+Price, and he is also the station manager, "Management", who writes the binder
+rules. His rules keep the station on the air so the town keeps sleeping and
+never remembers, and so his crime stays buried. Clues are seeded from night 1:
+the homecoming girl mentions the grey car, the night-2 station notice about the
+grey car, the binder P.S. lines, the night-3 wire about the contractor who laid
+the east wing's floor now managing KVLT, the kid's and the requester's lines on
+nights 3-4, and on night 4 he says "Management" out loud.
+
+## Capture hooks added
+`queue`, `pause_record`, `resume_record`, `skip30`, `advance` (press Enter on
+the dialogue box), `requests`, `figure`, `figure_b`, `amb_knock`,
+`amb_footsteps`, `amb_phone`, `amb_static`, `amb_shadow`, `amb_flicker`, and
+`dial_<kHz>` (e.g. `dial_1290`). A shot can also have `"freeze": true` (hold
+the walker in place off the walkable ground) and a 5th walker value for eye
+height.

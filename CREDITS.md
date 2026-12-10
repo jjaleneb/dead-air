@@ -8,19 +8,29 @@
 - **Anonymous Pro** by Mark Simonson, SIL Open Font License 1.1 (`art/fonts/AnonymousPro-OFL.txt`): VCR on-screen display.
 - **Reenie Beanie** by James Grieshaber, SIL Open Font License 1.1 (`art/fonts/ReenieBeanie-OFL.txt`): the handwritten page in the binder on night 5.
 - Poster and texture lettering (`tools/gen_textures.py`) uses Bitter, Anton, Archivo Black,
-  Comic Relief and Lora, all SIL Open Font License 1.1. Desk-prop labels were set in
+  Comic Relief and Lora, all SIL Open Font License 1.1. `tools/gen_textures3.py` (Ramblers
+  poster, record sleeves, station lettering, van sign-writing) uses Anton, Fira Sans and Lora
+  (SIL OFL 1.1) and DejaVu Serif (Bitstream Vera / DejaVu licence, free). Desk-prop labels were set in
   macOS system fonts inside Blender and baked into the model textures.
 
 ## Audio
 - Menu theme, vinyl crackle, record skip and all sound effects are original,
   synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
 - Songs and ad beds: public-domain recordings, listed below. See `docs/MUSIC.md`.
+  The songs were loudness-normalised (ffmpeg loudnorm, -16 LUFS); otherwise unchanged.
+- Ambient events and dial sounds (`audio/sfx/knock.wav`, `whisper_loop.wav`, `whisper_2.wav`,
+  `whisper_name.wav`, `shadow_brush.wav`, `phone_distant.wav`) are original, synthesized by
+  `tools/gen_eerie_sfx.py`. (No CC0 recordings were downloaded for these: the build machine
+  had no network access, so they were generated instead.) Footsteps reuse `step_gravel_*.wav`
+  and the static bursts reuse `am_static.wav`.
 - Panic heartbeat and breathing (`audio/sfx/heartbeat.wav`, `breath_panic.wav`): trimmed
   from "Heart beat" (#0218) and "Breathless Man" (#1103) by Joseph Sardin, BigSoundBank.com,
   CC0 / public domain.
 
 ## Tools
-- Godot 4.7, Blender 4.5 (models in `art/source/desk_props.blend`).
+- Godot 4.7, Blender 4.5 (models in `art/source/desk_props.blend`, including the studio chair,
+  the station van and the yard props).
+- Generated textures: `tools/gen_textures.py`, `gen_textures2.py`, `gen_textures3.py` (numpy + PIL).
 
 ## Songs (record crate)
 Public-domain US instrumental recordings (published 1925 or earlier), digitized by the
