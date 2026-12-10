@@ -31,6 +31,7 @@ Library of Congress *National Jukebox* and downloaded from the Internet Archive
 - "Sallie Johnson" by Eck Robertson, Victor, rec. 1922 (archive.org/details/loc-jukebox-63074-sallie-johnson)
 - "Done Gone" by Eck Robertson, Victor, rec. 1922 (archive.org/details/loc-jukebox-63079-done-gone)
 - "The Buffalo Rag" by Vess L. Ossman, Victor, 1909 (archive.org/details/loc-jukebox-127251-the-buffalo-rag)
+- "Valse Triste" (Sibelius) by Victor Concert Orchestra, cond. Walter B. Rogers, Victor, 1915 (archive.org/details/loc-jukebox-12029-valse-triste), night 3 on
 
 ## Ad beds (cart machine)
 Short excerpts (16-22 s, faded) of public-domain US instrumental 78s, downloaded from the

@@ -9,7 +9,7 @@ the repository is safe to make public:
 | `audio/ads/*.wav` | Four ad beds, one per sponsor: excerpts of public-domain 78s (1915-1924) | archive.org, see `CREDITS.md` |
 | `audio/sfx/vinyl_crackle.wav` | Record surface noise under every song | `tools/gen_music.py` |
 | `audio/sfx/record_skip.wav` | The needle jumping a groove | `tools/gen_music.py` |
-| `audio/songs/*.mp3` | Nine public-domain instrumental 78s (1909-1922) | Library of Congress via archive.org, see `CREDITS.md` |
+| `audio/songs/*.mp3` | Nine public-domain instrumental 78s (1909-1922), plus "Valse Triste" (1915), the creepy song from night 3 | Library of Congress via archive.org, see `CREDITS.md` |
 | `audio/songs/placeholder_loop.wav` | Fallback if a song file is missing | `gen_sfx.py` |
 
 The **Music** audio bus band-limits everything (110 Hz to 5.2 kHz) so it sounds

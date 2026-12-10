@@ -26,6 +26,21 @@ seconds into the shift (`90`).
   `request:<call id>:wrong`. Follow-up calls branch on these with `if_flag` /
   `unless_flag` (night 2's Marge calls back either way).
 
+- Add `"request_required": true` (and optionally `"request_within": 75`, seconds) to
+  make the request a rule: a wrong record, or none in time, costs +1 Static and sets
+  `request:<call id>:missed` (night 3's Valse Triste caller).
+- A call with `"screen_breaks_rule": "<reason>"` costs +1 Static if the player screens
+  it (the screen lines can show the host asking the forbidden question). Putting the
+  caller straight on air is safe.
+- `"logbook_edits"`: earlier pages change when the night starts (once per save).
+  `{"night": 1, "match": "The Trucker", "text": "..."}` rewrites every night-1 entry
+  containing "The Trucker"; `{"night": 1, "time": "3:17 AM", "add": "..."}` slips in
+  an entry that was never written.
+- Songs in `data/songs.json` can have `"from_night": 3` to appear in the crate only
+  from that night on.
+- `"tube_blown"` event: **Tube job.** A transmitter tube blows and the signal fades
+  over 75 s (see `scripts/tube_job.gd`).
+
 Any event can take `if_flag` or `unless_flag` to run only when a flag is (or isn't) set.
 
 Example, for a later night:

@@ -73,5 +73,15 @@
 		"mood": "slow",
 		"requires": "extra_crate",
 		"file": "res://audio/songs/missouri_waltz.mp3"
+	},
+	{
+		"id": "valse_triste",
+		"title": "Valse Triste",
+		"artist": "Victor Concert Orchestra",
+		"length": 223,
+		"mood": "slow",
+		"skips": false,
+		"from_night": 3,
+		"file": "res://audio/songs/valse_triste.mp3"
 	}
 ]
