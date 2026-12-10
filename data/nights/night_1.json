@@ -2,7 +2,6 @@
 	"night": 1,
 	"duration_seconds": 900,
 	"dead_air_limit": 15,
-	"opening_song": "harvest_moon_waltz",
 	"ads": {
 		"pay_multiplier": 1.0,
 		"length_multiplier": 1.0,
@@ -91,6 +90,13 @@
 			"id": "wx_0400",
 			"title": "WEATHER  4:00 AM",
 			"text": "Fog thickening along Route 9 and the lake road. Drivers use caution. Visibility under a quarter mile"
+		},
+		{
+			"at": "02:40",
+			"type": "ring",
+			"line": 2,
+			"call": "homecoming_thanks",
+			"if_flag": "request:homecoming_request:played"
 		}
 	],
 	"calls": {
@@ -119,7 +125,8 @@
 					"speaker": "host",
 					"text": "You got it. Drive safe out there."
 				}
-			]
+			],
+			"after_thought": "Nice guy. Hope she's still up when he gets in."
 		},
 		"dog_biscuit": {
 			"speaker": "caller",
@@ -175,7 +182,8 @@
 					"speaker": "host",
 					"text": "Well, you've got company now. Stay with us."
 				}
-			]
+			],
+			"after_thought": "Same minute every night. Huh."
 		},
 		"homecoming_request": {
 			"speaker": "caller",
@@ -191,10 +199,17 @@
 					"text": "This one's for the Coldwater Miners. Beat Cedar Falls on Friday!"
 				},
 				{
+					"speaker": "caller",
+					"text": "Can you play The Buffalo Rag? The band does it at every game. It's kind of our fight song."
+				},
+				{
 					"speaker": "host",
-					"text": "Go Miners. This one's for the home team."
+					"text": "Go Miners. The Buffalo Rag, for the home team. Let me find it."
 				}
-			]
+			],
+			"request": "main_street_saturday",
+			"request_from": "Homecoming caller",
+			"after_thought": "The Buffalo Rag. Should be in the crate."
 		},
 		"trucker_n1_thanks": {
 			"speaker": "trucker",
@@ -245,7 +260,8 @@
 					"speaker": "host",
 					"text": "Sorry folks, bad line. Let's get back to the music."
 				}
-			]
+			],
+			"after_thought": "...?"
 		},
 		"weather_question": {
 			"speaker": "caller",
@@ -264,7 +280,33 @@
 					"speaker": "caller",
 					"text": "Fog again. Always fog this time of year. Thanks, friend."
 				}
-			]
+			],
+			"after_thought": "The mine's early shift. In this fog."
+		},
+		"homecoming_thanks": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Hey, it's the homecoming girl again! You played it!"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "The whole bus is singing along. Well. The bus is empty. But I'm singing."
+				},
+				{
+					"speaker": "host",
+					"text": "Go Miners."
+				},
+				{
+					"speaker": "caller",
+					"text": "Go Miners. Hey, tell the man with the grey car to stop parking by the school. He gives me the creeps.",
+					"eerie": true
+				}
+			],
+			"after_thought": "...Grey car. Why does that make my stomach turn?"
 		}
 	},
 	"frequencies": [

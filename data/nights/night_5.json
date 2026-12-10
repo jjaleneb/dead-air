@@ -4,6 +4,8 @@
 	"duration_seconds": 900,
 	"dead_air_limit": 15,
 	"opening_song": "valse_triste",
+	"opening_forced": true,
+	"warp_music": true,
 	"forbidden_lines": [
 		5
 	],
@@ -22,6 +24,7 @@
 		"If a caller describes the booth, hang up and close the blinds.",
 		"Keep the station on the air until 5 AM, no matter what you hear."
 	],
+	"binder_ps": "P.S. You were always so good at keeping quiet, Jamie. Don't stop now.",
 	"handwritten": [
 		"They're all still listening. Every one of them is waiting for someone to let them go.",
 		"Tell Marge what Ray told you. Play her the slow one.",
@@ -194,7 +197,8 @@
 					"speaker": "host",
 					"text": "I'll tell her, Ray. I promise."
 				}
-			]
+			],
+			"after_thought": "I'll tell her, Ray."
 		},
 		"marge_n5_message": {
 			"speaker": "marge",
@@ -226,7 +230,8 @@
 					"speaker": "marge",
 					"text": "Would you play our song, dear? The slow one. The way the band played it at the Grange."
 				}
-			]
+			],
+			"request_from": "Marge"
 		},
 		"marge_n5_plain": {
 			"speaker": "marge",
@@ -246,7 +251,8 @@
 					"speaker": "marge",
 					"text": "Would you play our song, dear? The slow one. There's a record in your crate tonight that wasn't there before."
 				}
-			]
+			],
+			"request_from": "Marge"
 		},
 		"marge_n5_thanks": {
 			"speaker": "marge",
@@ -269,7 +275,8 @@
 					"speaker": "marge",
 					"text": "Goodnight, dear. Thank you for staying up with us."
 				}
-			]
+			],
+			"after_thought": "He's home. ...Goodnight, Marge."
 		},
 		"requester_n5": {
 			"speaker": "requester",
@@ -297,7 +304,9 @@
 					"speaker": "requester",
 					"text": "You know how it ends, don't you? The dancer, and who she's dancing with."
 				}
-			]
+			],
+			"request_from": "Caller (request line)",
+			"after_thought": "The dancer, and who she's dancing with. ...Death. It's Death, isn't it."
 		},
 		"booth_caller_n5": {
 			"speaker": "caller",
@@ -306,26 +315,47 @@
 				{
 					"speaker": "caller",
 					"text": "There's a new page in your binder. In your handwriting.",
-					"eerie": true
+					"eerie": true,
+					"panic": 0.2
 				},
 				{
 					"speaker": "caller",
-					"text": "Don't read it. Close the blinds and keep the station on. That's all you have to do.",
-					"eerie": true
+					"text": "That isn't how we do things here, Jamie. I write the rules. I always have.",
+					"eerie": true,
+					"panic": 0.7
+				},
+				{
+					"speaker": "caller",
+					"text": "Come outside and we'll tear it out together. The air is so nice tonight.",
+					"eerie": true,
+					"panic": 1.0
 				}
 			],
 			"on_air": [
 				{
 					"speaker": "caller",
 					"text": "I'm right outside. I'm always right outside.",
-					"eerie": true
+					"eerie": true,
+					"panic": 0.4
 				},
 				{
 					"speaker": "caller",
-					"text": "Keep the music playing and nobody has to remember anything.",
-					"eerie": true
+					"text": "Keep the music playing and nobody has to remember anything. Not them. Not you. Not what's under the east wing.",
+					"eerie": true,
+					"panic": 1.0
 				}
-			]
+			],
+			"figure": {
+				"pos": [
+					0.35,
+					0.95,
+					-2.52
+				],
+				"scale": 1.05,
+				"flip": false,
+				"texture": "res://art/textures/figure_hands.png"
+			},
+			"after_thought": "He's right up against the glass. ...I'm not going out there. Not this time."
 		},
 		"echo_n5": {
 			"speaker": "echo",
@@ -361,7 +391,8 @@
 					"speaker": "host",
 					"text": "...That's my voice."
 				}
-			]
+			],
+			"after_thought": "That was me. That was my voice."
 		},
 		"kid_n5": {
 			"speaker": "line5",
@@ -396,7 +427,8 @@
 					"text": "Now let the rest of them go too.",
 					"eerie": true
 				}
-			]
+			],
+			"after_thought": "I said it. Danny Price. Out loud, on the air. Finally."
 		},
 		"roll_call_n5": {
 			"speaker": "caller",
@@ -419,7 +451,42 @@
 					"speaker": "host",
 					"text": "...Here."
 				}
-			]
+			],
+			"after_thought": "Ward. ...Here."
 		}
-	}
+	},
+	"frequencies": [
+		{
+			"freq": 610,
+			"kind": "numbers",
+			"text": "...five... zero... zero... five... zero... zero... it never gets to five..."
+		},
+		{
+			"freq": 760,
+			"kind": "1971",
+			"text": "...sleep well, Coldwater. KVLT 1340 will stay on the air with you until morning..."
+		},
+		{
+			"freq": 1100,
+			"kind": "whisper",
+			"text": "...let us go... Jamie... let us go...",
+			"sound": "res://audio/sfx/whisper_2.wav"
+		},
+		{
+			"freq": 1290,
+			"kind": "ahead",
+			"seconds": 6,
+			"text": "...KVLT 1340. You, six seconds from now. You sound tired. You sound like you've been here a very long time."
+		},
+		{
+			"freq": 1520,
+			"kind": "echo"
+		},
+		{
+			"freq": 1640,
+			"kind": "whisper",
+			"text": "...behind the east wing... under the floor...",
+			"sound": "res://audio/sfx/whisper_name.wav"
+		}
+	]
 }

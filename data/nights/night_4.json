@@ -2,8 +2,9 @@
 	"night": 4,
 	"duration_seconds": 900,
 	"dead_air_limit": 15,
-	"opening_song": "moonlight_miller_lake",
-	"forbidden_lines": [5],
+	"forbidden_lines": [
+		5
+	],
 	"blinds_seconds": 15,
 	"ads": {
 		"pay_multiplier": 1.3,
@@ -18,76 +19,239 @@
 		"If a caller requests \"Valse Triste\", play it. Do not ask who it's for.",
 		"If a caller describes the booth, hang up and close the blinds."
 	],
+	"binder_ps": "P.S. I'm close by, if you need anything.",
 	"logbook_edits": [
-		{ "night": 2, "match": "Marge", "text": "Marge Delaney, still waiting up" },
-		{ "night": 2, "match": "The Trucker", "text": "Ray Delaney, Miller Lake" }
+		{
+			"night": 2,
+			"match": "Marge",
+			"text": "Marge Delaney, still waiting up"
+		},
+		{
+			"night": 2,
+			"match": "The Trucker",
+			"text": "Ray Delaney, Miller Lake"
+		}
 	],
 	"events": [
-		{ "at": "00:02", "type": "thought", "text": "The binder gets longer every night. Who's writing these?" },
-		{ "at": "00:06", "type": "ring", "line": 1, "call": "trucker_n4" },
-		{ "at": "00:25", "type": "wire", "id": "wx_n4_0025", "title": "WEATHER  12:25 AM",
-		  "text": "Fog over the whole valley. Every light in Coldwater is out except one window on Mill Road" },
-		{ "at": "00:40", "type": "ring", "line": 2, "call": "marge_n4" },
-		{ "at": "01:05", "type": "ring", "line": 3, "call": "requester_n4" },
-		{ "at": "01:17", "type": "ring", "line": 4, "call": "insomniac_n4" },
-		{ "at": "01:40", "type": "ring", "line": 3, "call": "booth_caller_a" },
-		{ "at": "02:00", "type": "ring", "line": 5, "call": "kid_n4" },
-		{ "at": "02:15", "type": "wire", "id": "news_n4_0215", "title": "LOCAL NEWS  2:15 AM",
-		  "text": "The KVLT 1340 building on Mill Road has stood empty since the mine closed. Neighbors say one light still burns in the booth window every night" },
-		{ "at": "02:20", "type": "ring", "line": 3, "call": "requester_n4_thanks", "if_flag": "request:requester_n4:played" },
-		{ "at": "02:20", "type": "ring", "line": 3, "call": "requester_n4_angry", "if_flag": "request:requester_n4:missed" },
-		{ "at": "02:40", "type": "ring", "line": 4, "call": "static_n4" },
-		{ "at": "03:00", "type": "ring", "line": 1, "call": "trucker_n4_marge", "if_flag": "call:marge_n4:aired" },
-		{ "at": "03:20", "type": "power_cut" },
-		{ "at": "03:55", "type": "ring", "line": 2, "call": "booth_caller_b" },
-		{ "at": "04:10", "type": "wire", "id": "wx_n4_0410", "title": "WEATHER  4:10 AM",
-		  "text": "A man sits at the desk in the booth. He hasn't looked up from the board all night. The fog will not lift" },
-		{ "at": "04:25", "type": "ring", "line": 1, "call": "roll_call" },
-		{ "at": "04:50", "type": "thought", "text": "Almost five. Keep the blinds shut." }
+		{
+			"at": "00:02",
+			"type": "thought",
+			"text": "The binder gets longer every night. Who's writing these?"
+		},
+		{
+			"at": "00:06",
+			"type": "ring",
+			"line": 1,
+			"call": "trucker_n4"
+		},
+		{
+			"at": "00:25",
+			"type": "wire",
+			"id": "wx_n4_0025",
+			"title": "WEATHER  12:25 AM",
+			"text": "Fog over the whole valley. Every light in Coldwater is out except one window on Mill Road"
+		},
+		{
+			"at": "00:40",
+			"type": "ring",
+			"line": 2,
+			"call": "marge_n4"
+		},
+		{
+			"at": "01:05",
+			"type": "ring",
+			"line": 3,
+			"call": "requester_n4"
+		},
+		{
+			"at": "01:17",
+			"type": "ring",
+			"line": 4,
+			"call": "insomniac_n4"
+		},
+		{
+			"at": "01:40",
+			"type": "ring",
+			"line": 3,
+			"call": "booth_caller_a"
+		},
+		{
+			"at": "02:00",
+			"type": "ring",
+			"line": 5,
+			"call": "kid_n4"
+		},
+		{
+			"at": "02:15",
+			"type": "wire",
+			"id": "news_n4_0215",
+			"title": "LOCAL NEWS  2:15 AM",
+			"text": "The KVLT 1340 building on Mill Road has stood empty since the mine closed. Neighbors say one light still burns in the booth window every night"
+		},
+		{
+			"at": "02:20",
+			"type": "ring",
+			"line": 3,
+			"call": "requester_n4_thanks",
+			"if_flag": "request:requester_n4:played"
+		},
+		{
+			"at": "02:20",
+			"type": "ring",
+			"line": 3,
+			"call": "requester_n4_angry",
+			"if_flag": "request:requester_n4:missed"
+		},
+		{
+			"at": "02:40",
+			"type": "ring",
+			"line": 4,
+			"call": "static_n4"
+		},
+		{
+			"at": "03:00",
+			"type": "ring",
+			"line": 1,
+			"call": "trucker_n4_marge",
+			"if_flag": "call:marge_n4:aired"
+		},
+		{
+			"at": "03:20",
+			"type": "power_cut"
+		},
+		{
+			"at": "03:55",
+			"type": "ring",
+			"line": 2,
+			"call": "booth_caller_b"
+		},
+		{
+			"at": "04:10",
+			"type": "wire",
+			"id": "wx_n4_0410",
+			"title": "WEATHER  4:10 AM",
+			"text": "A man sits at the desk in the booth. He hasn't looked up from the board all night. The fog will not lift"
+		},
+		{
+			"at": "04:25",
+			"type": "ring",
+			"line": 1,
+			"call": "roll_call"
+		},
+		{
+			"at": "04:50",
+			"type": "thought",
+			"text": "Almost five. Keep the blinds shut."
+		}
 	],
 	"calls": {
 		"trucker_n4": {
 			"speaker": "trucker",
 			"screen": [
-				{ "speaker": "trucker", "text": "It's me. Mile marker 14." }
+				{
+					"speaker": "trucker",
+					"text": "It's me. Mile marker 14."
+				}
 			],
 			"on_air": [
-				{ "speaker": "host", "text": "KVLT 1340. You're on the air." },
-				{ "speaker": "trucker", "text": "I can see your tower from where I am. The red light, wobbling. Like looking up through glass." },
-				{ "speaker": "trucker", "text": "Or water." },
-				{ "speaker": "trucker", "text": "I keep meaning to call home. Can't remember the number." },
-				{ "speaker": "host", "text": "Hang in there. Somebody'll come by." }
+				{
+					"speaker": "host",
+					"text": "KVLT 1340. You're on the air."
+				},
+				{
+					"speaker": "trucker",
+					"text": "I can see your tower from where I am. The red light, wobbling. Like looking up through glass."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Or water."
+				},
+				{
+					"speaker": "trucker",
+					"text": "I keep meaning to call home. Can't remember the number."
+				},
+				{
+					"speaker": "host",
+					"text": "Hang in there. Somebody'll come by."
+				}
 			],
 			"replay": [
-				{ "speaker": "host", "text": "KVLT 1340. You're on the air." },
-				{ "speaker": "trucker", "text": "I can see your tower from where I am. The red light, wobbling. Like looking up through glass." },
-				{ "speaker": "trucker", "text": "It's Ray. Tell Marge it's Ray.", "eerie": true }
-			]
+				{
+					"speaker": "host",
+					"text": "KVLT 1340. You're on the air."
+				},
+				{
+					"speaker": "trucker",
+					"text": "I can see your tower from where I am. The red light, wobbling. Like looking up through glass."
+				},
+				{
+					"speaker": "trucker",
+					"text": "It's Ray. Tell Marge it's Ray.",
+					"eerie": true
+				}
+			],
+			"after_thought": "Like looking up through water. Oh, Ray."
 		},
 		"trucker_n4_marge": {
 			"speaker": "trucker",
 			"screen": [
-				{ "speaker": "trucker", "text": "Did my wife call in tonight? Did Marge call?" }
+				{
+					"speaker": "trucker",
+					"text": "Did my wife call in tonight? Did Marge call?"
+				}
 			],
 			"on_air": [
-				{ "speaker": "trucker", "text": "I heard her. On your station. I'd know that voice anywhere." },
-				{ "speaker": "trucker", "text": "Tell her I'm sorry I'm late. Tell her the brakes went on the lake road. It wasn't the drink, whatever they said." },
-				{ "speaker": "host", "text": "Ray? Ray, where are you?" },
-				{ "speaker": "trucker", "text": "...", "eerie": true }
-			]
+				{
+					"speaker": "trucker",
+					"text": "I heard her. On your station. I'd know that voice anywhere."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Tell her I'm sorry I'm late. Tell her the brakes went on the lake road. It wasn't the drink, whatever they said."
+				},
+				{
+					"speaker": "host",
+					"text": "Ray? Ray, where are you?"
+				},
+				{
+					"speaker": "trucker",
+					"text": "...",
+					"eerie": true
+				}
+			],
+			"after_thought": "Ray? ...Gone again."
 		},
 		"marge_n4": {
 			"speaker": "marge",
 			"screen": [
-				{ "speaker": "marge", "text": "It's Marge. I won't ask for the song tonight." }
+				{
+					"speaker": "marge",
+					"text": "It's Marge. I won't ask for the song tonight."
+				}
 			],
 			"on_air": [
-				{ "speaker": "host", "text": "Marge, you're on the air." },
-				{ "speaker": "marge", "text": "My husband's name is Ray. Ray Delaney. He drove ore trucks for the mine." },
-				{ "speaker": "marge", "text": "Fifteen years ago tonight his truck went off the lake road into Miller Lake. They never brought it up." },
-				{ "speaker": "marge", "text": "If a man calls you from the highway, dear... tell him to come home." },
-				{ "speaker": "host", "text": "I... I will, Marge." }
-			]
+				{
+					"speaker": "host",
+					"text": "Marge, you're on the air."
+				},
+				{
+					"speaker": "marge",
+					"text": "My husband's name is Ray. Ray Delaney. He drove ore trucks for the mine."
+				},
+				{
+					"speaker": "marge",
+					"text": "Fifteen years ago tonight his truck went off the lake road into Miller Lake. They never brought it up."
+				},
+				{
+					"speaker": "marge",
+					"text": "If a man calls you from the highway, dear... tell him to come home."
+				},
+				{
+					"speaker": "host",
+					"text": "I... I will, Marge."
+				}
+			],
+			"after_thought": "Ray Delaney. The trucker. Mile marker 14."
 		},
 		"requester_n4": {
 			"speaker": "requester",
@@ -96,114 +260,367 @@
 			"request_within": 75,
 			"screen_breaks_rule": "asked who the song was for",
 			"screen": [
-				{ "speaker": "host", "text": "Request line. Who's it for tonight?" },
-				{ "speaker": "requester", "text": "Again? You keep asking.", "eerie": true },
-				{ "speaker": "requester", "text": "It's for you.", "eerie": true }
+				{
+					"speaker": "host",
+					"text": "Request line. Who's it for tonight?"
+				},
+				{
+					"speaker": "requester",
+					"text": "Again? You keep asking.",
+					"eerie": true
+				},
+				{
+					"speaker": "requester",
+					"text": "It's for you.",
+					"eerie": true
+				}
 			],
 			"on_air": [
-				{ "speaker": "requester", "text": "Valse Triste. Same as last night." },
-				{ "speaker": "host", "text": "You got it." }
-			]
+				{
+					"speaker": "requester",
+					"text": "Valse Triste. Same as last night."
+				},
+				{
+					"speaker": "host",
+					"text": "You got it."
+				}
+			],
+			"request_from": "Caller (request line)"
 		},
 		"requester_n4_thanks": {
 			"speaker": "requester",
 			"screen": [
-				{ "speaker": "requester", "text": "Good." }
+				{
+					"speaker": "requester",
+					"text": "Good."
+				}
 			],
 			"on_air": [
-				{ "speaker": "requester", "text": "Keep following the rules. One more night." }
-			]
+				{
+					"speaker": "requester",
+					"text": "Keep following the rules. One more night."
+				},
+				{
+					"speaker": "requester",
+					"text": "The man who signs your binder laid the floor in the east wing. Ask him what's under it.",
+					"eerie": true
+				}
+			],
+			"after_thought": "The east wing. The floor. ...No."
 		},
 		"requester_n4_angry": {
 			"speaker": "requester",
 			"screen": [
-				{ "speaker": "requester", "text": "Again, you didn't play it.", "eerie": true }
+				{
+					"speaker": "requester",
+					"text": "Again, you didn't play it.",
+					"eerie": true
+				}
 			],
 			"on_air": [
-				{ "speaker": "requester", "text": "Every rule you break, the fog gets closer.", "eerie": true }
-			]
+				{
+					"speaker": "requester",
+					"text": "Every rule you break, the fog gets closer.",
+					"eerie": true
+				}
+			],
+			"after_thought": "The fog gets closer. It's right up against the glass."
 		},
 		"booth_caller_a": {
 			"speaker": "caller",
 			"describes_booth": true,
 			"screen": [
-				{ "speaker": "caller", "text": "Hey, big fan of the show. You're in the booth right now, aren't you?" },
-				{ "speaker": "caller", "text": "Headphones around your neck. Cold coffee in the KVLT mug. Binder open to the new page.", "eerie": true },
-				{ "speaker": "caller", "text": "You should close the blinds. It's easier that way.", "eerie": true }
+				{
+					"speaker": "caller",
+					"text": "Evening. Big fan of the show. Been listening since your very first night.",
+					"panic": 0.12
+				},
+				{
+					"speaker": "caller",
+					"text": "You're in the booth right now. Headphones round your neck. Cold coffee in the KVLT mug.",
+					"eerie": true,
+					"panic": 0.55
+				},
+				{
+					"speaker": "caller",
+					"text": "Binder open to the new page. Good. I like a man who reads my rules.",
+					"eerie": true,
+					"panic": 0.85
+				},
+				{
+					"speaker": "caller",
+					"text": "Come outside a minute. The air is nice tonight.",
+					"eerie": true,
+					"panic": 1.0
+				}
 			],
 			"on_air": [
-				{ "speaker": "caller", "text": "Love the show. I can see you from here, you know. Sitting at the board.", "eerie": true },
-				{ "speaker": "caller", "text": "That lamp on your left buzzes, doesn't it? And the meter's sitting on the right.", "eerie": true },
-				{ "speaker": "host", "text": "...Thanks for calling." }
-			]
+				{
+					"speaker": "caller",
+					"text": "Love the show. Nice and quiet out here tonight. You should come out and see it.",
+					"panic": 0.15
+				},
+				{
+					"speaker": "caller",
+					"text": "That lamp on your left buzzes, doesn't it? Meter on the right. I set that booth up myself.",
+					"eerie": true,
+					"panic": 0.6
+				},
+				{
+					"speaker": "caller",
+					"text": "Come outside, Jamie. The air is nice. We can talk about the old days. About the school.",
+					"eerie": true,
+					"panic": 1.0
+				},
+				{
+					"speaker": "host",
+					"text": "...Thanks for calling."
+				}
+			],
+			"figure": {
+				"pos": [
+					1.35,
+					0.93,
+					-2.6
+				],
+				"scale": 1.0,
+				"flip": false,
+				"texture": "res://art/textures/figure_peek.png"
+			},
+			"after_thought": "He knew my name. He knew the booth. \"My rules.\""
 		},
 		"booth_caller_b": {
 			"speaker": "caller",
 			"describes_booth": true,
 			"screen": [
-				{ "speaker": "caller", "text": "Lights are back on. Good." },
-				{ "speaker": "caller", "text": "You've got gravel on your shoes from the lot. And you didn't shut the door all the way.", "eerie": true },
-				{ "speaker": "caller", "text": "I'm still out here.", "eerie": true }
+				{
+					"speaker": "caller",
+					"text": "Lights are back on. Good. I'd hate for the station to go quiet.",
+					"panic": 0.15
+				},
+				{
+					"speaker": "caller",
+					"text": "You walked right past my car out there. Grey. You remember grey.",
+					"eerie": true,
+					"panic": 0.7
+				},
+				{
+					"speaker": "caller",
+					"text": "You saw it once before. Outside the school. You never told anyone. Good boy.",
+					"eerie": true,
+					"panic": 1.0
+				}
 			],
 			"on_air": [
-				{ "speaker": "caller", "text": "You walked right past me out there. Didn't even look.", "eerie": true },
-				{ "speaker": "caller", "text": "Gravel on your shoes. Door's open a crack. I could come in any time.", "eerie": true },
-				{ "speaker": "host", "text": "Who is this?" }
-			]
+				{
+					"speaker": "caller",
+					"text": "You came out as far as the pole. Next time come a little further. To the car.",
+					"panic": 0.3
+				},
+				{
+					"speaker": "caller",
+					"text": "Door's open a crack. The air's nice. Danny thought so too.",
+					"eerie": true,
+					"panic": 1.0
+				},
+				{
+					"speaker": "host",
+					"text": "Who is this?"
+				},
+				{
+					"speaker": "caller",
+					"text": "Management.",
+					"eerie": true,
+					"panic": 1.0
+				}
+			],
+			"figure": {
+				"pos": [
+					-1.35,
+					0.86,
+					-2.58
+				],
+				"scale": 0.95,
+				"flip": true,
+				"texture": "res://art/textures/figure_peek.png"
+			},
+			"after_thought": "Management. The man who writes the rules is standing in the lot."
 		},
 		"kid_n4": {
 			"speaker": "line5",
 			"screen": [
-				{ "speaker": "line5", "text": "...you closed the blinds on me.", "eerie": true }
+				{
+					"speaker": "line5",
+					"text": "...you closed the blinds on me.",
+					"eerie": true
+				}
 			],
 			"on_air": [
-				{ "speaker": "line5", "text": "The man in the lot is the one from the school. The one with the grey car.", "eerie": true },
-				{ "speaker": "line5", "text": "You saw his car that day. You told them you didn't.", "eerie": true },
-				{ "speaker": "host", "text": "I... I was a kid. I didn't know." },
-				{ "speaker": "line5", "text": "Are you going to look for me this time?", "eerie": true }
+				{
+					"speaker": "line5",
+					"text": "The man in the lot is the one from the school. The one with the grey car.",
+					"eerie": true
+				},
+				{
+					"speaker": "line5",
+					"text": "He's the one who writes your rules. He keeps the radio on so nobody wakes up and remembers.",
+					"eerie": true
+				},
+				{
+					"speaker": "line5",
+					"text": "You saw his car that day. You told them you didn't.",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "I... I was a kid. I didn't know."
+				},
+				{
+					"speaker": "line5",
+					"text": "Are you going to look for me this time?",
+					"eerie": true
+				}
 			],
 			"replay": [
-				{ "speaker": "line5", "text": "The man in the lot is the one from the school. The one with the grey car.", "eerie": true },
-				{ "speaker": "line5", "text": "Behind the east wing. Under the floor. That's where I am.", "eerie": true }
-			]
+				{
+					"speaker": "line5",
+					"text": "The man in the lot is the one from the school. The one with the grey car.",
+					"eerie": true
+				},
+				{
+					"speaker": "line5",
+					"text": "Behind the east wing. Under the floor. That's where I am.",
+					"eerie": true
+				}
+			],
+			"after_thought": "Management. The grey car. The school. It's him. It was always him."
 		},
 		"insomniac_n4": {
 			"speaker": "caller",
 			"screen": [
-				{ "speaker": "caller", "text": "1:17 again. Except I don't think I was ever asleep." }
+				{
+					"speaker": "caller",
+					"text": "1:17 again. Except I don't think I was ever asleep."
+				}
 			],
 			"on_air": [
-				{ "speaker": "caller", "text": "I don't remember going to bed. I don't remember eating. Just sitting here, with you on the radio." },
-				{ "speaker": "caller", "text": "How long has it been like this? For any of us?" },
-				{ "speaker": "host", "text": "I... don't know. Stay with me. Till morning." }
-			]
+				{
+					"speaker": "caller",
+					"text": "I don't remember going to bed. I don't remember eating. Just sitting here, with you on the radio."
+				},
+				{
+					"speaker": "caller",
+					"text": "How long has it been like this? For any of us?"
+				},
+				{
+					"speaker": "host",
+					"text": "I... don't know. Stay with me. Till morning."
+				}
+			],
+			"after_thought": "How long HAS it been like this?"
 		},
 		"static_n4": {
 			"speaker": "static",
 			"screen": [
-				{ "speaker": "static", "text": "...we're listening...", "eerie": true }
+				{
+					"speaker": "static",
+					"text": "...we're listening...",
+					"eerie": true
+				}
 			],
 			"on_air": [
-				{ "speaker": "static", "text": "...we're still listening... ...the whole town...", "eerie": true },
-				{ "speaker": "static", "text": "...keep the station on... ...don't let it go quiet...", "eerie": true },
-				{ "speaker": "host", "text": "...Back to the music." }
+				{
+					"speaker": "static",
+					"text": "...we're still listening... ...the whole town...",
+					"eerie": true
+				},
+				{
+					"speaker": "static",
+					"text": "...keep the station on... ...don't let it go quiet...",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "...Back to the music."
+				}
 			],
 			"replay": [
-				{ "speaker": "static", "text": "...shaft three... ...the air went bad... ...the whole town breathed it...", "eerie": true },
-				{ "speaker": "static", "text": "...you too...", "eerie": true }
-			]
+				{
+					"speaker": "static",
+					"text": "...shaft three... ...the air went bad... ...the whole town breathed it...",
+					"eerie": true
+				},
+				{
+					"speaker": "static",
+					"text": "...you too...",
+					"eerie": true
+				}
+			],
+			"after_thought": "The whole town. Keep the station on. That's what the binder says too."
 		},
 		"roll_call": {
 			"speaker": "caller",
 			"screen": [
-				{ "speaker": "caller", "text": "This is the shift foreman at Coldwater Mining." }
+				{
+					"speaker": "caller",
+					"text": "This is the shift foreman at Coldwater Mining."
+				}
 			],
 			"on_air": [
-				{ "speaker": "caller", "text": "Doing roll call for shaft three. I've called every name on the list." },
-				{ "speaker": "caller", "text": "Nobody's answering. Nobody's answered in a long, long time." },
-				{ "speaker": "caller", "text": "Could you read the names on the air? Maybe they're listening." },
-				{ "speaker": "host", "text": "I... don't have the list." }
-			]
+				{
+					"speaker": "caller",
+					"text": "Doing roll call for shaft three. I've called every name on the list."
+				},
+				{
+					"speaker": "caller",
+					"text": "Nobody's answering. Nobody's answered in a long, long time."
+				},
+				{
+					"speaker": "caller",
+					"text": "Could you read the names on the air? Maybe they're listening."
+				},
+				{
+					"speaker": "host",
+					"text": "I... don't have the list."
+				}
+			],
+			"after_thought": "Nobody's answered in a long, long time. ...?"
 		}
-	}
+	},
+	"frequencies": [
+		{
+			"freq": 610,
+			"kind": "numbers",
+			"text": "...Brennan... Hale... Kowal... Ortega... Pruitt... Price..."
+		},
+		{
+			"freq": 760,
+			"kind": "1971",
+			"text": "...this is KVLT signing off for the night, October thirteenth. Sleep well, Coldwater. We'll see you in the morning..."
+		},
+		{
+			"freq": 1100,
+			"kind": "whisper",
+			"text": "...don't go outside... he's in the lot... he's always in the lot...",
+			"sound": "res://audio/sfx/whisper_2.wav"
+		},
+		{
+			"freq": 1290,
+			"kind": "ahead",
+			"seconds": 5,
+			"from": "00:30"
+		},
+		{
+			"freq": 1520,
+			"kind": "echo",
+			"from": "01:00"
+		},
+		{
+			"freq": 1640,
+			"kind": "whisper",
+			"text": "...Danny Price... Danny Price... Danny Price...",
+			"sound": "res://audio/sfx/whisper_name.wav",
+			"from": "02:00"
+		}
+	]
 }

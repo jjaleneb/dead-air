@@ -2,7 +2,6 @@
 	"night": 2,
 	"duration_seconds": 900,
 	"dead_air_limit": 15,
-	"opening_song": "blue_highway",
 	"forbidden_lines": [
 		5
 	],
@@ -17,6 +16,7 @@
 		"Do not leave the booth during your shift.",
 		"Only lines 1 to 4 are in service. If line 5 rings, do not answer it."
 	],
+	"binder_ps": "P.S. The car in the lot is mine. Leave it be.",
 	"events": [
 		{
 			"at": "00:02",
@@ -133,6 +133,18 @@
 			"at": "04:50",
 			"type": "thought",
 			"text": "Almost five. Don't look at the phone."
+		},
+		{
+			"at": "03:35",
+			"type": "wire",
+			"id": "notice_n2_0335",
+			"title": "STATION NOTICE  3:35 AM",
+			"text": "From the management: the lot is for station vehicles only. Night staff do not go outside during a shift. Do not touch the grey car"
+		},
+		{
+			"at": "03:38",
+			"type": "thought",
+			"text": "The grey car. There's no car in the lot. Just the pickup."
 		}
 	],
 	"calls": {
@@ -184,7 +196,8 @@
 					"speaker": "trucker",
 					"text": "Play that slow one again, would you? For my wife. She waits up."
 				}
-			]
+			],
+			"after_thought": "Same mile marker twice. Fog does that, I guess."
 		},
 		"trucker_n2_dark": {
 			"speaker": "trucker",
@@ -207,7 +220,8 @@
 					"speaker": "host",
 					"text": "We had a little power trouble. All fixed now. Get home safe."
 				}
-			]
+			],
+			"after_thought": "Never gets any closer. What's that supposed to mean?"
 		},
 		"marge_n2": {
 			"speaker": "marge",
@@ -235,7 +249,8 @@
 					"speaker": "host",
 					"text": "The Moe Uhane Waltz, for your husband. Let me find it."
 				}
-			]
+			],
+			"request_from": "Marge"
 		},
 		"marge_n2_played": {
 			"speaker": "marge",
@@ -263,7 +278,8 @@
 					"text": "...",
 					"eerie": true
 				}
-			]
+			],
+			"after_thought": "Which night, Marge?"
 		},
 		"marge_n2_missed": {
 			"speaker": "marge",
@@ -286,7 +302,8 @@
 					"speaker": "host",
 					"text": "I'm sorry, ma'am. I'll play it for him next time."
 				}
-			]
+			],
+			"after_thought": "I should've found her song."
 		},
 		"line5_n2_a": {
 			"speaker": "line5",
@@ -328,7 +345,8 @@
 					"text": "...come get me...",
 					"eerie": true
 				}
-			]
+			],
+			"after_thought": "...?"
 		},
 		"line5_n2_b": {
 			"speaker": "line5",
@@ -354,7 +372,8 @@
 					"text": "...school.",
 					"eerie": true
 				}
-			]
+			],
+			"after_thought": "School? At this hour?"
 		},
 		"line5_n2_c": {
 			"speaker": "line5",
@@ -380,7 +399,8 @@
 					"text": "Why did you stop?",
 					"eerie": true
 				}
-			]
+			],
+			"after_thought": "Wave from the bus... I used to do that. Didn't I?"
 		},
 		"insomniac_n2": {
 			"speaker": "caller",
@@ -418,7 +438,8 @@
 					"text": "It's the same minute the siren went off at the mine.",
 					"eerie": true
 				}
-			]
+			],
+			"after_thought": "Tires on the gravel. Nobody's out there. ...Right?"
 		},
 		"static_n2": {
 			"speaker": "static",
@@ -455,7 +476,8 @@
 					"speaker": "host",
 					"text": "Lost that one. Let's keep the music going."
 				}
-			]
+			],
+			"after_thought": "That line again. There's something under the hiss."
 		},
 		"mine_whistle": {
 			"speaker": "caller",
@@ -478,7 +500,8 @@
 					"speaker": "host",
 					"text": "Haven't heard it here. Maybe they're fixing it. Have a safe shift."
 				}
-			]
+			],
+			"after_thought": "Haven't heard that whistle all week, now that I think about it."
 		},
 		"bakery_morning": {
 			"speaker": "caller",
@@ -501,7 +524,31 @@
 					"speaker": "host",
 					"text": "Well, it smells great from here. Thanks for listening."
 				}
-			]
+			],
+			"after_thought": "Bread nobody buys. ...?"
 		}
-	}
+	},
+	"frequencies": [
+		{
+			"freq": 610,
+			"kind": "numbers",
+			"text": "...one... three... four... zero... one... three... four... zero..."
+		},
+		{
+			"freq": 760,
+			"kind": "1971",
+			"text": "...KVLT news, October thirteenth, nineteen seventy-one. Clear and cold. Coldwater Mining reports a quiet week at shaft three..."
+		},
+		{
+			"freq": 1100,
+			"kind": "whisper",
+			"text": "...it's warm in here... why is everybody sleeping...",
+			"from": "02:00"
+		},
+		{
+			"freq": 1520,
+			"kind": "echo",
+			"from": "03:00"
+		}
+	]
 }
