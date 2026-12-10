@@ -27,6 +27,11 @@
   - `phone_distant.wav`: "Dial Phone #1" (#0001) by Joseph Sardin (bigsoundbank.com/dial-phone-s0001.html)
   - `static_burst.wav`: "Crackling Radio #2" (#0313) by DenisChardonnet (bigsoundbank.com/crackling-radio-2-s0313.html)
   - `shadow_brush.wav`: "Synthetic Coat Rubbed" (#1104) by Joseph Sardin (bigsoundbank.com/synthetic-coat-rubbed-s1104.html)
+- Venetian blinds: CC0 recordings from Freesound.org, processed by the same script:
+  - `blinds_open.wav`: "Blinds Open.aif" by timgormly (freesound.org/s/145385/)
+  - `blinds_close.wav` (and `blinds.wav`): "Blinds Close.aif" by timgormly (freesound.org/s/145386/)
+  - `blinds_peek.wav` (the shadow at the window): "venetian blinds bend down to look through and let go snap back into place" by kyles (freesound.org/s/450041/)
+  `shadow_brush.wav` ("Synthetic Coat Rubbed") is kept in the folder but no longer used.
   `tools/gen_eerie_sfx.py` still makes synthesized stand-ins (`synth_*.wav`, not used by the game).
 
 ## Tools

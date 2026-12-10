@@ -14,13 +14,16 @@ const BENT := {7: 14.0, 8: -9.0, 19: 11.0}
 var closed := false
 var _slats: Array[Node3D] = []
 var _sfx: AudioStreamPlayer3D
+## Real recordings of venetian blinds opening and closing (Freesound, CC0).
+var _open_sound: AudioStream = preload("res://audio/sfx/blinds_open.wav")
+var _close_sound: AudioStream = preload("res://audio/sfx/blinds_close.wav")
 
 
 func _ready() -> void:
 	for s in $Slats.get_children():
 		_slats.append(s)
 	_sfx = AudioStreamPlayer3D.new()
-	_sfx.stream = load("res://audio/sfx/blinds.wav")
+	_sfx.stream = _close_sound
 	_sfx.bus = &"SFX"
 	_sfx.position = Vector3(0.9, 1.6, 0)
 	add_child(_sfx)
@@ -38,6 +41,7 @@ func set_closed(shut: bool, instant: bool = false) -> void:
 	if instant:
 		_apply(SHUT_DEG if shut else OPEN_DEG, false)
 	else:
+		_sfx.stream = _close_sound if shut else _open_sound
 		_sfx.play()
 		_apply(SHUT_DEG if shut else OPEN_DEG, true)
 	toggled.emit(closed)

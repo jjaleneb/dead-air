@@ -23,4 +23,14 @@ ffmpeg -y -v error -i "$(f 'ID 0313')" -af "$norm" $enc $OUT/static_burst.wav
 ffmpeg -y -v error -i "$(f 'ID 0510')" -af "atrim=0.3:6.8,asetpts=PTS-STARTPTS,afade=t=in:d=0.2,afade=t=out:st=6.0:d=0.5,$norm" $enc $OUT/footsteps_outside.wav
 # Something brushing along the blinds outside: the coat rub, dulled by the glass.
 ffmpeg -y -v error -i "$(f 'ID 1104')" -af "atrim=0.4:2.8,asetpts=PTS-STARTPTS,lowpass=f=2800,afade=t=in:d=0.15,afade=t=out:st=2.0:d=0.4,$norm" $enc $OUT/shadow_brush.wav
-echo done
+echo bigsoundbank done
+
+# ---- Freesound (CC0) blinds, see CREDITS.md ----
+# Opening and closing the booth's venetian blinds (timgormly #145385 / #145386).
+ffmpeg -y -v error -i "$(f '145385')" -af "silenceremove=start_periods=1:start_threshold=-50dB,afade=t=out:st=1.4:d=0.2,$norm" $enc $OUT/blinds_open.wav
+ffmpeg -y -v error -i "$(f '145386')" -af "silenceremove=start_periods=1:start_threshold=-50dB,afade=t=out:st=1.7:d=0.25,$norm" $enc $OUT/blinds_close.wav
+cp $OUT/blinds_close.wav $OUT/blinds.wav
+# Someone outside bending the slats down to look in, then letting them snap back
+# (kyles #450041, the first take), heard through the glass for the shadow event.
+ffmpeg -y -v error -i "$(f '450041')" -af "atrim=0.25:2.9,asetpts=PTS-STARTPTS,lowpass=f=4500,afade=t=in:d=0.05,afade=t=out:st=2.3:d=0.35,$norm" $enc $OUT/blinds_peek.wav
+echo blinds done

@@ -154,7 +154,7 @@ func _shadow_pass() -> void:
 	var dir := 1.0 if randf() < 0.5 else -1.0
 	_shadow.position = Vector3(-2.2 * dir, 0.95, -2.7)
 	_shadow.visible = true
-	_player3d.stream = load("res://audio/sfx/shadow_brush.wav")
+	_player3d.stream = load("res://audio/sfx/blinds_peek.wav")
 	_player3d.position = Vector3(0, 1.4, -2.3)
 	_player3d.volume_db = -8.0 + night
 	_player3d.play()
