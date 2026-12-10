@@ -23,8 +23,19 @@ func _ready() -> void:
 	quality.item_selected.connect(func(i): Settings.quality = QUALITY_NAMES[i]; Settings.commit())
 	_row(body, "Graphics quality", quality)
 
-	_slider(body, "Render resolution", 50, 100, Settings.render_scale * 100.0, "%d%%",
-			func(v): Settings.render_scale = v / 100.0)
+	# Render resolution: Auto picks it from the screen size (best on a Retina Mac).
+	var res := OptionButton.new()
+	var choices := [0, 100, 90, 80, 70, 60, 50]
+	for c in choices:
+		res.add_item("Auto (recommended)" if c == 0 else "%d%%" % c)
+	var current := 0 if Settings.render_auto else int(round(Settings.render_scale * 10.0)) * 10
+	res.selected = maxi(choices.find(current), 0)
+	res.item_selected.connect(func(i):
+		Settings.render_auto = choices[i] == 0
+		if choices[i] > 0:
+			Settings.render_scale = choices[i] / 100.0
+		Settings.commit())
+	_row(body, "Render resolution", res)
 	_check(body, "VHS tape effect", Settings.vhs_enabled, func(on): Settings.vhs_enabled = on)
 	_slider(body, "VHS strength", 0, 100, Settings.vhs_strength * 100.0, "%d%%",
 			func(v): Settings.vhs_strength = v / 100.0)
@@ -34,7 +45,7 @@ func _ready() -> void:
 			func(v): Settings.music_volume = v / 100.0)
 
 	var hint := Label.new()
-	hint.text = "Lower the resolution or quality if the booth runs slowly."
+	hint.text = "For a sharp full-screen picture without lag: Fullscreen on, Render resolution Auto.\nStill slow? Graphics quality Medium."
 	UITheme.style_note(hint, 13)
 	body.add_child(hint)
 

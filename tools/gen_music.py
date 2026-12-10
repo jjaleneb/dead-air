@@ -170,6 +170,13 @@ prog = [(57, "m"), (53, ""), (48, ""), (55, "")] * 2
 menu = mix(chords(prog, bpm) * 0.9, bassline(prog, bpm) * 0.8, drums(8, bpm) * 0.7,
            melody([(76, 2), (74, 1), (72, 1), (69, 4), (None, 4), (72, 2), (71, 1), (67, 1), (69, 4), (None, 4),
                    (76, 2), (77, 1), (76, 1), (72, 4), (None, 4)], bpm) * 0.6)
+# Cut to exactly 8 bars and fold anything past that (the melody's trailing rest,
+# note releases) back onto the start, so the file loops with no gap. The import
+# settings loop it (edit/loop_mode=1), so there's no restart pause either.
+loop_n = int(round(8 * 4 * 60 / bpm * SR))
+tail = menu[loop_n:]
+menu = menu[:loop_n].copy()
+menu[:len(tail)] += tail
 write("audio/music/menu_theme.wav", menu)
 
 # ---------------------------------------------------------------- ad jingles

@@ -9,16 +9,22 @@ signal changed
 const PATH := "user://settings.cfg"
 ## Quality presets: which expensive screen effects are switched on.
 const QUALITY := {
-	"low":    { "ssao": false, "ssil": false, "fog": false, "glow": true, "shadows": false },
-	"medium": { "ssao": true,  "ssil": false, "fog": true,  "glow": true, "shadows": true },
-	"high":   { "ssao": true,  "ssil": true,  "fog": true,  "glow": true, "shadows": true },
+	"low":    { "ssao": false, "ssil": false, "fog": false, "glow": true, "shadows": false, "ssr": false, "msaa": Viewport.MSAA_DISABLED },
+	"medium": { "ssao": true,  "ssil": false, "fog": true,  "glow": true, "shadows": true,  "ssr": false, "msaa": Viewport.MSAA_2X },
+	"high":   { "ssao": true,  "ssil": true,  "fog": true,  "glow": true, "shadows": true,  "ssr": true,  "msaa": Viewport.MSAA_4X },
 }
+## "Auto" render resolution: the 3D view is drawn at no more than this many pixels
+## and upscaled (FSR) to the window. A Retina screen in fullscreen is 4-5 million
+## pixels, which is what makes the booth lag; ~2 million still looks sharp.
+const AUTO_PIXELS := 2_000_000.0
 
-var fullscreen: bool = false
+var fullscreen: bool = true   # fill the screen by default (Auto resolution keeps it smooth)
 var vsync: bool = true
 ## 3D render resolution as a fraction of the window (1.0 = native, sharpest).
 ## Below 1.0 the image is upscaled with AMD FSR, which keeps it fairly crisp.
 var render_scale: float = 1.0
+## When true, render_scale is worked out from the window size (see AUTO_PIXELS).
+var render_auto: bool = true
 var quality: String = "high"
 var vhs_enabled: bool = true
 ## 0..1, how strong the VHS look is at its calmest (it grows with Static).
@@ -30,6 +36,25 @@ var music_volume: float = 0.8
 func _ready() -> void:
 	load_settings()
 	apply()
+	# Going fullscreen or resizing the window changes how many pixels there are.
+	get_viewport().size_changed.connect(_apply_render_scale)
+
+
+## The scale the 3D view is actually drawn at right now (0.5 .. 1.0).
+func effective_render_scale() -> float:
+	if not render_auto:
+		return render_scale
+	var px := Vector2(get_viewport().size)   # real pixels (Retina counts double)
+	var area := maxf(px.x * px.y, 1.0)
+	return clampf(snappedf(sqrt(AUTO_PIXELS / area), 0.05), 0.5, 1.0)
+
+
+func _apply_render_scale() -> void:
+	var vp := get_viewport()
+	var sc := effective_render_scale()
+	vp.scaling_3d_scale = sc
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if sc >= 0.999 else Viewport.SCALING_3D_MODE_FSR
+	vp.fsr_sharpness = 0.3
 
 
 func load_settings() -> void:
@@ -39,6 +64,7 @@ func load_settings() -> void:
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
 	vsync = cfg.get_value("video", "vsync", vsync)
 	render_scale = cfg.get_value("video", "render_scale", render_scale)
+	render_auto = cfg.get_value("video", "render_auto", render_auto)
 	quality = cfg.get_value("video", "quality", quality)
 	vhs_enabled = cfg.get_value("video", "vhs_enabled", vhs_enabled)
 	vhs_strength = cfg.get_value("video", "vhs_strength", vhs_strength)
@@ -53,6 +79,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "vsync", vsync)
 	cfg.set_value("video", "render_scale", render_scale)
+	cfg.set_value("video", "render_auto", render_auto)
 	cfg.set_value("video", "quality", quality)
 	cfg.set_value("video", "vhs_enabled", vhs_enabled)
 	cfg.set_value("video", "vhs_strength", vhs_strength)
@@ -69,9 +96,8 @@ func apply() -> void:
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
-	var vp := get_viewport()
-	vp.scaling_3d_scale = render_scale
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if render_scale >= 0.999 else Viewport.SCALING_3D_MODE_FSR
+	_apply_render_scale()
+	get_viewport().msaa_3d = QUALITY[quality].msaa
 	_set_bus_volume("Master", master_volume)
 	_set_bus_volume("Music", music_volume, -13.0)   # songs are loudness-normalised to -16 LUFS
 	changed.emit()
@@ -89,6 +115,7 @@ func apply_to_environment(env: Environment, shadow_lights: Array = []) -> void:
 	env.ssil_enabled = q.ssil
 	env.volumetric_fog_enabled = q.fog
 	env.glow_enabled = q.glow
+	env.ssr_enabled = q.ssr
 	for light in shadow_lights:
 		(light as Light3D).shadow_enabled = q.shadows
 
