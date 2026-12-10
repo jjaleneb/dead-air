@@ -125,8 +125,7 @@
 					"speaker": "host",
 					"text": "You got it. Drive safe out there."
 				}
-			],
-			"after_thought": "Nice guy. Hope she's still up when he gets in."
+			]
 		},
 		"dog_biscuit": {
 			"speaker": "caller",
@@ -183,7 +182,8 @@
 					"text": "Well, you've got company now. Stay with us."
 				}
 			],
-			"after_thought": "Same minute every night. Huh."
+			"after_thought": "Same minute every night. Huh.",
+			"replay_thought": "\"Someone woke me.\" She said something. Not someone."
 		},
 		"homecoming_request": {
 			"speaker": "caller",
@@ -208,8 +208,7 @@
 				}
 			],
 			"request": "main_street_saturday",
-			"request_from": "Homecoming caller",
-			"after_thought": "The Buffalo Rag. Should be in the crate."
+			"request_from": "Homecoming caller"
 		},
 		"trucker_n1_thanks": {
 			"speaker": "trucker",
@@ -261,7 +260,8 @@
 					"text": "Sorry folks, bad line. Let's get back to the music."
 				}
 			],
-			"after_thought": "...?"
+			"after_thought": "...?",
+			"replay_thought": "\"Is anyone still listening\"? ...That was just static when it went out."
 		},
 		"weather_question": {
 			"speaker": "caller",
@@ -280,8 +280,7 @@
 					"speaker": "caller",
 					"text": "Fog again. Always fog this time of year. Thanks, friend."
 				}
-			],
-			"after_thought": "The mine's early shift. In this fog."
+			]
 		},
 		"homecoming_thanks": {
 			"speaker": "caller",

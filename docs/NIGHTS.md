@@ -36,6 +36,17 @@ seconds into the shift (`90`).
   `{"night": 1, "match": "The Trucker", "text": "..."}` rewrites every night-1 entry
   containing "The Trucker"; `{"night": 1, "time": "3:17 AM", "add": "..."}` slips in
   an entry that was never written.
+- `"on_open": {"logbook": [...], "binder": [...]}`: thoughts shown the first time the
+  player closes that panel this night (so Jamie only reacts after reading it).
+- `"blinds_reopen": 40`: seconds before closed blinds swing open by themselves
+  (default per night: 75, 60, 45, 40, 30). They can't stay shut.
+- A call with `"describes_booth": true` only rings while the blinds are open
+  (`night_director.ring_filter`); it retries until they are.
+- `"figure": {"pose": "peek" | "crouch" | "glass", "pos": [x, z], "yaw": 0, "flip": false}`
+  on a booth caller: which model of the man stands outside the window, and where.
+- A dial frequency can have `"reaction"`: Jamie's thought the first time it comes in clear.
+- A call can have `"replay_thought"`: Jamie's thought after replaying its tape, when the
+  replay differs (`"replay"` lines).
 - Songs in `data/songs.json` can have `"from_night": 3` to appear in the crate only
   from that night on.
 - `"tube_blown"` event: **Tube job.** A transmitter tube blows and the signal fades

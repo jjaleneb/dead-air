@@ -10,6 +10,8 @@ signal picked_secondary(item: Dictionary)
 @export var title: String = "Choose"
 
 var _body: VBoxContainer
+## The "header" note from open_with(), so callers can update it live (set_header).
+var _header: Label
 
 
 func _ready() -> void:
@@ -27,8 +29,9 @@ func open_with(items: Array, label_for: Callable, enabled: bool = true,
 		disabled_note: String = "A caller is on air. Wait until they're done.",
 		empty_note: String = "(Nothing here yet.)", opts: Dictionary = {}) -> void:
 	clear_children(_body)
+	_header = null
 	if opts.has("header"):
-		_add_note(opts["header"])
+		_header = _add_note(opts["header"])
 	if opts.has("buttons"):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
@@ -70,11 +73,17 @@ func _on_pick_secondary(item: Dictionary) -> void:
 	picked_secondary.emit(item)
 
 
-func _add_note(text: String) -> void:
+func _add_note(text: String) -> Label:
 	var note := Label.new()
 	note.text = text
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_child(note)
+	return note
+
+
+func set_header(text: String) -> void:
+	if _header and _header.text != text:
+		_header.text = text
 
 
 func _on_pick(item: Dictionary) -> void:

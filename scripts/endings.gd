@@ -2,15 +2,18 @@ class_name Endings
 extends Node
 ## The two endings, played out in the booth on the final night.
 ##
-##   SIGN OFF     The shift simply ends at 5 AM. The manager's note says the job is
-##                yours for good, and while you tune the dial you hear your own voice
-##                in the static. (Default: you kept the station on the air.)
+##   SIGN OFF     The shift ends at 5 AM, but morning never comes. The manager's note
+##                says the job is yours for good, the blinds open by themselves and he
+##                waves from under the streetlight, the clock goes back to midnight, you
+##                hear your own voice in the static, and the logbook fills itself in,
+##                night after night. (Default: you kept the station on the air.)
 ##
 ##   OFF THE AIR  Everyone got what they were waiting for (the night file's
 ##                "off_air_requires" flags), and you go to the transmitter and pull the
-##                plug. The station goes quiet, dawn comes up, you walk out to the
-##                empty lot, and the town's names are read off a gravestone, ending
-##                with yours.
+##                plug. The dead phone lights up one last time to say goodbye, Marge's
+##                porch light comes on as dawn breaks, there's no grey car in the lot,
+##                and the last shot walks between two rows of plain headstones to a new
+##                one at the end: yours.
 ##
 ## Names and the host's name live in data/endings.json.
 
@@ -55,6 +58,7 @@ func _off_air() -> void:
 		GameState.save_game()
 	var director: NightDirector = booth.director
 	director.running = false             # no more calls, no 5 AM
+	booth.ambience.enabled = false       # no more knocks or footsteps: he's gone
 	booth.broadcast.enabled = false      # silence doesn't count against you now
 	booth.broadcast.cut_power()
 	booth.phone.powered = false
@@ -68,10 +72,45 @@ func _off_air() -> void:
 	booth.get_node("Outside/Figure").visible = false
 	await get_tree().create_timer(2.5).timeout
 	booth.show_thought("It's quiet. For the first time since I got here, it's really quiet.")
+	await get_tree().create_timer(5.0).timeout
+	await _last_calls()
 	_dawn(25.0)
-	await get_tree().create_timer(6.0).timeout
+	_porch_light()
+	await get_tree().create_timer(8.0).timeout
 	booth.show_thought("The sky's getting light. I can go home now.")
 	_dawn_walk = true
+
+
+## With the power off, the phone rings anyway, once, and they all say goodbye.
+func _last_calls() -> void:
+	var ring := _sfx("res://audio/sfx/phone_ring.wav", -9.0)
+	await get_tree().create_timer(2.2).timeout
+	ring.stop()
+	booth.show_thought("The phone. There's no power to the phone.")
+	await get_tree().create_timer(2.5).timeout
+	var hiss := _sfx("res://audio/sfx/am_static.wav", -26.0)
+	await booth.dialogue.play(_data.get("last_calls", [
+		{"speaker": "trucker", "text": "Evening, son. Reckon I'll take the long way home this time. Lake road."},
+		{"speaker": "trucker", "text": "Marge left the porch light on. She always does."},
+		{"speaker": "marge", "text": "He's home, honey. Took him long enough. Thank you for playing our song."},
+		{"speaker": "kid", "text": "Jamie? You told. You finally told somebody."},
+		{"speaker": "host", "text": "...Danny?"},
+		{"speaker": "kid", "text": "I'm not cold anymore. Go home, Jamie. It's morning."}
+	]))
+	create_tween().tween_property(hiss, "volume_db", -60.0, 3.0).finished.connect(hiss.queue_free)
+	await get_tree().create_timer(2.0).timeout
+
+
+## The house across the lot is dead on the last night; its porch light comes on
+## anyway as the sun comes up, and stays on for Jamie's walk out to the lot.
+func _porch_light() -> void:
+	var porch := booth.get_node_or_null("Outside/House/PorchLight") as OmniLight3D
+	if porch == null:
+		return
+	porch.light_energy = 0.0
+	porch.visible = true
+	var t := create_tween().set_trans(Tween.TRANS_SINE)
+	t.tween_property(porch, "light_energy", 6.0, 6.0)
 
 
 ## Fades the night into a grey-pink dawn over `seconds`.
@@ -103,61 +142,80 @@ func _process(_delta: float) -> void:
 
 
 func _leave() -> void:
-	booth.show_thought("My car's the only one left in the lot. I don't remember the last time I drove it.")
+	booth.show_thought("Marge's porch light is on. Ray made it home.")
+	await get_tree().create_timer(4.5).timeout
+	booth.show_thought("No grey car in the lot. Just mine.")
 	await get_tree().create_timer(4.0).timeout
+	booth.show_thought("I don't remember the last time I drove it.")
+	await get_tree().create_timer(3.5).timeout
 	var black := _black()
 	await create_tween().tween_property(black, "modulate:a", 1.0, 2.5).finished
 	if booth._walk.walker:
 		booth._walk.walker.set_process_input(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	await get_tree().create_timer(1.5).timeout
-	await _gravestone(black)
-	_end_card("OFF THE AIR", "The town is put to rest.")
+	await _cemetery(black)
+	_end_card("OFF THE AIR", "Coldwater finally gets some sleep.")
 
 
-func _gravestone(black: ColorRect) -> void:
-	# The memorial stands in the cemetery on the east hill. Carve the names onto its
-	# polished panel, cut to the cemetery camera, and lift the black.
+func _cemetery(black: ColorRect) -> void:
+	# The cemetery on the east hill at dawn: a slow walk up the path between the two
+	# rows of plain stones, one name each, to the new stone at the end.
 	var cem: Node3D = booth.get_node("Cemetery")
 	var cam: Camera3D = cem.get_node("Camera")
 	_carve_names(cem.get_node("Names"))
 	booth.get_node("HUD").hide()
 	cam.current = true
 	var start := cam.transform
+	cam.position = Vector3(10.5, 1.45, 0.0)
+	cam.rotation_degrees = Vector3(-6.0, 90.0, 0.0)
 	await create_tween().tween_property(black, "modulate:a", 0.0, 3.0).finished
-	# A slow walk in through the mist, then down the names to the last one: yours.
+	# Up the path at walking pace, glancing left and right at the names.
 	var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(cam, "position", Vector3(3.2, 2.35, 0.0), 9.0)
-	t.parallel().tween_property(cam, "rotation_degrees:x", -4.0, 9.0)
-	t.tween_property(cam, "position", Vector3(2.3, 1.8, 0.0), 8.0)
-	t.parallel().tween_property(cam, "rotation_degrees:x", -6.0, 8.0)
-	t.tween_property(cam, "position", Vector3(1.15, 1.0, 0.0), 9.0)
-	t.parallel().tween_property(cam, "rotation_degrees:x", -8.0, 9.0)
+	t.tween_property(cam, "position:x", 0.4, 26.0)
+	var look := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for yaw in [90.0, 112.0, 70.0, 108.0, 74.0, 90.0]:
+		look.tween_property(cam, "rotation_degrees:y", yaw, 26.0 / 6.0)
 	await t.finished
-	await get_tree().create_timer(4.0).timeout
-	await create_tween().tween_property(black, "modulate:a", 1.0, 2.5).finished
+	# Then down, to the one at the end.
+	var down := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	down.tween_property(cam, "position", Vector3(-1.2, 1.2, 0.0), 7.0)
+	down.parallel().tween_property(cam, "rotation_degrees", Vector3(-20.0, 90.0, 0.0), 7.0)
+	await down.finished
+	await get_tree().create_timer(5.0).timeout
+	await create_tween().tween_property(black, "modulate:a", 1.0, 3.0).finished
 	cam.transform = start
 
 
-## Carves the town's names into the memorial panel (about 1.9 m wide and 2 m tall,
-## its bottom 0.73 m off the ground): a heading, two columns of names, and the host's
-## name alone at the bottom.
+## Cuts a name into each of the plain headstones along the path (Stone0, Stone1, ...),
+## and the host's name into the new one at the end (StoneLast).
 func _carve_names(root: Node3D) -> void:
-	for c in root.get_children():
+	for c in root.get_tree().get_nodes_in_group(&"carved"):
 		c.queue_free()
 	var names: Array = _data.get("names", [])
-	_label3d(root, "IN MEMORY OF\nTHE PEOPLE OF COLDWATER", Vector3(0, 2.62, 0), 0.0034, 44)
-	_label3d(root, _data.get("date_line", "WHO NEVER WOKE UP"), Vector3(0, 2.4, 0), 0.0024, 34)
-	var half := int(ceil(names.size() / 2.0))
-	for col in 2:
-		var part := names.slice(col * half, (col + 1) * half)
-		var lines := PackedStringArray()
-		for n in part:
-			lines.append(String(n).to_upper())
-		var l := _label3d(root, "\n".join(lines), Vector3(-0.47 + col * 0.94, 1.62, 0), 0.0019, 30)
-		l.line_spacing = 6.0
-	_label3d(root, "~", Vector3(0, 1.0, 0), 0.003, 40)
-	_label3d(root, String(_data.get("host_name", "THE NIGHT HOST")).to_upper(), Vector3(0, 0.86, 0), 0.0032, 46)
+	var date: String = _data.get("stone_date", "OCTOBER 1987")
+	var i := 0
+	for stone in root.get_children():
+		if not String(stone.name).begins_with("Stone") or stone.name == "StoneLast":
+			continue
+		if i >= names.size():
+			stone.visible = false
+			continue
+		var parts := String(names[i]).split(",", false, 1)
+		var who := parts[0].strip_edges().to_upper()
+		var l := _label3d(stone, who, Vector3(0, 0.66, 0.075), 0.0016, 30)
+		l.width = 280.0
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if parts.size() > 1:
+			_label3d(stone, parts[1].strip_edges().to_upper(), Vector3(0, 0.5, 0.075), 0.0012, 26)
+		_label3d(stone, date, Vector3(0, 0.36, 0.075), 0.0011, 26)
+		i += 1
+	var last := root.get_node_or_null("StoneLast") as Node3D
+	if last:
+		var host := String(_data.get("host_name", "THE NIGHT HOST")).to_upper()
+		_label3d(last, host, Vector3(0, 0.62, 0.052), 0.0018, 34)
+		_label3d(last, _data.get("host_line", "NIGHT HOST\nKVLT 1340"), Vector3(0, 0.42, 0.052), 0.0012, 26)
+		_label3d(last, date, Vector3(0, 0.24, 0.052), 0.0011, 26)
 
 
 func _label3d(root: Node3D, text: String, pos: Vector3, px: float, size: int) -> Label3D:
@@ -175,6 +233,7 @@ func _label3d(root: Node3D, text: String, pos: Vector3, px: float, size: int) ->
 	l.outline_size = 6
 	l.shaded = true
 	l.double_sided = false
+	l.add_to_group(&"carved")
 	root.add_child(l)
 	return l
 
@@ -205,32 +264,89 @@ func sign_off() -> void:
 	GameState.set_flag("ending:sign_off")
 	if not booth.capturing:
 		GameState.save_game()
+	booth.director.running = false      # the clock stops at five... for now
+	booth.ambience.enabled = false
 	booth.broadcast.enabled = false
 	booth.close_all_panels()
 	booth.overlay.hide()
+	booth.show_thought("Five o'clock. That's the shift.")
+	await get_tree().create_timer(3.0).timeout
 	# The manager's note, on paper, left on the desk.
 	var note := _paper_note(_data.get("manager_note",
 			"Good work this week.\n\nThe overnight slot is yours. Same time tomorrow night, and every night after that.\n\nThey're all counting on you.\n\n- Management"))
 	var holder := _centered(note)
 	_layer.add_child(holder)
 	booth.show_thought("A note. It wasn't here at midnight.")
-	await _wait_for_click(9.0)
+	await _wait_for_click(12.0)
 	holder.queue_free()
-	# The last shot: tune the dial, and hear your own voice in the static.
+	# The blinds open on their own, and he's out under the streetlight, waving.
+	booth.camera.lock_angles(0.0, 3.0)
+	booth.blinds.reopen_after = 0.0
+	booth.blinds.set_closed(false)
+	var fig := booth.get_node("Outside/Figure") as Node3D
+	booth._place_figure({"pose": "glass", "pos": [2.1, -6.0], "yaw": -16.0})
+	fig.visible = true
+	await get_tree().create_timer(1.6).timeout
+	booth.show_thought("...I didn't touch them.")
+	await get_tree().create_timer(3.2).timeout
+	booth.show_thought("He's under the streetlight. Waving. He waved like that outside the school.")
+	await get_tree().create_timer(4.5).timeout
+	booth.blinds.set_closed(true)
+	await get_tree().create_timer(1.2).timeout
+	fig.visible = false
+	# Morning doesn't come. The clock goes back to midnight.
+	booth.director.clock_changed.emit("12:00 AM")
+	_sfx("res://audio/sfx/numbers_chime.wav", -10.0)
+	booth.show_thought("The clock says midnight. It was five a second ago.")
+	await get_tree().create_timer(3.8).timeout
+	booth.show_thought("Same time tomorrow night. That's what the note said.")
+	await get_tree().create_timer(3.2).timeout
+	# Tune the dial, and hear your own voice in the static.
 	booth.camera.lock_angles(44.0, 4.0)
 	var hiss := _sfx("res://audio/sfx/am_static.wav", -14.0)
 	create_tween().tween_property(hiss, "volume_db", -4.0, 6.0)
-	booth.show_thought("Just checking the dial before I go.")
+	booth.show_thought("Just checking the dial.")
 	await get_tree().create_timer(2.5).timeout
-	await booth.dialogue.play([
+	await booth.dialogue.play(_data.get("sign_off_static", [
 		{"speaker": "echo", "text": "...KVLT 1340. You're on the air. Where are you calling from?", "eerie": true},
 		{"speaker": "echo", "text": "...the booth. I'm calling from the booth.", "eerie": true},
+		{"speaker": "host", "text": "Who is this?"},
+		{"speaker": "echo", "text": "...it's Jamie. It's always been Jamie. Keep the music playing.", "eerie": true},
 		{"speaker": "echo", "text": "...I'll be here tomorrow night. And the night after.", "eerie": true}
-	])
+	]))
+	create_tween().tween_property(hiss, "volume_db", -22.0, 3.0)
+	# The logbook fills itself in, night after night, in your handwriting.
+	await _endless_logbook()
 	var black := _black()
 	await create_tween().tween_property(black, "modulate:a", 1.0, 3.0).finished
 	create_tween().tween_property(hiss, "volume_db", -60.0, 4.0)
 	_end_card("SIGN OFF", "The station stays on the air.")
+
+
+func _endless_logbook() -> void:
+	var lines := PackedStringArray()
+	for n in [6, 7, 8, 9, 10, 11, 12, 13]:
+		lines.append("Night %d.  12:00 AM.  On the air. Everything normal." % n)
+	lines.append("...")
+	for n in [364, 365, 366]:
+		lines.append("Night %d.  12:00 AM.  On the air. Everything normal." % n)
+	lines.append("...")
+	lines.append("Night 2,191.  12:00 AM.  On the air. Everything normal.")
+	lines.append("")
+	lines.append("    - J. Ward, Overnights")
+	var page := _paper_note("\n".join(lines))
+	page.custom_minimum_size.x = 620
+	var label := page.get_child(0) as Label
+	label.custom_minimum_size.x = 552
+	label.add_theme_font_size_override("font_size", 17)
+	label.visible_ratio = 0.0
+	var holder := _centered(page)
+	_layer.add_child(holder)
+	var scratch := _sfx("res://audio/sfx/teletype.wav", -22.0)
+	await create_tween().tween_property(label, "visible_ratio", 1.0, 9.0).finished
+	scratch.stop()
+	await _wait_for_click(6.0)
+	holder.queue_free()
 
 
 # ---------------------------------------------------------------- shared

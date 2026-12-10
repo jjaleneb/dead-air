@@ -45,6 +45,23 @@ func set_closed(shut: bool, instant: bool = false) -> void:
 		_sfx.play()
 		_apply(SHUT_DEG if shut else OPEN_DEG, true)
 	toggled.emit(closed)
+	_reopen_token += 1
+	if shut and reopen_after > 0.0:
+		_reopen_later(_reopen_token)
+
+
+func _reopen_later(token: int) -> void:
+	await get_tree().create_timer(reopen_after).timeout
+	if token == _reopen_token and closed:
+		set_closed(false)
+		reopened_by_themselves.emit()
+
+
+## The blinds won't stay shut: this long after they're closed, they tilt open again
+## by themselves (booth.gd sets it per night). 0 = they stay shut.
+signal reopened_by_themselves
+var reopen_after := 0.0
+var _reopen_token := 0
 
 
 func _apply(deg: float, animate: bool) -> void:

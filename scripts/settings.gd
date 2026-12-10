@@ -40,6 +40,20 @@ func _ready() -> void:
 	save_settings()
 	# Going fullscreen or resizing the window changes how many pixels there are.
 	get_viewport().size_changed.connect(_apply_render_scale)
+	# On macOS a fullscreen request made before the window is on screen can be
+	# ignored (and the editor's Run places the window itself), so ask again once
+	# the first frame has been drawn.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_apply_window_mode()
+	print("Window mode: ", DisplayServer.window_get_mode(), " (fullscreen setting: ", fullscreen, ")")
+
+
+func _apply_window_mode() -> void:
+	var want_full := fullscreen
+	var is_full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if want_full != is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if want_full else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 ## The scale the 3D view is actually drawn at right now (0.5 .. 1.0).
@@ -100,9 +114,7 @@ func save_settings() -> void:
 ## booth's WorldEnvironment, the VHS shader) are applied by those scenes via
 ## apply_to_environment() and vhs_amount() when `changed` fires.
 func apply() -> void:
-	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != mode:
-		DisplayServer.window_set_mode(mode)
+	_apply_window_mode()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	_apply_render_scale()
 	get_viewport().msaa_3d = QUALITY[quality].msaa

@@ -36,3 +36,19 @@ cp $OUT/blinds_close.wav $OUT/blinds.wav
 # (kyles #450041, the first take), heard through the glass for the shadow event.
 ffmpeg -y -v error -i "$(f '450041')" -af "atrim=0.25:2.9,asetpts=PTS-STARTPTS,lowpass=f=4500,afade=t=in:d=0.05,afade=t=out:st=2.3:d=0.35,$norm" $enc $OUT/blinds_peek.wav
 echo blinds done
+
+# ---- doors, tape rewind and indoor footsteps (BigSoundBank, CC0) ----
+# The booth and transmitter-room doors: an old door creaking open; an apartment door
+# pulled shut, latch and all.
+ffmpeg -y -v error -i "$(f 'ID 3205')" -af "atrim=0.1:2.95,asetpts=PTS-STARTPTS,afade=t=out:st=2.6:d=0.25,$norm" $enc $OUT/door_open.wav
+ffmpeg -y -v error -i "$(f 'ID 1704')" -af "atrim=0.45:3.2,asetpts=PTS-STARTPTS,afade=t=out:st=2.5:d=0.25,$norm" $enc $OUT/door_close.wav
+# The tape deck rewinding a recording: the whir lifted with a compressor, ending on
+# the stop clunk (tape_deck.gd waits for it to finish before the replay).
+ffmpeg -y -v error -i "$(f 'ID 0566')" -af "atrim=0:2.95,asetpts=PTS-STARTPTS,acompressor=threshold=-40dB:ratio=8:attack=5:release=120:makeup=18,afade=t=out:st=2.75:d=0.2,$norm" $enc $OUT/tape_rewind.wav
+# Footsteps indoors: steps on an old wooden floor, dulled to carpet for the booth;
+# shoes on concrete for the transmitter room. walker.gd picks the set by where you are.
+python3 tools/slice_steps.py "$(f 'ID 0165')" $OUT/step_carpet 4 1600
+python3 tools/slice_steps.py "$(f 'ID 1318')" $OUT/step_concrete 4 0 2.0
+# Gravel underfoot outside, from the same recording as the ambient footsteps.
+python3 tools/slice_steps.py "$(f "ID 0510")" $OUT/step_gravel 4
+echo doors done

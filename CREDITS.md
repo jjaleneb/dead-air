@@ -14,8 +14,10 @@
   macOS system fonts inside Blender and baked into the model textures.
 
 ## Audio
-- Menu theme, vinyl crackle, record skip and all sound effects are original,
-  synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
+- Menu theme, vinyl crackle, record skip and the UI, phone, tube and breaker sounds are
+  original, synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
+  The knocks, whispers, footsteps, doors, blinds and tape rewind are real recordings,
+  credited below.
 - Songs and ad beds: public-domain recordings, listed below. See `docs/MUSIC.md`.
   The songs were loudness-normalised (ffmpeg loudnorm, -16 LUFS); otherwise unchanged.
 - Ambient events and dial sounds: CC0 / public-domain recordings from BigSoundBank.com,
@@ -27,6 +29,14 @@
   - `phone_distant.wav`: "Dial Phone #1" (#0001) by Joseph Sardin (bigsoundbank.com/dial-phone-s0001.html)
   - `static_burst.wav`: "Crackling Radio #2" (#0313) by DenisChardonnet (bigsoundbank.com/crackling-radio-2-s0313.html)
   - `shadow_brush.wav`: "Synthetic Coat Rubbed" (#1104) by Joseph Sardin (bigsoundbank.com/synthetic-coat-rubbed-s1104.html)
+- Doors, tape rewind and indoor footsteps: CC0 recordings from BigSoundBank.com, processed by
+  `tools/prep_bigsoundbank.sh` (steps cut with `tools/slice_steps.py`):
+  - `door_open.wav`: "Creaking Door #2" (#3205) by Joseph Sardin (bigsoundbank.com/creaking-door-2-s3205.html)
+  - `door_close.wav`: "Apartment Door, Closing #1" (#1704) by Joseph Sardin (bigsoundbank.com/apartment-door-closing-1-s1704.html)
+  - `tape_rewind.wav`: "Cassette Player: Rewind and Stop" (#0566) by Joseph Sardin (bigsoundbank.com/cassette-player-rewind-and-stop-s0566.html)
+  - `step_carpet_*.wav`: "Man Footsteps on the Wooden Floor" (#0165) by Joseph Sardin, muffled (bigsoundbank.com/man-footsteps-on-the-wooden-floor-s0165.html)
+  - `step_gravel_*.wav`: "Footsteps on gravels #1" (#0510) by Joseph Sardin (bigsoundbank.com/steps-on-gravels-s0510.html)
+  - `step_concrete_*.wav`: "Fast Steps on Concrete" (#1318) by Joseph Sardin (bigsoundbank.com/fast-steps-on-concrete-s1318.html)
 - Venetian blinds: CC0 recordings from Freesound.org, processed by the same script:
   - `blinds_open.wav`: "Blinds Open.aif" by timgormly (freesound.org/s/145385/)
   - `blinds_close.wav` (and `blinds.wav`): "Blinds Close.aif" by timgormly (freesound.org/s/145386/)

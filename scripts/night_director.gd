@@ -34,6 +34,9 @@ var duration: float = 900.0   # real seconds for the whole shift
 var elapsed: float = 0.0
 var running: bool = false
 
+## Set by booth.gd: returns false to hold a call back (it tries again a few seconds
+## later). The man in the lot only rings while the blinds are open.
+var ring_filter: Callable
 var _events: Array = []
 var _next: int = 0
 var _last_clock: String = ""
@@ -149,6 +152,9 @@ func _ring(event: Dictionary) -> void:
 		return
 	var call_data: Dictionary = calls[call_id].duplicate()
 	call_data["id"] = call_id
+	if ring_filter.is_valid() and not ring_filter.call(call_data):
+		_retry_later(event)
+		return
 	# Night files count lines 1-4 like the player does; code counts 0-3.
 	var line := int(event.get("line", 1)) - 1
 	if not phone.ring(line, call_data):

@@ -12,8 +12,19 @@ signal hovered_changed(target: Interactable)
 const SPEED := 1.9
 const MOUSE_SENS := 0.0022
 const STEP_EVERY := 0.55            # seconds between footsteps at walking pace
-const STEPS := ["res://audio/sfx/step_gravel_1.wav", "res://audio/sfx/step_gravel_2.wav",
-		"res://audio/sfx/step_gravel_3.wav", "res://audio/sfx/step_gravel_4.wav"]
+## Footsteps per floor: gravel outside, carpet in the booth, concrete in the
+## transmitter room (real recordings, see CREDITS.md).
+const STEP_SETS := {
+	"gravel": ["res://audio/sfx/step_gravel_1.wav", "res://audio/sfx/step_gravel_2.wav",
+			"res://audio/sfx/step_gravel_3.wav", "res://audio/sfx/step_gravel_4.wav"],
+	"carpet": ["res://audio/sfx/step_carpet_1.wav", "res://audio/sfx/step_carpet_2.wav",
+			"res://audio/sfx/step_carpet_3.wav", "res://audio/sfx/step_carpet_4.wav"],
+	"concrete": ["res://audio/sfx/step_concrete_1.wav", "res://audio/sfx/step_concrete_2.wav",
+			"res://audio/sfx/step_concrete_3.wav", "res://audio/sfx/step_concrete_4.wav"],
+}
+const STEP_DB := {"gravel": -8.0, "carpet": -14.0, "concrete": -11.0}
+## The transmitter room is west of this x (behind the booth's left door).
+const TX_ROOM_X := -2.2
 
 var camera: Camera3D
 var flashlight: SpotLight3D
@@ -21,7 +32,7 @@ var outdoors_x := 2.4               # past this x you're outside the booth (grav
 var _pitch := 0.0
 var _hovered: Interactable = null
 var _step_timer := 0.0
-var _steps: Array[AudioStream] = []
+var _steps := {}
 var _step_player: AudioStreamPlayer
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
@@ -53,8 +64,8 @@ func _ready() -> void:
 	flashlight.position = Vector3(0.12, -0.12, -0.05)   # held low and to the right
 	camera.add_child(flashlight)
 
-	for p in STEPS:
-		_steps.append(load(p))
+	for floor_name in STEP_SETS:
+		_steps[floor_name] = STEP_SETS[floor_name].map(func(p): return load(p))
 	_step_player = AudioStreamPlayer.new()
 	_step_player.bus = &"SFX"
 	_step_player.volume_db = -8.0
@@ -110,10 +121,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _footstep() -> void:
-	_step_player.stream = _steps[randi() % _steps.size()]
-	_step_player.pitch_scale = randf_range(0.9, 1.1)
-	# Inside the booth it's carpet: quieter and duller than the gravel outside.
-	_step_player.volume_db = -8.0 if global_position.x > outdoors_x else -20.0
+	var floor_name := "carpet"
+	if global_position.x > outdoors_x:
+		floor_name = "gravel"
+	elif global_position.x < TX_ROOM_X:
+		floor_name = "concrete"
+	var sounds: Array = _steps[floor_name]
+	_step_player.stream = sounds[randi() % sounds.size()]
+	_step_player.pitch_scale = randf_range(0.92, 1.08)
+	_step_player.volume_db = STEP_DB[floor_name]
 	_step_player.play()
 
 

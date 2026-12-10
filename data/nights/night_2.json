@@ -133,18 +133,6 @@
 			"at": "04:50",
 			"type": "thought",
 			"text": "Almost five. Don't look at the phone."
-		},
-		{
-			"at": "03:35",
-			"type": "wire",
-			"id": "notice_n2_0335",
-			"title": "STATION NOTICE  3:35 AM",
-			"text": "From the management: the lot is for station vehicles only. Night staff do not go outside during a shift. Do not touch the grey car"
-		},
-		{
-			"at": "03:38",
-			"type": "thought",
-			"text": "The grey car. There's no car in the lot. Just the pickup."
 		}
 	],
 	"calls": {
@@ -302,8 +290,7 @@
 					"speaker": "host",
 					"text": "I'm sorry, ma'am. I'll play it for him next time."
 				}
-			],
-			"after_thought": "I should've found her song."
+			]
 		},
 		"line5_n2_a": {
 			"speaker": "line5",
@@ -543,7 +530,8 @@
 			"freq": 1100,
 			"kind": "whisper",
 			"text": "...it's warm in here... why is everybody sleeping...",
-			"from": "02:00"
+			"from": "02:00",
+			"reaction": "...Why is everybody sleeping? Who's that asking?"
 		},
 		{
 			"freq": 1520,

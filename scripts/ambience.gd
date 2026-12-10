@@ -20,7 +20,9 @@ const DEFAULTS := {
 	4: {"every": [35, 70], "flicker_every": [18, 45], "events": ["footsteps", "knock", "static", "shadow", "phone", "footsteps"], "whisper_chance": 0.9},
 	5: {"every": [22, 50], "flicker_every": [8, 25], "events": ["footsteps", "knock", "static", "shadow", "shadow", "knock"], "whisper_chance": 1.0},
 }
-const KNOCK_THOUGHTS := ["...?", "Hello?", "Who's there?", "That came from the door.", "...Don't open it."]
+## Each knock tonight is worse than the last: the reaction, and the fear (a panic step).
+const KNOCK_THOUGHTS := ["...?", "Hello? ...Who's there?", "That's the door. Someone's at the door.", "Don't open it. Don't open it.", ""]
+var _knocks := 0
 
 var booth: Node3D
 var night := 1
@@ -93,6 +95,10 @@ func _process(delta: float) -> void:
 func trigger(what: String) -> void:
 	if booth._job.power_out and what in ["static", "shadow"]:
 		return
+	# Nothing knocks on (or walks past) the booth while Jamie is out of the chair:
+	# he'd be standing right there, or the door is open.
+	if booth._walk.walking and what in ["knock", "footsteps", "shadow"]:
+		return
 	match what:
 		"footsteps": _footsteps()
 		"knock": _knock()
@@ -119,16 +125,25 @@ func _footsteps() -> void:
 	create_tween().tween_property(p, "position:x", 3.0 * dir, 6.5 / p.pitch_scale)
 	if night >= 3 and randf() < 0.4:
 		await get_tree().create_timer(4.0).timeout
-		booth.show_thought(["...Footsteps?", "Someone's out on the gravel.", "...?"][randi() % 3])
+		booth.show_reaction(["...Footsteps?", "Someone's out on the gravel.", "...?"][randi() % 3])
 
 
 func _knock() -> void:
+	_knocks += 1
 	_player3d.stream = load("res://audio/sfx/knock.wav")
 	_player3d.position = Vector3(2.3, 1.3, 0.6)   # just outside the booth door
-	_player3d.volume_db = -6.0 + night * 1.5
+	_player3d.volume_db = -6.0 + night * 1.5 + mini(_knocks, 4)
 	_player3d.play()
+	# Fear builds with every knock (unless the man in the lot is already driving it).
+	if booth._threat.is_empty():
+		booth._panic.set_level(clampf(0.12 * _knocks, 0.12, 0.55), 0.25)
 	await get_tree().create_timer(4.3).timeout
-	booth.show_thought(KNOCK_THOUGHTS[mini(night - 1 + randi() % 2, KNOCK_THOUGHTS.size() - 1)])
+	var text: String = KNOCK_THOUGHTS[mini(_knocks - 1, KNOCK_THOUGHTS.size() - 1)]
+	if not text.is_empty():
+		booth.show_reaction(text)
+	await get_tree().create_timer(5.0).timeout
+	if booth._threat.is_empty():
+		booth._panic.calm()
 
 
 func _distant_phone() -> void:
@@ -138,7 +153,7 @@ func _distant_phone() -> void:
 	_player3d.play()
 	if night >= 2 and randf() < 0.5:
 		await get_tree().create_timer(6.5).timeout
-		booth.show_thought(["There's no other phone in this building.", "...Who'd be in the offices at this hour?", "...?"][randi() % 3])
+		booth.show_reaction(["There's no other phone in this building.", "...Who'd be in the offices at this hour?", "...?"][randi() % 3])
 
 
 func _static_burst() -> void:
@@ -151,6 +166,16 @@ func _static_burst() -> void:
 
 
 func _shadow_pass() -> void:
+	# Blinds shut: you only hear something brush along the slats, and they bow in.
+	if booth.blinds.closed:
+		_player3d.stream = load("res://audio/sfx/blinds_peek.wav")
+		_player3d.position = Vector3(0, 1.4, -2.3)
+		_player3d.volume_db = -10.0 + night
+		_player3d.play()
+		if night >= 3:
+			await get_tree().create_timer(2.0).timeout
+			booth.show_reaction(["Something's pressing on the blinds.", "...?", "Is someone out there?"][randi() % 3])
+		return
 	var dir := 1.0 if randf() < 0.5 else -1.0
 	_shadow.position = Vector3(-2.2 * dir, 0.95, -2.7)
 	_shadow.visible = true
@@ -163,7 +188,8 @@ func _shadow_pass() -> void:
 	t.tween_callback(func(): _shadow.visible = false)
 	if night >= 3:
 		await t.finished
-		booth.show_thought(["Something just went past the window.", "...?", "Was that him?"][randi() % 3])
+		if not booth.blinds.closed:
+			booth.show_reaction(["Something just went past the window.", "...?", "Was that him?"][randi() % 3])
 
 
 ## The booth's lights stutter for `seconds`.

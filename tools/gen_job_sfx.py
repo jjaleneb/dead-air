@@ -170,8 +170,10 @@ write("tube_pop.wav", tube_pop())
 write("tube_seat.wav", tube_seat(), 0.75)
 write("power_down.wav", power_down())
 write("breaker_lever.wav", breaker())
-write("door_open.wav", door_open(), 0.7)
-write("door_close.wav", door_close(), 0.8)
+# The game now uses real CC0 door recordings (tools/prep_bigsoundbank.sh); these synth
+# versions are written under other names so a rebuild never overwrites them.
+write("synth_door_open.wav", door_open(), 0.7)
+write("synth_door_close.wav", door_close(), 0.8)
 for i in range(4):
-    write("step_gravel_%d.wav" % (i + 1), step(11 + i), 0.55)
+    write("synth_step_gravel_%d.wav" % (i + 1), step(11 + i), 0.55)   # real ones: prep_bigsoundbank.sh
 write("wind_loop.wav", wind(), 0.5)

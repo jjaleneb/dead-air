@@ -5,6 +5,8 @@ extends Node
 ## version in the night file, in which case the tape says something else.
 
 signal recordings_changed
+## A tape replay that doesn't match what went out on air finished playing.
+signal replay_differed(call_data: Dictionary)
 
 @export var phone: PhoneSystem
 @export var dialogue: DialogueBox
@@ -41,3 +43,5 @@ func play(recording: Dictionary) -> void:
 		GameState.set_flag("tape:%s:heard_replay" % call_data.get("id", ""))
 	# Played through the phone bus: a recording of a phone call sounds like one.
 	await dialogue.play(lines, true)
+	if call_data.has("replay"):
+		replay_differed.emit(call_data)

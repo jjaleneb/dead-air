@@ -22,6 +22,17 @@ const CAPTURE_WITH_ANTENNA := 20.0
 const CLEAR := 0.6
 
 @export var director: NightDirector
+## The first time a station comes in clearly tonight: booth.gd shows Jamie's reaction.
+signal discovered(text: String)
+const REACTIONS := {
+	"numbers": "Numbers. Who reads numbers out at this hour?",
+	"broadcast": "An old ad. For a fair that's long over.",
+	"1971": "That's KVLT. That's... us. In 1971?",
+	"whisper": "Someone's whispering under the static.",
+	"echo": "That's the next caller. Before the phone's even rung.",
+	"ahead": "That's my station. A few seconds before it goes out.",
+}
+var _heard := {}
 ## Set by booth.gd: the "ahead" frequency plays the station's own record a few seconds early.
 var broadcast: Broadcast
 
@@ -108,6 +119,13 @@ func _retune() -> void:
 	_static.volume_db = linear_to_db(maxf(1.0 - strength * 0.85, 0.05)) - 6.0
 	_update_signal_audio(station, strength)
 	_text.text = _transcript(station, strength, freq)
+	if strength >= CLEAR and not station.is_empty() and absi(freq - OWN_FREQ) > 2:
+		var key := "%d:%d" % [director.night, int(station.get("freq", 0))]
+		if not _heard.has(key):
+			_heard[key] = true
+			var text: String = station.get("reaction", REACTIONS.get(station.get("kind", ""), ""))
+			if not text.is_empty():
+				discovered.emit(text)
 
 
 func _update_signal_audio(station: Dictionary, strength: float) -> void:

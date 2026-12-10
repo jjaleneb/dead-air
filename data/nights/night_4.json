@@ -25,11 +25,6 @@
 			"night": 2,
 			"match": "Marge",
 			"text": "Marge Delaney, still waiting up"
-		},
-		{
-			"night": 2,
-			"match": "The Trucker",
-			"text": "Ray Delaney, Miller Lake"
 		}
 	],
 	"events": [
@@ -66,7 +61,7 @@
 		{
 			"at": "01:17",
 			"type": "ring",
-			"line": 4,
+			"line": 3,
 			"call": "insomniac_n4"
 		},
 		{
@@ -190,14 +185,14 @@
 					"eerie": true
 				}
 			],
-			"after_thought": "Like looking up through water. Oh, Ray."
+			"after_thought": "Through glass. Or water. ...?"
 		},
 		"trucker_n4_marge": {
 			"speaker": "trucker",
 			"screen": [
 				{
 					"speaker": "trucker",
-					"text": "Did my wife call in tonight? Did Marge call?"
+					"text": "Did my wife call in tonight?"
 				}
 			],
 			"on_air": [
@@ -211,7 +206,7 @@
 				},
 				{
 					"speaker": "host",
-					"text": "Ray? Ray, where are you?"
+					"text": "Sir? Where are you calling from?"
 				},
 				{
 					"speaker": "trucker",
@@ -219,7 +214,7 @@
 					"eerie": true
 				}
 			],
-			"after_thought": "Ray? ...Gone again."
+			"after_thought": "Brakes on the lake road. Mile marker 14. Why does that sound so familiar?"
 		},
 		"marge_n4": {
 			"speaker": "marge",
@@ -251,7 +246,7 @@
 					"text": "I... I will, Marge."
 				}
 			],
-			"after_thought": "Ray Delaney. The trucker. Mile marker 14."
+			"after_thought": "Fifteen years ago tonight. Off the lake road."
 		},
 		"requester_n4": {
 			"speaker": "requester",
@@ -378,16 +373,14 @@
 				}
 			],
 			"figure": {
+				"pose": "peek",
 				"pos": [
-					1.35,
-					0.93,
-					-2.6
+					1.3,
+					-2.65
 				],
-				"scale": 1.0,
-				"flip": false,
-				"texture": "res://art/textures/figure_peek.png"
-			},
-			"after_thought": "He knew my name. He knew the booth. \"My rules.\""
+				"yaw": -8,
+				"flip": false
+			}
 		},
 		"booth_caller_b": {
 			"speaker": "caller",
@@ -435,16 +428,14 @@
 				}
 			],
 			"figure": {
+				"pose": "crouch",
 				"pos": [
-					-1.35,
-					0.86,
-					-2.58
+					-0.85,
+					-2.7
 				],
-				"scale": 0.95,
-				"flip": true,
-				"texture": "res://art/textures/figure_peek.png"
-			},
-			"after_thought": "Management. The man who writes the rules is standing in the lot."
+				"yaw": 10,
+				"flip": false
+			}
 		},
 		"kid_n4": {
 			"speaker": "line5",
@@ -464,6 +455,11 @@
 				{
 					"speaker": "line5",
 					"text": "He's the one who writes your rules. He keeps the radio on so nobody wakes up and remembers.",
+					"eerie": true
+				},
+				{
+					"speaker": "line5",
+					"text": "He wants you to close the blinds. He wants you not to look. Like last time.",
 					"eerie": true
 				},
 				{
@@ -591,7 +587,8 @@
 		{
 			"freq": 610,
 			"kind": "numbers",
-			"text": "...Brennan... Hale... Kowal... Ortega... Pruitt... Price..."
+			"text": "...Brennan... Hale... Kowal... Ortega... Pruitt... Price...",
+			"reaction": "That's not numbers. Those are names."
 		},
 		{
 			"freq": 760,
@@ -602,7 +599,8 @@
 			"freq": 1100,
 			"kind": "whisper",
 			"text": "...don't go outside... he's in the lot... he's always in the lot...",
-			"sound": "res://audio/sfx/whisper_2.wav"
+			"sound": "res://audio/sfx/whisper_2.wav",
+			"reaction": "\"He's in the lot.\" ...Don't look. Don't look at the window."
 		},
 		{
 			"freq": 1290,
@@ -620,7 +618,8 @@
 			"kind": "whisper",
 			"text": "...Danny Price... Danny Price... Danny Price...",
 			"sound": "res://audio/sfx/whisper_name.wav",
-			"from": "02:00"
+			"from": "02:00",
+			"reaction": "That's his name. Over and over. Danny Price."
 		}
 	]
 }

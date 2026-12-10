@@ -859,9 +859,10 @@ node("Streetlight", "Node3D", "Outside")
 # model origin is its bounding-box centre: the pole stands 0.34 m right of it
 model_at("Model", "m_streetlight", "Outside/Streetlight", (3 - 0.34, 0, -8))
 # Someone in the lot: only there while a caller is describing the booth (booth.gd).
-node("Figure", "Sprite3D", "Outside", transform=xf(1.35, 0.93, -2.6), visible="false",
-     texture='ExtResource("14_figure")', pixel_size=0.0024, billboard=2, shaded="false",
-     modulate=col(0.03, 0.025, 0.025), alpha_cut=0)
+node("Figure", "Node3D", "Outside", transform=xf(1.35, 0, -2.65), visible="false")
+# Three poses of the same man; booth.gd shows one ("pose" on the call's "figure").
+for nm, mdl in [("Peek", "m_man_peek"), ("Crouch", "m_man_crouch"), ("Glass", "m_man_glass")]:
+    model_at(nm, mdl, "Outside/Figure", (0, 0, 0), visible="true" if nm == "Peek" else "false")
 node("StreetLamp", "SpotLight3D", "Outside", transform=xf(2.5, 4.35, -8, ROT_DOWN),
      light_color=col(1, 0.55, 0.2), light_energy=45.0, spot_range=12.0, spot_angle=55.0,
      shadow_enabled="true", light_volumetric_fog_energy=2.5)
@@ -931,13 +932,22 @@ for i in range(46):
 # The cemetery on the east hillside, where the Off the Air ending comes to rest.
 CEM = (58.0, -66.0)
 node("Cemetery", "Node3D", ".", transform=xf(CEM[0], 0, CEM[1]))
-node("Memorial", "instance:m_grave_memorial", "Cemetery", transform=xf(0, 0, 0, rot_y(90)))
-node("Names", "Node3D", "Cemetery", transform=xf(0.2, 0, 0, rot_y(90)))
+# No grand memorial: a path between two rows of plain headstones, one per name
+# (endings.gd cuts the names), and at the end of it one new stone over fresh dirt.
+node("Names", "Node3D", "Cemetery")
+_r.seed(7)
+for i in range(22):
+    side = i % 2                     # 0: south row facing north, 1: north row facing south
+    x = 7.6 - (i // 2) * 0.98 + _r.uniform(-0.08, 0.08)
+    z = (-1.25 if side == 0 else 1.25) + _r.uniform(-0.08, 0.08)
+    yaw = (0 if side == 0 else 180) + _r.uniform(-5, 5)
+    node(f"Stone{i}", "instance:m_headstone", "Cemetery/Names", transform=xf(x, 0, z, rot_y(yaw)))
+node("StoneLast", "instance:m_headstone_new", "Cemetery/Names", transform=xf(-3.4, 0, 0, rot_y(90)))
 _r.seed(31)
 for i in range(16):
     gx = -6.5 + (i % 4) * 3.4 + _r.uniform(-0.4, 0.4); gz = -6.0 + (i // 4) * 3.8 + _r.uniform(-0.3, 0.3)
-    if abs(gz) < 4.6 and gx > -3.2:
-        continue   # keep the walk up to the memorial clear
+    if abs(gz) < 2.4:
+        continue   # keep the path and its two rows clear
     kind = "m_grave_cross" if i % 5 == 2 else "m_grave_stones"
     node(f"Grave{i}", f"instance:{kind}", "Cemetery", transform=xf(gx, 0, gz, rot_y(90 + _r.uniform(-9, 9))))
 for i in range(6):
@@ -1396,7 +1406,11 @@ header = """[gd_scene format=3]
 [ext_resource type="PackedScene" path="res://art/models/desk.glb" id="m_desk"]
 [ext_resource type="PackedScene" path="res://art/models/dead_air_meter.glb" id="m_meter"]
 [ext_resource type="Script" path="res://scripts/blinds.gd" id="13_blinds"]
-[ext_resource type="Texture2D" path="res://art/textures/figure.png" id="14_figure"]
+[ext_resource type="PackedScene" path="res://art/models/man_peek.glb" id="m_man_peek"]
+[ext_resource type="PackedScene" path="res://art/models/headstone.glb" id="m_headstone"]
+[ext_resource type="PackedScene" path="res://art/models/headstone_new.glb" id="m_headstone_new"]
+[ext_resource type="PackedScene" path="res://art/models/man_crouch.glb" id="m_man_crouch"]
+[ext_resource type="PackedScene" path="res://art/models/man_glass.glb" id="m_man_glass"]
 [ext_resource type="PackedScene" path="res://art/models/mug.glb" id="m_mug"]
 [ext_resource type="PackedScene" path="res://art/models/mug_dead.glb" id="m_mug_dead"]
 [ext_resource type="PackedScene" path="res://art/models/coffee_jar.glb" id="m_jar"]
@@ -1433,7 +1447,6 @@ header = """[gd_scene format=3]
 [ext_resource type="PackedScene" path="res://art/models/town_powerline.glb" id="m_town_powerline"]
 [ext_resource type="PackedScene" path="res://art/models/tree_pine.glb" id="m_tree_pine"]
 [ext_resource type="PackedScene" path="res://art/models/tree_bare.glb" id="m_tree_bare"]
-[ext_resource type="PackedScene" path="res://art/models/grave_memorial.glb" id="m_grave_memorial"]
 [ext_resource type="PackedScene" path="res://art/models/grave_stones.glb" id="m_grave_stones"]
 [ext_resource type="PackedScene" path="res://art/models/grave_cross.glb" id="m_grave_cross"]
 [ext_resource type="PackedScene" path="res://art/models/grave_fence.glb" id="m_grave_fence"]

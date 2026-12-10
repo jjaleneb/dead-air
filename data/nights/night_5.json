@@ -55,6 +55,11 @@
 	],
 	"logbook_edits": [
 		{
+			"night": 2,
+			"match": "The Trucker",
+			"text": "Ray Delaney, Miller Lake"
+		},
+		{
 			"night": 4,
 			"match": "Unknown caller",
 			"text": "You, line 4"
@@ -346,16 +351,14 @@
 				}
 			],
 			"figure": {
+				"pose": "glass",
 				"pos": [
-					0.35,
-					0.95,
-					-2.52
+					0.3,
+					-2.72
 				],
-				"scale": 1.05,
-				"flip": false,
-				"texture": "res://art/textures/figure_hands.png"
-			},
-			"after_thought": "He's right up against the glass. ...I'm not going out there. Not this time."
+				"yaw": 0,
+				"flip": false
+			}
 		},
 		"echo_n5": {
 			"speaker": "echo",
@@ -459,7 +462,8 @@
 		{
 			"freq": 610,
 			"kind": "numbers",
-			"text": "...five... zero... zero... five... zero... zero... it never gets to five..."
+			"text": "...five... zero... zero... five... zero... zero... it never gets to five...",
+			"reaction": "\"It never gets to five.\""
 		},
 		{
 			"freq": 760,
@@ -476,7 +480,8 @@
 			"freq": 1290,
 			"kind": "ahead",
 			"seconds": 6,
-			"text": "...KVLT 1340. You, six seconds from now. You sound tired. You sound like you've been here a very long time."
+			"text": "...KVLT 1340. You, six seconds from now. You sound tired. You sound like you've been here a very long time.",
+			"reaction": "That's me. I sound so tired."
 		},
 		{
 			"freq": 1520,
@@ -486,7 +491,8 @@
 			"freq": 1640,
 			"kind": "whisper",
 			"text": "...behind the east wing... under the floor...",
-			"sound": "res://audio/sfx/whisper_name.wav"
+			"sound": "res://audio/sfx/whisper_name.wav",
+			"reaction": "Behind the east wing. Under the floor. ...Oh, God."
 		}
 	]
 }
