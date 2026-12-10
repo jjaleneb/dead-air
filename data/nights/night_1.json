@@ -1,0 +1,287 @@
+{
+	"night": 1,
+	"duration_seconds": 900,
+	"dead_air_limit": 15,
+	"opening_song": "harvest_moon_waltz",
+	"ads": {
+		"pay_multiplier": 1.0,
+		"length_multiplier": 1.0,
+		"jam_chance": 0.2,
+		"jam_window": 5.0
+	},
+	"rules": [
+		"Never leave more than 15 seconds of dead air."
+	],
+	"events": [
+		{
+			"at": "00:02",
+			"type": "thought",
+			"text": "First shift. The binder's on the desk. Probably worth a look."
+		},
+		{
+			"at": "00:06",
+			"type": "ring",
+			"line": 1,
+			"call": "trucker_n1"
+		},
+		{
+			"at": "00:40",
+			"type": "ring",
+			"line": 2,
+			"call": "dog_biscuit"
+		},
+		{
+			"at": "01:15",
+			"type": "ring",
+			"line": 3,
+			"call": "insomniac"
+		},
+		{
+			"at": "01:50",
+			"type": "thought",
+			"text": "Quiet out there tonight. Nice, actually."
+		},
+		{
+			"at": "02:20",
+			"type": "ring",
+			"line": 1,
+			"call": "homecoming_request"
+		},
+		{
+			"at": "03:00",
+			"type": "ring",
+			"line": 2,
+			"call": "trucker_n1_thanks",
+			"if_flag": "call:trucker_n1:aired"
+		},
+		{
+			"at": "03:30",
+			"type": "ring",
+			"line": 4,
+			"call": "static_n1"
+		},
+		{
+			"at": "04:10",
+			"type": "ring",
+			"line": 3,
+			"call": "weather_question"
+		},
+		{
+			"at": "04:45",
+			"type": "thought",
+			"text": "Almost five. Almost done."
+		},
+		{
+			"at": "00:30",
+			"type": "wire",
+			"id": "wx_0030",
+			"title": "WEATHER  12:30 AM",
+			"text": "Clear and cold tonight. Low of 28 in the valley. Patchy fog developing near Miller Lake after 2 AM"
+		},
+		{
+			"at": "02:05",
+			"type": "wire",
+			"id": "news_0205",
+			"title": "LOCAL NEWS  2:05 AM",
+			"text": "Coldwater Miners host Cedar Falls Friday night at 7. The mine reminds workers the early shift starts at 5 sharp"
+		},
+		{
+			"at": "04:00",
+			"type": "wire",
+			"id": "wx_0400",
+			"title": "WEATHER  4:00 AM",
+			"text": "Fog thickening along Route 9 and the lake road. Drivers use caution. Visibility under a quarter mile"
+		}
+	],
+	"calls": {
+		"trucker_n1": {
+			"speaker": "trucker",
+			"screen": [
+				{
+					"speaker": "trucker",
+					"text": "Evenin'. You the new voice? Didn't catch your name last night."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340, you're on the air. Where are you calling from?"
+				},
+				{
+					"speaker": "trucker",
+					"text": "Route 9, headed home. Long haul, but I'm close now."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Play something slow for my wife, would you? She always waits up."
+				},
+				{
+					"speaker": "host",
+					"text": "You got it. Drive safe out there."
+				}
+			]
+		},
+		"dog_biscuit": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Hi, uh, is this where I report a lost dog?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "Our beagle, Biscuit, got out by the school. Red collar. He's friendly."
+				},
+				{
+					"speaker": "host",
+					"text": "Keep an eye out, folks. Biscuit the beagle, red collar, near the school."
+				}
+			]
+		},
+		"insomniac": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Can't sleep. You mind if I just talk a minute?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "Every night around this time I wake up. Same minute, every night."
+				},
+				{
+					"speaker": "caller",
+					"text": "Like something woke me. But the house is quiet."
+				},
+				{
+					"speaker": "host",
+					"text": "Well, you've got company now. Stay with us."
+				}
+			],
+			"replay": [
+				{
+					"speaker": "caller",
+					"text": "Every night around this time I wake up. Same minute, every night."
+				},
+				{
+					"speaker": "caller",
+					"text": "Like someone woke me. But the house is quiet."
+				},
+				{
+					"speaker": "host",
+					"text": "Well, you've got company now. Stay with us."
+				}
+			]
+		},
+		"homecoming_request": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Hey! Can I dedicate a song? It's for homecoming."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "This one's for the Coldwater Miners. Beat Cedar Falls on Friday!"
+				},
+				{
+					"speaker": "host",
+					"text": "Go Miners. This one's for the home team."
+				}
+			]
+		},
+		"trucker_n1_thanks": {
+			"speaker": "trucker",
+			"screen": [
+				{
+					"speaker": "trucker",
+					"text": "Just me again. Real quick."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "trucker",
+					"text": "Wanted to say thanks for the song. She'd have liked it."
+				},
+				{
+					"speaker": "trucker",
+					"text": "Road's foggy by the lake. I'll be home soon."
+				}
+			]
+		},
+		"static_n1": {
+			"speaker": "static",
+			"screen": [
+				{
+					"speaker": "static",
+					"text": "...",
+					"eerie": true
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "static",
+					"text": "...",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry folks, bad line. Let's get back to the music."
+				}
+			],
+			"replay": [
+				{
+					"speaker": "static",
+					"text": "...is anyone still listening...",
+					"eerie": true
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry folks, bad line. Let's get back to the music."
+				}
+			]
+		},
+		"weather_question": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Morning. Got a weather report? Need to know before I head to the mine."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "Clear and cold, fog in the valley till sunrise."
+				},
+				{
+					"speaker": "caller",
+					"text": "Fog again. Always fog this time of year. Thanks, friend."
+				}
+			]
+		}
+	},
+	"frequencies": [
+		{
+			"freq": 610,
+			"kind": "numbers",
+			"text": "...seven... four... four... one... nine... eight... seven..."
+		},
+		{
+			"freq": 880,
+			"kind": "broadcast",
+			"text": "...don't miss the County Fair, August fourteenth through sixteenth! Rides, pie contest, and the miners' tug-of-war..."
+		},
+		{
+			"freq": 1520,
+			"kind": "echo",
+			"from": "03:30"
+		}
+	]
+}

@@ -1,0 +1,39 @@
+{
+	"host": {
+		"name": "You",
+		"color": "#e8dcc4",
+		"blip_pitch": 1.0,
+		"chars_per_sec": 45
+	},
+	"caller": {
+		"name": "Caller",
+		"color": "#ffffff",
+		"blip_pitch": 1.1,
+		"chars_per_sec": 40
+	},
+	"trucker": {
+		"name": "The Trucker",
+		"color": "#d9a441",
+		"blip_pitch": 0.7,
+		"chars_per_sec": 32
+	},
+	"marge": {
+		"name": "Marge",
+		"color": "#c98bb9",
+		"blip_pitch": 1.35,
+		"chars_per_sec": 38
+	},
+	"kid": {
+		"name": "The Kid",
+		"color": "#7fb8e0",
+		"blip_pitch": 1.8,
+		"chars_per_sec": 42
+	},
+	"static": {
+		"name": "???",
+		"color": "#8c8c8c",
+		"blip_pitch": 0.5,
+		"chars_per_sec": 10,
+		"silent": true
+	}
+}

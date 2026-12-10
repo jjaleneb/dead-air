@@ -1,0 +1,49 @@
+[
+	{
+		"id": "test_trucker",
+		"speaker": "trucker",
+		"screen": [
+			{ "speaker": "trucker", "text": "Evenin'. You still takin' requests this late?" }
+		],
+		"on_air": [
+			{ "speaker": "host", "text": "KVLT 1340, you're on the air. Where are you calling from?" },
+			{ "speaker": "trucker", "text": "Out on Route 9, headed home. Long haul." },
+			{ "speaker": "trucker", "text": "Play something slow for my wife, would you? She waits up." },
+			{ "speaker": "host", "text": "You got it. Drive safe out there." }
+		]
+	},
+	{
+		"id": "test_marge",
+		"speaker": "marge",
+		"screen": [
+			{ "speaker": "marge", "text": "Oh, good, someone's there. I have a request, dear." }
+		],
+		"on_air": [
+			{ "speaker": "host", "text": "You're on KVLT. Go ahead, ma'am." },
+			{ "speaker": "marge", "text": "This is Marge. I'd like a song for my husband." },
+			{ "speaker": "marge", "text": "He's on the road tonight. He always listens to this station." },
+			{ "speaker": "host", "text": "Coming right up, Marge." }
+		]
+	},
+	{
+		"id": "test_lost_dog",
+		"speaker": "caller",
+		"screen": [
+			{ "speaker": "caller", "text": "Hi, uh, is this where I report a lost dog?" }
+		],
+		"on_air": [
+			{ "speaker": "caller", "text": "Our beagle, Biscuit, got out by the school. He's got a red collar." },
+			{ "speaker": "host", "text": "Keep an eye out, folks. Biscuit, red collar, near the school." }
+		]
+	},
+	{
+		"id": "test_static",
+		"speaker": "static",
+		"screen": [
+			{ "speaker": "static", "text": "...", "eerie": true }
+		],
+		"on_air": [
+			{ "speaker": "static", "text": "why is it so quiet out there", "eerie": true }
+		]
+	}
+]

@@ -1,0 +1,30 @@
+[
+	{
+		"id": "diner_ad",
+		"title": "Riverside Diner - Pie all night",
+		"length": 18,
+		"pays": 8,
+		"file": "res://audio/ads/diner_ad.wav"
+	},
+	{
+		"id": "bakery_ad",
+		"title": "Coldwater Bakery - Fresh at 5",
+		"length": 21,
+		"pays": 6,
+		"file": "res://audio/ads/bakery_ad.wav"
+	},
+	{
+		"id": "mining_ad",
+		"title": "Coldwater Mining Co. - Safety First",
+		"length": 22,
+		"pays": 12,
+		"file": "res://audio/ads/mining_ad.wav"
+	},
+	{
+		"id": "fair_ad",
+		"title": "County Fair, August 14-16",
+		"length": 16,
+		"pays": 8,
+		"file": "res://audio/ads/fair_ad.wav"
+	}
+]

@@ -1,0 +1,77 @@
+[
+	{
+		"id": "harvest_moon_waltz",
+		"title": "Wailana Waltz",
+		"artist": "Louise & Ferera",
+		"length": 60,
+		"mood": "slow",
+		"file": "res://audio/songs/wailana_waltz.mp3"
+	},
+	{
+		"id": "blue_highway",
+		"title": "Kilima Waltz",
+		"artist": "Kaili & Lua",
+		"length": 50,
+		"mood": "slow",
+		"file": "res://audio/songs/kilima_waltz.mp3"
+	},
+	{
+		"id": "coal_town_shuffle",
+		"title": "Sallie Johnson",
+		"artist": "Eck Robertson",
+		"length": 45,
+		"mood": "upbeat",
+		"file": "res://audio/songs/sallie_johnson.mp3"
+	},
+	{
+		"id": "porch_light",
+		"title": "Kawaihau Waltz",
+		"artist": "Louise & Ferera",
+		"length": 55,
+		"mood": "slow",
+		"file": "res://audio/songs/kawaihau_waltz.mp3"
+	},
+	{
+		"id": "main_street_saturday",
+		"title": "The Buffalo Rag",
+		"artist": "Vess L. Ossman",
+		"length": 40,
+		"mood": "upbeat",
+		"file": "res://audio/songs/buffalo_rag.mp3"
+	},
+	{
+		"id": "moonlight_miller_lake",
+		"title": "Moe Uhane Waltz",
+		"artist": "Louise & Ferera",
+		"length": 65,
+		"mood": "slow",
+		"file": "res://audio/songs/moe_uhane_waltz.mp3"
+	},
+	{
+		"id": "night_shift_blues",
+		"title": "Bright Moon Waltz",
+		"artist": "Ferera & Franchini",
+		"length": 55,
+		"mood": "slow",
+		"requires": "extra_crate",
+		"file": "res://audio/songs/bright_moon_waltz.mp3"
+	},
+	{
+		"id": "dust_and_diamonds",
+		"title": "Done Gone",
+		"artist": "Eck Robertson",
+		"length": 45,
+		"mood": "upbeat",
+		"requires": "extra_crate",
+		"file": "res://audio/songs/done_gone.mp3"
+	},
+	{
+		"id": "last_dance_at_the_grange",
+		"title": "Missouri Waltz",
+		"artist": "Victor Military Band",
+		"length": 60,
+		"mood": "slow",
+		"requires": "extra_crate",
+		"file": "res://audio/songs/missouri_waltz.mp3"
+	}
+]

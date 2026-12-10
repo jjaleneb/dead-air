@@ -1,0 +1,70 @@
+[
+	{
+		"id": "fresh_carts",
+		"name": "Fresh cart tapes",
+		"price": 30,
+		"type": "upgrade",
+		"desc": "New cartridges. Ads jam half as often."
+	},
+	{
+		"id": "better_antenna",
+		"name": "Better antenna",
+		"price": 25,
+		"type": "upgrade",
+		"desc": "The receiver picks up stations from farther off the frequency."
+	},
+	{
+		"id": "extra_crate",
+		"name": "Second record crate",
+		"price": 20,
+		"type": "upgrade",
+		"desc": "Three more records to play."
+	},
+	{
+		"id": "plant",
+		"name": "Potted plant",
+		"price": 10,
+		"type": "decor",
+		"desc": "Something alive in here."
+	},
+	{
+		"id": "lava_lamp",
+		"name": "Lava lamp",
+		"price": 15,
+		"type": "decor",
+		"desc": "Slow orange blobs. Very 1987."
+	},
+	{
+		"id": "poster",
+		"name": "Ramblers poster",
+		"price": 8,
+		"type": "decor",
+		"desc": "The Coldwater Ramblers, live at the county fair."
+	},
+	{
+		"id": "shade_red",
+		"name": "Red lamp shade",
+		"price": 5,
+		"type": "decor",
+		"slot": "lamp_shade",
+		"color": [
+			0.55,
+			0.12,
+			0.1
+		],
+		"desc": "Swap the desk lamp's shade."
+	},
+	{
+		"id": "shade_blue",
+		"name": "Blue lamp shade",
+		"price": 5,
+		"type": "decor",
+		"slot": "lamp_shade",
+		"color": [
+			0.12,
+			0.2,
+			0.45
+		],
+		"desc": "Swap the desk lamp's shade."
+	}
+]
