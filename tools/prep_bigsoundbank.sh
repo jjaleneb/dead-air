@@ -28,7 +28,9 @@ echo bigsoundbank done
 # ---- Freesound (CC0) blinds, see CREDITS.md ----
 # Opening and closing the booth's venetian blinds (timgormly #145385 / #145386).
 ffmpeg -y -v error -i "$(f '145385')" -af "silenceremove=start_periods=1:start_threshold=-50dB,afade=t=out:st=1.4:d=0.2,$norm" $enc $OUT/blinds_open.wav
-ffmpeg -y -v error -i "$(f '145386')" -af "silenceremove=start_periods=1:start_threshold=-50dB,afade=t=out:st=1.7:d=0.25,$norm" $enc $OUT/blinds_close.wav
+# The close take rustles quietly for over a second before the slats clack shut; start
+# just before the clack so it lands as the slats finish turning (~0.5 s in).
+ffmpeg -y -v error -i "$(f '145386')" -af "silenceremove=start_periods=1:start_threshold=-50dB,atrim=start=1.08,asetpts=PTS-STARTPTS,afade=t=in:d=0.04,afade=t=out:st=0.6:d=0.2,$norm" $enc $OUT/blinds_close.wav
 cp $OUT/blinds_close.wav $OUT/blinds.wav
 # Someone outside bending the slats down to look in, then letting them snap back
 # (kyles #450041, the first take), heard through the glass for the shadow event.
