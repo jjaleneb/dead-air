@@ -23,6 +23,32 @@ const DEFAULTS := {
 ## Each knock tonight is worse than the last: the reaction, and the fear (a panic step).
 const KNOCK_THOUGHTS := ["...?", "Hello? ...Who's there?", "That's the door. Someone's at the door.", "Don't open it. Don't open it.", ""]
 var _knocks := 0
+var _knock_token := 0
+
+## Footsteps outside and the phone ringing in the empty offices: every time it happens
+## tonight, Jamie's thought about it is a step worse (later nights start further along).
+## No panic effect for these: only the knock and the man in the lot do that.
+const FOOTSTEP_THOUGHTS := [
+	"...Someone out there this late?",
+	"Someone's out on the gravel again.",
+	"Someone's walking right past the window.",
+	"Those steps again. They stop right outside.",
+	"He's walking the lot. Back and forth.",
+	"...Stop. Please just stop.",
+]
+const PHONE_THOUGHTS := [
+	"A phone, somewhere in the offices. Someone's working late?",
+	"That phone again. Nobody's answering it.",
+	"There's nobody in the offices. I checked.",
+	"There's no other phone in this building.",
+	"It's ringing for me. I'm not going back there.",
+	"Stop ringing. Stop ringing.",
+]
+
+
+## The thought for the `count`th time something happened tonight, worse each time.
+func _escalate(lines: Array, count: int) -> String:
+	return lines[clampi(count - 1 + int((night - 1) / 2.0), 0, lines.size() - 1)]
 
 var booth: Node3D
 var night := 1
@@ -123,9 +149,14 @@ func _footsteps() -> void:
 	p.play()
 	p.finished.connect(p.queue_free)
 	create_tween().tween_property(p, "position:x", 3.0 * dir, 6.5 / p.pitch_scale)
-	if night >= 3 and randf() < 0.4:
-		await get_tree().create_timer(4.0).timeout
-		booth.show_reaction(["...Footsteps?", "Someone's out on the gravel.", "...?"][randi() % 3])
+	_heard["footsteps"] = _heard.get("footsteps", 0) + 1
+	var count: int = _heard["footsteps"]
+	await get_tree().create_timer(3.5).timeout
+	booth.show_reaction(_escalate(FOOTSTEP_THOUGHTS, count))
+
+
+## How many times each sound has happened tonight: the first always gets a thought.
+var _heard := {}
 
 
 func _knock() -> void:
@@ -135,6 +166,8 @@ func _knock() -> void:
 	_player3d.volume_db = -6.0 + night * 1.5 + mini(_knocks, 4)
 	_player3d.play()
 	# Fear builds with every knock (unless the man in the lot is already driving it).
+	_knock_token += 1
+	var token := _knock_token
 	if booth._threat.is_empty():
 		booth._panic.set_level(clampf(0.12 * _knocks, 0.12, 0.55), 0.25)
 	await get_tree().create_timer(4.3).timeout
@@ -142,7 +175,7 @@ func _knock() -> void:
 	if not text.is_empty():
 		booth.show_reaction(text)
 	await get_tree().create_timer(5.0).timeout
-	if booth._threat.is_empty():
+	if token == _knock_token and booth._threat.is_empty():
 		booth._panic.calm()
 
 
@@ -151,9 +184,10 @@ func _distant_phone() -> void:
 	_player3d.position = Vector3(-7.0, 1.4, 4.0)   # somewhere else in the building
 	_player3d.volume_db = -10.0 + night
 	_player3d.play()
-	if night >= 2 and randf() < 0.5:
-		await get_tree().create_timer(6.5).timeout
-		booth.show_reaction(["There's no other phone in this building.", "...Who'd be in the offices at this hour?", "...?"][randi() % 3])
+	_heard["phone"] = _heard.get("phone", 0) + 1
+	var count: int = _heard["phone"]
+	await get_tree().create_timer(5.5).timeout
+	booth.show_reaction(_escalate(PHONE_THOUGHTS, count))
 
 
 func _static_burst() -> void:
