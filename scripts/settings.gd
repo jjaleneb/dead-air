@@ -73,7 +73,7 @@ func apply() -> void:
 	vp.scaling_3d_scale = render_scale
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if render_scale >= 0.999 else Viewport.SCALING_3D_MODE_FSR
 	_set_bus_volume("Master", master_volume)
-	_set_bus_volume("Music", music_volume, -8.0)
+	_set_bus_volume("Music", music_volume, -13.0)   # songs are loudness-normalised to -16 LUFS
 	changed.emit()
 
 
