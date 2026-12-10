@@ -26,7 +26,7 @@ func _ready() -> void:
 	body.add_child(_hand)
 
 
-func open_with(rules: Array, night: int, handwritten: Array = []) -> void:
+func open_with(rules: Array, night: int, handwritten: Array = [], ps: String = "") -> void:
 	var lines := PackedStringArray()
 	for i in rules.size():
 		lines.append("%d.  %s" % [i + 1, rules[i]])
@@ -34,6 +34,8 @@ func open_with(rules: Array, night: int, handwritten: Array = []) -> void:
 		lines.append("(This page is blank.)")
 	lines.append("")
 	lines.append("- Management   (night %d)" % night)
+	if not ps.is_empty():
+		lines.append(ps)   # a small postscript under the signature, a little worse each night
 	_text.text = "\n\n".join(lines)
 	_hand.visible = not handwritten.is_empty()
 	_hand.text = "\n".join(handwritten)

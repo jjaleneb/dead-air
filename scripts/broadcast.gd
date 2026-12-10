@@ -26,7 +26,7 @@ const AD_PITCH := 1.4
 ## (even a clean modern recording) sounds like it's coming off old vinyl.
 const CRACKLE_PATH := "res://audio/sfx/vinyl_crackle.wav"
 const SKIP_PATH := "res://audio/sfx/record_skip.wav"
-const CRACKLE_DB := -14.0
+const CRACKLE_DB := -10.0
 ## Seconds between skips while a song plays (random in this range).
 const SKIP_EVERY := Vector2(35.0, 80.0)
 
@@ -67,13 +67,28 @@ var _meter_mat: StandardMaterial3D
 var _bar_width: float = 0.44
 var _bar_x: float = 0.0
 var _blink: float = 0.0
-## A caller put on air during a song: the song fades down and waits, then comes
-## back up when the call ends. (Ads still get cut.)
+## A caller put on air during a song: the record dips under the caller and keeps
+## playing quietly in the background, then comes back up when the call ends.
+## (Ads still get cut.)
 const DUCK_TIME := 1.2
+## How loud the record stays under a caller (0..1 of its normal volume).
+const DUCK_LEVEL := 0.22
 var _ducked := false
 var _duck := 1.0               # 0..1, multiplies the music volume
 var _duck_tween: Tween
 var _base_db := 0.0
+
+## The record player's pause button: the needle is lifted, nothing goes out
+## (counts as dead air), and the song picks up where it left off.
+var paused := false
+## "Queue next": a record waiting to go on as soon as the current one ends.
+var queued: Dictionary = {}
+signal queue_changed(song: Dictionary)
+
+## Night 5: everything that goes out sounds wrong (see set_warped).
+var warped := false
+var _warp_t := 0.0
+const WARP_TAG := "DA_warp"
 
 
 func _ready() -> void:
@@ -94,8 +109,8 @@ func _ready() -> void:
 
 # ---------- what the player can put on air ----------
 
-func play_song(song: Dictionary) -> bool:
-	if caller_on_air():
+func play_song(song: Dictionary, from_queue: bool = false) -> bool:
+	if caller_on_air() and not from_queue:
 		return false
 	var stream := _stream_for(song)
 	# A real recording plays to its end; the placeholder tape loops for "length".
@@ -104,10 +119,93 @@ func play_song(song: Dictionary) -> bool:
 			length, 1.0, stream)
 	_song = song
 	_crackle.play()
-	_skip_in = randf_range(SKIP_EVERY.x, SKIP_EVERY.y)
+	_skip_in = randf_range(SKIP_EVERY.x, SKIP_EVERY.y) * (0.35 if warped else 1.0)
+	if caller_on_air():   # a queued record dropping in under a caller starts low
+		_duck_song(true)
 	GameState.record_song(song.get("id", ""))
 	song_started.emit(song)
 	return true
+
+
+## Pause / resume the record on the turntable. Returns the new paused state.
+func toggle_pause() -> bool:
+	if content != Content.SONG:
+		paused = false
+		return false
+	paused = not paused
+	music.stream_paused = paused
+	_crackle.stream_paused = paused
+	return paused
+
+
+func queue_song(song: Dictionary) -> void:
+	queued = song
+	queue_changed.emit(queued)
+
+
+func clear_queue() -> void:
+	queued = {}
+	queue_changed.emit(queued)
+
+
+func now_song() -> Dictionary:
+	return _song
+
+
+## The record left to play, in seconds (0 if nothing's on).
+func remaining() -> float:
+	return _remaining if content in [Content.SONG, Content.AD] else 0.0
+
+
+## F3 (skip 30 s): the record jumps ahead with the clock.
+func skip_ahead(seconds: float) -> void:
+	if content != Content.SONG:
+		return
+	_remaining -= seconds
+	if _remaining <= 0.0:
+		_finish()
+		return
+	if music.stream != _placeholder and music.playing:
+		music.seek(minf(music.get_playback_position() + seconds, music.stream.get_length() - 0.5))
+
+
+## Night 5: the Music bus gets a distortion, a lowpass that swallows the top end
+## and a slow wobble on the turntable's speed; records skip far more often.
+func set_warped(on: bool) -> void:
+	warped = on
+	var bus := AudioServer.get_bus_index(&"Music")
+	if bus < 0:
+		return
+	for i in range(AudioServer.get_bus_effect_count(bus) - 1, -1, -1):
+		if AudioServer.get_bus_effect(bus, i).resource_name.begins_with(WARP_TAG):
+			AudioServer.remove_bus_effect(bus, i)
+	if not on:
+		music.pitch_scale = 1.0
+		return
+	var dist := AudioEffectDistortion.new()
+	dist.resource_name = WARP_TAG + "_dist"
+	dist.mode = AudioEffectDistortion.MODE_OVERDRIVE
+	dist.drive = 0.62
+	dist.pre_gain = 4.0
+	dist.post_gain = -7.0
+	dist.keep_hf_hz = 3000.0
+	AudioServer.add_bus_effect(bus, dist)
+	var chorus := AudioEffectChorus.new()   # a seasick double of the record
+	chorus.resource_name = WARP_TAG + "_chorus"
+	chorus.voice_count = 2
+	chorus.dry = 0.7
+	chorus.wet = 0.55
+	AudioServer.add_bus_effect(bus, chorus)
+	var lp := AudioEffectLowPassFilter.new()
+	lp.resource_name = WARP_TAG + "_lp"
+	lp.cutoff_hz = 1900.0
+	lp.resonance = 0.8
+	AudioServer.add_bus_effect(bus, lp)
+
+
+func _exit_tree() -> void:
+	if warped:
+		set_warped(false)   # the bus outlives this scene (menu, next night)
 
 
 func apply_ad_settings(settings: Dictionary) -> void:
@@ -222,6 +320,8 @@ func is_live() -> bool:
 	# A jammed cart is silent, so it doesn't count as being on air.
 	if signal_strength <= 0.0:
 		return false   # the transmitter's dead: nobody hears anything
+	if paused and not caller_on_air():
+		return false   # needle up: nothing's going out
 	return (content != Content.NONE and not jammed) or caller_on_air()
 
 
@@ -233,6 +333,8 @@ func _start(kind: Content, title: String, length: float, pitch: float, stream: A
 	_remaining = length
 	music.stream = stream if stream else _placeholder
 	music.pitch_scale = pitch
+	paused = false
+	music.stream_paused = false
 	music.play()
 
 
@@ -263,8 +365,8 @@ func _on_crackle_finished() -> void:
 func _record_skip() -> void:
 	_skip.play()
 	music.stream_paused = true
-	await get_tree().create_timer(randf_range(0.08, 0.18)).timeout
-	music.stream_paused = false
+	await get_tree().create_timer(randf_range(0.08, 0.18) * (2.5 if warped else 1.0)).timeout
+	music.stream_paused = paused
 
 
 func _stop() -> void:
@@ -273,6 +375,7 @@ func _stop() -> void:
 	_ad = {}
 	_song = {}
 	_crackle.stop()
+	paused = false
 	music.stream_paused = false
 	_crackle.stream_paused = false
 	if _duck_tween:
@@ -297,6 +400,10 @@ func _finish() -> void:
 	var was_ad := content == Content.AD
 	_stop()
 	if not was_ad:
+		if not queued.is_empty():   # the queued record drops straight on
+			var next := queued
+			clear_queue()
+			play_song(next, true)
 		return
 	# Each sponsor pays once per night, so the same ad can't be looped for money.
 	var id: String = ad.get("id", "")
@@ -314,7 +421,7 @@ func paid_tonight(ad_id: String) -> bool:
 func _on_line_changed(_line: int, state: PhoneSystem.LineState) -> void:
 	if state == PhoneSystem.LineState.ON_AIR:
 		if content == Content.SONG and not _ducked:
-			_duck_song(true)        # the record fades down and waits for the call
+			_duck_song(true)        # the record dips under the caller and keeps playing
 		elif content == Content.AD:
 			_stop()                 # an ad is just cut
 	elif _ducked and not caller_on_air():
@@ -325,16 +432,9 @@ func _duck_song(down: bool) -> void:
 	_ducked = down
 	if _duck_tween:
 		_duck_tween.kill()
-	if not down:
-		music.stream_paused = false
-		_crackle.stream_paused = false
+	# The record keeps turning under the caller, just quieter.
 	_duck_tween = create_tween()
-	_duck_tween.tween_method(func(v: float): _duck = v; _apply_volume(), _duck, 0.0 if down else 1.0, DUCK_TIME)
-	if down:
-		_duck_tween.tween_callback(func():
-			if _ducked:
-				music.stream_paused = true
-				_crackle.stream_paused = true)
+	_duck_tween.tween_method(func(v: float): _duck = v; _apply_volume(), _duck, DUCK_LEVEL if down else 1.0, DUCK_TIME)
 
 
 func _apply_volume() -> void:
@@ -357,12 +457,15 @@ func _process(delta: float) -> void:
 			var lost := _ad
 			_stop()
 			ad_lost.emit(lost)
-	elif content in [Content.SONG, Content.AD] and not _ducked:
+	elif content in [Content.SONG, Content.AD] and not paused:
 		_remaining -= delta
-		if content == Content.SONG and _song.get("skips", true):
+		if warped and content == Content.SONG:
+			_warp_t += delta   # warped turntable: slow wow plus a faster flutter
+			music.pitch_scale = 1.0 + 0.035 * sin(_warp_t * 0.9) + 0.008 * sin(_warp_t * 7.3)
+		if content == Content.SONG and (_song.get("skips", true) or warped):
 			_skip_in -= delta
 			if _skip_in <= 0.0:
-				_skip_in = randf_range(SKIP_EVERY.x, SKIP_EVERY.y)
+				_skip_in = randf_range(SKIP_EVERY.x, SKIP_EVERY.y) * (0.3 if warped else 1.0)
 				_record_skip()
 		if content == Content.AD and _jam_at >= 0.0 and _remaining <= _jam_at:
 			_jam()
@@ -403,12 +506,16 @@ func _update_text() -> void:
 	if jammed:
 		text = "CART JAMMED!  Fix it: %d s" % int(ceil(_jam_timer))
 	elif caller_on_air():
-		text = "ON AIR: CALLER" + ("   (record waiting)" if _ducked else "")
+		text = "ON AIR: CALLER" + ("   (record under)" if _ducked else "")
 	elif content == Content.TALK:
 		text = "ON AIR: " + _title
 	elif content != Content.NONE:
 		var secs := int(ceil(_remaining))
 		text = "%s   %d:%02d" % [_title, int(secs / 60.0), secs % 60]
+		if paused:
+			text = "PAUSED  " + text + "   DEAD AIR %d s" % int(dead_air)
+		elif not queued.is_empty():
+			text += "   NEXT: " + String(queued.get("title", ""))
 	elif enabled:
 		text = "DEAD AIR  %d s" % int(dead_air)
 	if text != _last_text:

@@ -25,6 +25,7 @@ const CAPTURE_REQUEST := "res://_captures/request.json"
 @onready var dial_panel: DialPanel = $HUD/DialPanel
 @onready var tape_panel: PickerPanel = $HUD/TapePanel
 @onready var wire_panel: WirePanel = $HUD/WirePanel
+@onready var requests_panel: RequestsPanel = $HUD/RequestsPanel
 @onready var tapes: TapeDeck = $Tapes
 @onready var shop_panel: ShopPanel = $HUD/ShopPanel
 @onready var money_label: Label = $HUD/Money
@@ -48,6 +49,7 @@ var _walk: WalkMode
 var _job: BreakerJob
 var _tube: TubeJob
 var endings: Endings
+var ambience: Ambience
 ## True while the dev screenshot tool is running, so nothing it triggers touches the save.
 var capturing := false
 
@@ -61,7 +63,7 @@ func _ready() -> void:
 	songs = _load_array(SONGS_PATH)
 	ads = _load_array(ADS_PATH)
 	_panels = [phone_panel, record_panel, cart_panel, binder_panel, logbook_panel,
-			dial_panel, tape_panel, wire_panel]
+			dial_panel, tape_panel, wire_panel, requests_panel]
 
 	camera.hovered_changed.connect(_on_hovered_changed)
 	for node in get_tree().get_nodes_in_group("interactable"):
@@ -74,6 +76,7 @@ func _ready() -> void:
 	_panic.setup($HUD, camera)
 	phone.line_changed.connect(_check_forbidden_line)
 	phone.call_aired.connect(_on_call_aired)
+	dialogue.line_shown.connect(_on_line_shown)
 	broadcast.song_started.connect(_on_song_started)
 	director.clock_changed.connect(func(text): clock_label.text = text)
 	director.thought.connect(_show_thought)
@@ -81,7 +84,10 @@ func _ready() -> void:
 	broadcast.now_playing_changed.connect(_on_now_playing_changed)
 	broadcast.dead_air_limit_reached.connect(
 			func(): _show_thought("Dead air. The binder was pretty clear about that."))
-	record_panel.picked.connect(broadcast.play_song)
+	record_panel.picked.connect(_on_record_picked)
+	record_panel.picked_secondary.connect(_on_record_queued)
+	director.skipped.connect(broadcast.skip_ahead)
+	dial_panel.broadcast = broadcast
 	cart_panel.picked.connect(broadcast.play_ad)
 	tape_panel.picked.connect(tapes.play)
 	director.wire_received.connect(func(_b): _show_thought("The wire's printing something."))
@@ -131,10 +137,16 @@ func _begin_night() -> void:
 	broadcast.apply_ad_settings(director.data.get("ads", {}))
 	GameState.earned_tonight = 0
 	_apply_night_props(n)
+	_apply_decay(n)
+	ambience = Ambience.new()
+	ambience.booth = self
+	add_child(ambience)
+	ambience.setup(n, director.data)
 	_apply_logbook_edits(n)
 	_apply_decor()
 	_update_money()
-	var opening := _find(songs, director.data.get("opening_song", ""))
+	broadcast.set_warped(bool(director.data.get("warp_music", false)))
+	var opening := _pick_opening_song(n)
 	if not opening.is_empty():
 		broadcast.play_song(opening)   # the previous host left a record spinning
 	# Black screen with the night title, then fade into the booth.
@@ -187,10 +199,7 @@ func _on_interacted(id: StringName) -> void:
 		&"phone":
 			_open(phone_panel)
 		&"records":
-			_close_panels()
-			record_panel.open_with(_available_songs(),
-					func(s): return "%s  -  %s   (%d s)" % [s.title, s.artist, int(s.length)],
-					not broadcast.caller_on_air())
+			_open_records()
 		&"carts":
 			if broadcast.jammed:
 				broadcast.fix_jam()   # clicking a jammed machine re-seats the cart
@@ -203,7 +212,7 @@ func _on_interacted(id: StringName) -> void:
 					else "A caller is on air. Wait until they're done.")
 		&"binder":
 			_close_panels()
-			binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []))
+			binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []), director.data.get("binder_ps", ""))
 		&"logbook":
 			_close_panels()
 			logbook_panel.open_with(GameState.logbook)
@@ -221,6 +230,9 @@ func _on_interacted(id: StringName) -> void:
 					"No calls recorded yet. Put someone on air first.")
 		&"wire":
 			_open(wire_panel)
+		&"requests":
+			_close_panels()
+			requests_panel.open_with(requests)
 		_:
 			_show_thought("Not now. I'll figure that out later.")
 
@@ -248,6 +260,19 @@ func _on_call_ended(call_id: String, outcome: String, speaker: String) -> void:
 		who = "Unknown caller"
 	GameState.add_log_entry(director.clock_text(), "%s, %s" % [who, OUTCOME_WORDS.get(outcome, outcome)])
 	print("Call ended: ", call_id, " -> ", outcome)
+	_after_thought(call_id, outcome)
+
+
+## "after_thought" on a call: what the host thinks once it's over (aired or hung up).
+func _after_thought(call_id: String, outcome: String) -> void:
+	if outcome == "missed":
+		return
+	var text: String = director.data.get("calls", {}).get(call_id, {}).get("after_thought", "")
+	if text.is_empty():
+		return
+	await get_tree().create_timer(1.4).timeout
+	if not dialogue.is_active():
+		_show_thought(text)
 
 
 # ---------- rules and requests the game checks by itself ----------
@@ -294,10 +319,39 @@ var _threat := {}
 var _panic: PanicFX
 
 
+const FIGURE_DEFAULT := {"pos": [1.35, 0.93, -2.6], "scale": 1.0, "flip": false}
+
+
 func _start_booth_threat(call_id: String) -> void:
 	_threat = {"call": call_id, "ended": false}
-	_panic.start()
+	# Not full panic straight away: a faint unease while he talks like any caller.
+	# The lines themselves ("panic": 0..1) push it up once he describes the room.
+	_panic.set_level(0.1, 0.03)
+	var c: Dictionary = director.data.get("calls", {}).get(call_id, {})
+	_place_figure(c.get("figure", FIGURE_DEFAULT))
 	$Outside/Figure.visible = true
+
+
+## He's right outside, peeking round the edge of the booth window. Where he stands
+## and how he leans changes each time he comes ("figure" on the call).
+func _place_figure(f: Dictionary) -> void:
+	var fig := $Outside/Figure as Sprite3D
+	var p: Array = f.get("pos", FIGURE_DEFAULT.pos)
+	fig.position = Vector3(p[0], p[1], p[2])
+	var sc := float(f.get("scale", 1.0))
+	fig.scale = Vector3(sc, sc, sc)
+	fig.flip_h = bool(f.get("flip", false))
+	var tex: String = f.get("texture", "res://art/textures/figure.png")
+	if ResourceLoader.exists(tex):
+		fig.texture = load(tex)
+
+
+func _on_line_shown(line: Dictionary) -> void:
+	if _threat.is_empty() or _threat.get("ended", false) or not line.has("panic"):
+		return
+	var level := float(line["panic"])
+	# The higher it goes, the faster it climbs (and the heartbeat speeds with it).
+	_panic.set_level(level, lerpf(0.04, 0.7, level))
 
 
 func _booth_rule_call_ended(call_id: String, outcome: String, _speaker: String) -> void:
@@ -335,9 +389,27 @@ func _end_booth_threat() -> void:
 ## With "request_required": true, ignoring the request breaks the rules: playing a
 ## different record, or none within "request_within" seconds (default 60), costs
 ## +1 Static and sets "request:<call>:missed" in place of "wrong".
+var requests: Array = []
+
+
+func _track_request(call_data: Dictionary) -> void:
+	var song := _find(songs, call_data["request"])
+	requests.append({"call": call_data.get("id", ""), "song": call_data["request"],
+			"title": song.get("title", call_data["request"]),
+			"who": call_data.get("request_from", _speaker_name(call_data.get("speaker", ""))),
+			"status": "waiting"})
+
+
+func _set_request_status(call_id: String, status: String) -> void:
+	for r in requests:
+		if r.call == call_id and r.status in ["waiting", "wrong", "missed"]:
+			r.status = status
+
+
 func _on_call_aired(call_data: Dictionary) -> void:
 	if not call_data.has("request"):
 		return
+	_track_request(call_data)
 	var req := {"call": call_data.get("id", ""), "song": call_data["request"],
 			"required": call_data.get("request_required", false)}
 	_pending_request = req
@@ -346,10 +418,17 @@ func _on_call_aired(call_data: Dictionary) -> void:
 		if _pending_request == req:   # still waiting: they never played anything
 			_pending_request = {}
 			GameState.set_flag("request:%s:missed" % req["call"])
+			_set_request_status(req["call"], "missed")
 			GameState.add_static(1, "ignored a request")
 
 
 func _on_song_started(song: Dictionary) -> void:
+	# The request board: an earlier request that finally gets its record.
+	for r in requests:
+		if r.song == song.get("id", "") and r.status in ["wrong", "missed"]:
+			r.status = "late"
+		elif r.song == song.get("id", "") and r.status == "waiting" and r.call != _pending_request.get("call", ""):
+			r.status = "played"
 	if _pending_request.is_empty():
 		return
 	var req := _pending_request
@@ -357,11 +436,14 @@ func _on_song_started(song: Dictionary) -> void:
 	var right: bool = song.get("id", "") == req["song"]
 	if right:
 		GameState.set_flag("request:%s:played" % req["call"])
+		_set_request_status(req["call"], "played")
 	elif req["required"]:
 		GameState.set_flag("request:%s:missed" % req["call"])
+		_set_request_status(req["call"], "missed")
 		GameState.add_static(1, "played the wrong request")
 	else:
 		GameState.set_flag("request:%s:wrong" % req["call"])
+		_set_request_status(req["call"], "wrong")
 
 
 ## "logbook_edits" in the night file rewrite earlier pages, once per save:
@@ -411,6 +493,83 @@ func _on_ad_completed(ad: Dictionary, amount: int) -> void:
 	else:
 		_show_thought("They already paid for that spot tonight.")
 	_update_money()
+
+
+## The record crate: every record with its real running time, plus the
+## turntable's pause button and "queue next" for when a record's already on.
+func _open_records() -> void:
+	_close_panels()
+	var opts := {}
+	if broadcast.song_playing():
+		var t := int(ceil(broadcast.remaining()))
+		opts["header"] = "On the turntable: %s  (%d:%02d left)%s" % [broadcast.now_song().get("title", "?"),
+				int(t / 60.0), t % 60, "  - PAUSED" if broadcast.paused else ""]
+		if not broadcast.queued.is_empty():
+			opts["header"] += "\nUp next: " + String(broadcast.queued.get("title", ""))
+		var buttons := [{"text": "Resume" if broadcast.paused else "Pause",
+				"call": func(): _toggle_record_pause()}]
+		if not broadcast.queued.is_empty():
+			buttons.append({"text": "Clear queue", "call": func(): broadcast.clear_queue(); _open_records()})
+		opts["buttons"] = buttons
+		opts["secondary"] = "Queue next"
+	record_panel.open_with(_available_songs(),
+			func(s): return "%s  -  %s   (%s)" % [s.title, s.artist, _fmt_len(_song_seconds(s))],
+			not broadcast.caller_on_air(), "A caller is on air. Wait until they're done.",
+			"(Nothing here yet.)", opts)
+
+
+func _toggle_record_pause() -> void:
+	var now_paused := broadcast.toggle_pause()
+	_show_thought("Needle's up. That's dead air." if now_paused else "And we're back.")
+	_open_records()
+
+
+func _on_record_picked(song: Dictionary) -> void:
+	broadcast.play_song(song)
+
+
+func _on_record_queued(song: Dictionary) -> void:
+	broadcast.queue_song(song)
+	_show_thought("%s is up next." % song.get("title", "That one"))
+
+
+var _length_cache := {}
+
+
+## A record's real running time, read from its audio file (songs.json "length"
+## is only a fallback for the placeholder tape).
+func _song_seconds(song: Dictionary) -> float:
+	var id: String = song.get("id", "")
+	if not _length_cache.has(id):
+		var stream := broadcast._stream_for(song)
+		_length_cache[id] = stream.get_length() if stream != broadcast._placeholder else float(song.get("length", 45))
+	return _length_cache[id]
+
+
+static func _fmt_len(seconds: float) -> String:
+	var t := int(round(seconds))
+	return "%d:%02d" % [int(t / 60.0), t % 60]
+
+
+## Each night starts on a different ordinary record, picked at random. Marge's
+## songs and Valse Triste never open a night; a night file can still force one
+## ("opening_song" with "opening_forced": true, as night 5 does with Valse Triste).
+const SPECIAL_SONGS := ["moonlight_miller_lake", "moe_uhane_grange", "valse_triste"]
+
+
+func _pick_opening_song(n: int) -> Dictionary:
+	if director.data.get("opening_forced", false):
+		return _find(songs, director.data.get("opening_song", ""))
+	var pool := _available_songs().filter(func(s): return not s.id in SPECIAL_SONGS)
+	var fresh := pool.filter(func(s): return not GameState.has_flag("opening:" + s.id))
+	if fresh.is_empty():
+		fresh = pool
+	if fresh.is_empty():
+		return {}
+	var song: Dictionary = fresh[randi() % fresh.size()]
+	GameState.set_flag("opening:" + song.id)
+	print("Night %d opens with %s" % [n, song.id])
+	return song
 
 
 ## Songs on the shelf: the extra ones need the second record crate.
@@ -470,6 +629,82 @@ func _apply_night_props(n: int) -> void:
 	_override_surfaces($Outside/Town, "DA_marquee", bulbs)
 	_override_surfaces($Outside/StationExt, "DA_sign_neon", _glow_material(Color(1.0, 0.35, 0.2), Color(1.0, 0.25, 0.1), 4.0))
 	_override_surfaces($Outside/StationExt, "DA_flood_lens", _glow_material(Color(1.0, 0.9, 0.7), Color(1.0, 0.85, 0.6), 5.0))
+
+
+## Everything slowly goes wrong as the week goes on: barely there on nights 1-2,
+## noticeable on 3, impossible to miss on 4-5. Posters tilt and slip, water stains
+## spread across the ceiling and walls, ceiling tiles sag and fall out, dust
+## settles on the desk, and the fog outside thickens.
+const DECAY := {
+	# night: [poster tilt deg, stain scale, dust alpha, lot fog density, sag, holes]
+	1: [0.0, 0.0, 0.0, 0.025, 0, 0],
+	2: [0.6, 0.35, 0.12, 0.028, 0, 0],
+	3: [2.0, 0.7, 0.35, 0.034, 1, 0],
+	4: [5.0, 1.0, 0.6, 0.042, 1, 1],
+	5: [8.5, 1.3, 0.85, 0.055, 2, 2],
+}
+
+
+func _apply_decay(n: int) -> void:
+	var d: Array = DECAY.get(clampi(n, 1, 5))
+	var tilt: float = d[0]
+	# Posters and cards on the walls tilt, each its own way, more every night.
+	var i := 0
+	for path in ["Walls/Banner", "Walls/TeamPhoto", "Walls/Card1", "Walls/Card2", "Walls/Card3",
+			"Walls/PrintRight", "Walls/Calendar", "Walls/Alive/PrintLeft", "Walls/Records/Sleeve1",
+			"Walls/Records/Sleeve2", "Walls/Records/Sleeve3", "Desk/Decor/Poster"]:
+		var item := get_node_or_null(path) as Node3D
+		i += 1
+		if item == null:
+			continue
+		var sgn := -1.0 if i % 2 == 0 else 1.0
+		var amount := tilt * (0.5 + float((i * 37) % 10) / 10.0) * sgn
+		# Every wall item's local Z points out of its wall, so this turns it in the wall's plane.
+		item.rotate_object_local(Vector3.BACK, deg_to_rad(amount))
+	# The listener card nearest the door has come unpinned by night 4.
+	var card := get_node_or_null("Walls/Card3") as Node3D
+	if card:
+		card.visible = n < 4
+	var fallen := get_node_or_null("Decay/FallenCard") as Node3D
+	if fallen:
+		fallen.visible = n >= 4
+	# Stains spread: the decals grow (and show up at all from night 2).
+	for st in get_node("Decay/Stains").get_children():
+		var decal := st as Decal
+		if not decal.has_meta("base"):
+			decal.set_meta("base", decal.size)
+		decal.visible = d[1] > 0.0
+		var base: Vector3 = decal.get_meta("base")
+		decal.size = Vector3(base.x * d[1], base.y, base.z * d[1])
+	# Dust and grime on the desk and everything on it.
+	var dust := get_node("Decay/Dust") as Decal
+	dust.visible = d[2] > 0.0
+	dust.modulate = Color(1, 1, 1, d[2])
+	# Ceiling tiles: one sags from night 3; tiles go missing on 4 and 5.
+	$Decay/Ceiling/Sag1.visible = d[4] >= 1
+	$Decay/Ceiling/Sag2.visible = d[4] >= 2
+	$Decay/Ceiling/Hole1.visible = d[5] >= 1
+	$Decay/Ceiling/Hole2.visible = d[5] >= 2
+	$Decay/Ceiling/Hanging.visible = d[5] >= 2
+	# Fog thickens outside.
+	var mist := ($Outside/LotMist as FogVolume).material as FogMaterial
+	if mist:
+		mist.density = d[3]
+	var side := ($Outside/SideMist as FogVolume).material as FogMaterial
+	if side:
+		side.density = d[3] * 1.2
+	# The yard goes to ruin: more litter each night, the van's tyres flat by night 4.
+	for k in range(1, 4):
+		var litter := get_node_or_null("Outside/Yard/Litter%d" % k) as Node3D
+		if litter:
+			litter.visible = n >= k + 1
+	var lamp := get_node_or_null("Outside/Station/MgmtLamp") as Light3D
+	if lamp:
+		lamp.visible = n >= 4   # someone's working late in the manager's office
+	var van := get_node_or_null("Outside/Yard/Van") as Node3D
+	if van:
+		van.position.y = -0.06 if n >= 4 else 0.0
+		van.rotation_degrees.z = 1.6 if n >= 4 else 0.0
 
 
 ## Meter faces, the tuner dial and the lamp bulb are exported unlit; light them here
@@ -567,7 +802,7 @@ func _update_money() -> void:
 
 func _on_now_playing_changed(text: String) -> void:
 	now_playing_label.text = text
-	var dead := text.begins_with("DEAD AIR") or text.begins_with("CART JAMMED")
+	var dead := text.begins_with("DEAD AIR") or text.begins_with("CART JAMMED") or text.begins_with("PAUSED")
 	now_playing_label.modulate = Color(1, 0.3, 0.25) if dead else Color(0.85, 0.82, 0.75)
 
 
@@ -641,6 +876,11 @@ func _run_captures() -> void:
 		if shot.has("walker"):   # [x, z, yaw, pitch]: stand up and look from there
 			var w: Array = shot["walker"]
 			_tube.debug_walk(w[0], w[1], w[2], w[3])
+			# Off the walkable ground (the lot, the garage side) the walker would fall:
+			# "freeze" holds him in place, and a 5th value lifts the eye (e.g. for the roof).
+			_walk.walker.set_physics_process(not shot.get("freeze", false))
+			if w.size() > 4:
+				_walk.walker.global_position.y = float(w[4])
 		# Give fog, shadows and the temporal effects a moment to settle at the new angle.
 		await get_tree().create_timer(float(shot.get("delay", 0.6))).timeout
 		# Waiting for frame_post_draw hangs while macOS isn't drawing the window
@@ -651,7 +891,10 @@ func _run_captures() -> void:
 		var path := "res://_captures/%s.png" % shot.get("name", "shot")
 		image.save_png(ProjectSettings.globalize_path(path))
 		_dev_log("%s static=%d flags=%s" % [path, GameState.static_level,
-				GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request") or k.begins_with("blinds"))] + " panic=%.2f" % _panic.amount)
+				GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request") or k.begins_with("blinds"))] + " panic=%.2f" % _panic.amount
+				+ " | np='%s' db=%.1f pos=%.1f pitch=%.2f dead=%.1f" % [now_playing_label.text, broadcast.music.volume_db,
+				broadcast.music.get_playback_position(), broadcast.music.pitch_scale, broadcast.dead_air]
+				+ " fig=%s@%s" % [$Outside/Figure.visible, $Outside/Figure.global_position])
 		print("Captured ", path, "  content=", broadcast.content, " music_db=", snappedf(broadcast.music.volume_db, 0.1),
 				" paused=", broadcast.music.stream_paused, " pos=", snappedf(broadcast.music.get_playback_position(), 0.1), " static=", GameState.static_level,
 				" flags=", GameState.flags.keys().filter(func(k): return k.begins_with("broke") or k.begins_with("request")))
@@ -661,6 +904,13 @@ func _run_captures() -> void:
 
 ## Lets a capture shot show a menu or panel ("open": "pause", "phone", ...).
 func _capture_open(what: String, show_it: bool) -> void:
+	if what.begins_with("dial_"):   # "dial_1290": open the receiver tuned to 1290 kHz
+		if show_it:
+			_open(dial_panel)
+			dial_panel._slider.value = float(what.trim_prefix("dial_"))
+		else:
+			_close_panels()
+		return
 	match what:
 		"carts":
 			if show_it: _on_interacted(&"carts")
@@ -709,6 +959,35 @@ func _capture_open(what: String, show_it: bool) -> void:
 						break
 		"blinds":
 			if show_it: blinds.toggle()
+		"requests":   # air the night's request calls, then open the board
+			if show_it:
+				for cid in director.data.get("calls", {}):
+					var rc: Dictionary = director.data.calls[cid]
+					if rc.has("request"):
+						var data := rc.duplicate()
+						data["id"] = cid
+						_on_call_aired(data)
+				if not requests.is_empty():
+					broadcast.play_song(_find(songs, requests[0].song))
+				_close_panels()
+				requests_panel.open_with(requests)
+			else: _close_panels()
+		"figure":    # show the man outside as the night's first booth caller places him
+			if show_it:
+				for cid in director.data.get("calls", {}):
+					if director.data.calls[cid].get("describes_booth", false):
+						_place_figure(director.data.calls[cid].get("figure", FIGURE_DEFAULT))
+						$Outside/Figure.visible = true
+						break
+		"figure_b":  # ...and the second one (night 4's booth_caller_b)
+			if show_it:
+				var n := 0
+				for cid in director.data.get("calls", {}):
+					if director.data.calls[cid].get("describes_booth", false):
+						n += 1
+						if n == 2:
+							_place_figure(director.data.calls[cid].get("figure", FIGURE_DEFAULT))
+							$Outside/Figure.visible = true
 		"screen_line":   # screen whatever line rings first
 			if show_it:
 				for i in PhoneSystem.LINE_COUNT:
@@ -738,10 +1017,29 @@ func _capture_open(what: String, show_it: bool) -> void:
 			if show_it: phone_panel.open()
 			else: phone_panel.close()
 		"records":
-			if show_it: record_panel.open_with(songs, func(s): return "%s  -  %s" % [s.get("title", ""), s.get("artist", "")])
+			if show_it: _open_records()
 			else: record_panel.close()
+		"queue":   # queue a second record behind the one playing, then open the crate
+			if show_it:
+				broadcast.queue_song(_find(songs, "coal_town_shuffle"))
+				_open_records()
+			else: record_panel.close()
+		"amb_knock", "amb_footsteps", "amb_phone", "amb_static", "amb_shadow", "amb_flicker":
+			if show_it: ambience.trigger(what.trim_prefix("amb_"))
+		"advance":   # press Enter on the dialogue box (finish the line, go to the next)
+			if show_it and dialogue.is_active():
+				dialogue._finish_typing()
+				dialogue._advance()
+		"skip30":   # what F3 does
+			if show_it:
+				director.elapsed += 30.0
+				director.skipped.emit(30.0)
+		"pause_record":
+			if show_it: broadcast.toggle_pause()
+		"resume_record":
+			if show_it: broadcast.toggle_pause()
 		"binder":
-			if show_it: binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []))
+			if show_it: binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []), director.data.get("binder_ps", ""))
 			else: binder_panel.close()
 		"thought":
 			if show_it: _show_thought("The wire's printing something.")

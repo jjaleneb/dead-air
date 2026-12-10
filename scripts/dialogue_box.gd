@@ -7,6 +7,8 @@ extends PanelContainer
 ## Each line is a Dictionary: { "speaker": "marge", "text": "...", "eerie": false }
 
 signal finished
+## Each line as it starts typing (booth.gd reads per-line fields such as "panic").
+signal line_shown(line: Dictionary)
 
 const SPEAKERS_PATH := "res://data/speakers.json"
 const EERIE_SPEED_SCALE := 0.35
@@ -69,6 +71,7 @@ func _show_line() -> void:
 
 	_char_timer = 0.0
 	_typing = true
+	line_shown.emit(line)
 
 
 func _process(delta: float) -> void:

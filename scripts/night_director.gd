@@ -16,6 +16,9 @@ signal wire_received(bulletin: Dictionary)
 signal power_cut
 ## A "tube_blown" event: the transmitter loses a tube and the signal starts to fade.
 signal tube_blown
+## F3 (debug): the clock jumped ahead this many seconds; the record on the
+## turntable jumps with it.
+signal skipped(seconds: float)
 
 const NIGHT_PATH := "res://data/nights/night_%d.json"
 ## The shift runs from midnight (0) to 5 AM (300 minutes).
@@ -192,6 +195,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_F3 when running:
 				elapsed += 30.0
+				skipped.emit(30.0)
 			KEY_F4 when running:
 				elapsed = duration
 			KEY_F8:

@@ -136,8 +136,16 @@ func _update_hover() -> void:
 
 
 func release() -> void:
+	# queue_free() leaves this node alive until the end of the frame, and
+	# _physics_process would grab the mouse straight back: stop it first.
+	set_physics_process(false)
+	set_process_unhandled_input(false)
 	if _hovered:
 		_hovered.set_highlight(false)
 		_hovered = null
 		hovered_changed.emit(null)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Put the cursor back in the middle so the seated view doesn't swing to an edge.
+	var vp := get_viewport()
+	if vp:
+		vp.warp_mouse(vp.get_visible_rect().size / 2.0)

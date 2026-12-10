@@ -140,7 +140,11 @@ M = {
     # Desk top: grain runs along X.
     "desk":    imat("m_desk", "wall_planks_albedo.png", "wall_planks_normal.png", "wall_planks_rough.png", scale=(0.5, 0.5, 0.5)),
     "carpet":  imat("m_carpet", "carpet_albedo.png", "carpet_normal.png", rough=1.0, scale=(2, 2, 2)),
-    "ceiling": imat("m_ceiling", "ceiling_albedo.png", "ceiling_normal.png", rough=1.0, scale=(1.667, 1.667, 1.667)),
+    # Acoustic drop ceiling: the texture holds 4 x 4 two-foot tiles (2.4 m), so 1/2.4 repeats per metre
+    # and the tile grid lines up on whole 0.6 m steps from the origin (Decay/Ceiling relies on that).
+    "ceiling": imat("m_ceiling", "ceiling_albedo.png", "ceiling_normal.png", rough=1.0, scale=(0.41667, 0.41667, 0.41667)),
+    "ceiling_stained": imat("m_ceiling_st", "ceiling_albedo.png", "ceiling_normal.png", rough=1.0,
+                            scale=(0.41667, 0.41667, 0.41667), albedo_color=col(0.82, 0.72, 0.55)),
     "door":    imat("m_door", "wall_planks_albedo.png", "wall_planks_normal.png", "wall_planks_rough.png", scale=(1.4, 1, 1.4)),
     "crate":   tmat("m_crate", (0.25, 0.17, 0.08), (0.5, 0.36, 0.2), freq=0.04, scale=(0.3, 2, 2)),
     "metal":   tmat("m_metal", (0.1, 0.1, 0.11), (0.24, 0.24, 0.26), freq=0.08, scale=(2, 2, 2), rough=0.45, bump=1.0, metallic=0.4),
@@ -164,7 +168,13 @@ M = {
     "guy":     mat("m_guy", col(0.18, 0.18, 0.19), rough=0.4, metallic=0.8),
     "gravel":  tmat("m_gravel", (0.14, 0.13, 0.12), (0.36, 0.34, 0.3), noise_type=2, freq=0.5, scale=(1.5, 1.5, 1.5), rough=1.0, bump=6.0),
     "house":   tmat("m_house", (0.22, 0.2, 0.17), (0.36, 0.33, 0.28), noise_type=5, freq=0.06, scale=(0.4, 3, 0.4), bump=2.0),
-    "brick":   tmat("m_brick", (0.22, 0.09, 0.06), (0.42, 0.2, 0.13), noise_type=2, freq=0.3, scale=(1.5, 3, 1.5), bump=4.0),
+    # Running-bond brick (tools/gen_textures3.py): one texture = 1.2 m of wall.
+    "brick":   imat("m_brick", "brick_albedo.png", "brick_normal.png", rough=0.92, scale=(0.8333, 0.8333, 0.8333), normal_scale=0.9),
+    "trim":    tmat("m_trim", (0.42, 0.41, 0.38), (0.56, 0.55, 0.51), noise_type=3, freq=0.05, scale=(1, 1, 1), rough=0.9, bump=1.5),
+    "gutter":  mat("m_gutter", col(0.36, 0.37, 0.37), rough=0.45, metallic=0.75),
+    "roofmem": tmat("m_roofmem", (0.05, 0.05, 0.05), (0.12, 0.115, 0.11), noise_type=3, freq=0.08, scale=(0.5, 0.5, 0.5), rough=0.95, bump=2.0),
+    "void":    mat("m_void", col(0.004, 0.004, 0.005), rough=1.0),
+    "darkglass": mat("m_darkglass", col(0.03, 0.035, 0.045), rough=0.08, metallic=0.4),
     "hill":    tmat("m_hill", (0.015, 0.02, 0.02), (0.05, 0.06, 0.05), freq=0.02, scale=(0.05, 0.05, 0.05), rough=1.0),
     "leaves":  mat("m_leaves", col(0.15, 0.35, 0.12)),
     "lava":    mat("m_lava", col(0.9, 0.35, 0.1), col(1, 0.4, 0.1), 1.4, rough=0.2),
@@ -388,6 +398,8 @@ for nm, pos, basis, size, img in (
 
 # The chair: only clickable while you're up and walking around.
 interactable("Chair", "chair", "Sit back down", (0, 0.5, 0.62), (0.5, 0.5, 0.4), None, parent=".")
+# An 80s vinyl studio chair (desk_props.blend, SRC_studio_chair); turned to face the desk.
+node("Model", "instance:m_chair", "Chair", transform=xf(0, -0.5, 0.05, rot_y(180)))
 
 
 # ----- layout registry: every desk object is recorded here and checked for overlaps -----
@@ -539,8 +551,10 @@ c = place("CartStack", (-0.5, on_desk(0.09), -1.02), (0.118, 0.09, 0.146))
 model_at("CartStack", "m_cartstack", "Props", (c[0], DESK, c[2]))
 c = place("Papers", (-0.25, on_desk(0.011), -0.425), (0.305, 0.011, 0.24))
 node("Papers", "instance:m_papers", "Props", transform=xf(c[0], DESK, c[2], rot_y(90)))
-c = place("Notes", (0.3, on_desk(0.013), -0.43), (0.199, 0.013, 0.189))
-model_at("Notes", "m_notes", "Props", (c[0], DESK, c[2]))
+s = (0.199, 0.013, 0.189)   # the sticky notes: requests callers asked for (requests_panel.gd)
+notes = interactable("Requests", "requests", "Check the request notes",
+                     place("Notes", (0.3, on_desk(s[1]), -0.43), s), s, None)
+model_at("Notes", "m_notes", notes, (0, -s[1] / 2, 0))
 
 # Mic on a broadcast boom clamped behind the board: the clamp sits at (-0.55, -1.13)
 # and the ball mic hangs over the board at about (0.16, 1.07, -0.6).
@@ -576,14 +590,12 @@ node("LavaLamp", "Node3D", "Desk/Decor", visible="false")
 model_at("Model", "m_lava", "Desk/Decor/LavaLamp", (c[0], DESK, c[2]))
 node("Glow", "OmniLight3D", "Desk/Decor/LavaLamp", transform=xf(c[0], c[1] + 0.05, c[2]),
      light_color=col(1, 0.45, 0.1), light_energy=0.6, omni_range=1.0)
+# The Coldwater Ramblers poster (shop decor): illustrated art from tools/gen_textures3.py.
 c = place("Poster", (1.99, 1.6, -0.4), (0.01, 0.6, 0.45), "wall")
-node("Poster", "Node3D", "Desk/Decor", visible="false")
-node("Sheet", "MeshInstance3D", "Desk/Decor/Poster", transform=xf(*c),
-     mesh=box_mesh((0.01, 0.6, 0.45), "poster"))
-node("Text", "Label3D", "Desk/Decor/Poster",
-     transform=xf(1.98, 1.62, -0.4, "0, 0, 1, 0, 1, 0, -1, 0, 0"),
-     pixel_size=0.0018, text='"THE COLDWATER\nRAMBLERS\n\nLive at the\nCounty Fair"',
-     font_size=48, outline_size=0, modulate=col(0.15, 0.08, 0.05))
+node("Poster", "Node3D", "Desk/Decor", visible="false", transform=xf(*c, "0, 0, 1, 0, 1, 0, -1, 0, 0"))
+node("Sheet", "MeshInstance3D", "Desk/Decor/Poster", mesh=box_mesh((0.45, 0.6, 0.004), "card"))
+node("Face", "MeshInstance3D", "Desk/Decor/Poster", transform=xf(0, 0, 0.0035),
+     mesh=sub("QuadMesh", "q_ramblers", size="Vector2(0.45, 0.6)", material=poster_mat("pm_ramblers", "poster_ramblers.png")))
 
 # ----- window frame and glass -----
 node("Window", "Node3D", ".")
@@ -627,7 +639,8 @@ interactable("Pull", "blinds", "The blinds", (0, 1.44, BLZ), (2.2, 1.16, 0.06), 
 
 # ----- wall dressing (the "alive" moodboard: posters, banner, photo, cards, foam) -----
 node("Walls", "Node3D", ".")
-WALL_BASIS = {"back": I, "left": "0, 0, -1, 0, 1, 0, 1, 0, 0", "right": "0, 0, 1, 0, 1, 0, -1, 0, 0"}
+WALL_BASIS = {"back": I, "left": "0, 0, -1, 0, 1, 0, 1, 0, 0", "right": "0, 0, 1, 0, 1, 0, -1, 0, 0",
+              "front": "-1, 0, 0, 0, 1, 0, 0, 0, -1"}
 
 
 def wall_item(name, wall, u, y, w, h, material, text=None, ink=(0.15, 0.1, 0.06),
@@ -638,8 +651,9 @@ def wall_item(name, wall, u, y, w, h, material, text=None, ink=(0.15, 0.1, 0.06)
     poster texture on a quad over the front face. Items that swap in on other
     nights share a spot with their day version, so only one of them registers."""
     off = 2.0 - depth / 2
-    pos = {"back": (u, y, -off), "left": (-off, y, u), "right": (off, y, u)}[wall]
-    world = (w, h, depth) if wall == "back" else (depth, h, w)
+    pos = {"back": (u, y, -off), "left": (-off, y, u), "right": (off, y, u),
+           "front": (u, y, 1.5 - depth / 2)}[wall]
+    world = (w, h, depth) if wall in ("back", "front") else (depth, h, w)
     if register:
         place(name, pos, world, "wall")
     basis = WALL_BASIS[wall]
@@ -693,8 +707,59 @@ for row, y in enumerate((1.55, 1.86)):
     for c, u in enumerate((-1.68, -1.37, -1.06)):
         wall_item(f"Foam{row}{c}", "right", u, y, 0.28, 0.28, "foam", depth=0.05)
 
+# Framed record sleeves for the crate's records (art: tools/gen_textures3.py): three on the
+# left wall under the banner, four on the wall behind the chair.
+node("Records", "Node3D", "Walls")
+for i, (wall, u, y, img) in enumerate((("left", -1.75, 1.52, "sleeve_wailana.png"), ("left", -1.38, 1.52, "sleeve_kilima.png"),
+                                       ("left", -1.01, 1.52, "sleeve_sallie.png"), ("front", -1.05, 1.62, "sleeve_buffalo.png"),
+                                       ("front", -0.6, 1.62, "sleeve_kawaihau.png"), ("front", -0.15, 1.62, "sleeve_moe_uhane.png"),
+                                       ("front", 0.3, 1.62, "sleeve_missouri.png"))):
+    wall_item(f"Sleeve{i + 1}", wall, u, y, 0.31, 0.31, "frame", depth=0.02, image=img, group="Walls/Records")
+
 node("CeilingFixture", "MeshInstance3D", ".", transform=xf(0, 2.57, -0.6),
      mesh=box_mesh((1.2, 0.06, 0.3), "metal"))
+
+# ----- decay: the booth falls apart over the week (booth.gd _apply_decay switches these per night) -----
+DECAL_INTO_LEFT = "0, 0, 1, 1, 0, 0, 0, 1, 0"      # decal's -Y points at -X (left wall)
+DECAL_INTO_BACK = "1, 0, 0, 0, 0, 1, 0, -1, 0"     # -Y points at -Z (window wall)
+DECAL_INTO_FRONT = "1, 0, 0, 0, 0, -1, 0, 1, 0"    # -Y points at +Z (wall behind the chair)
+DECAL_UP = "1, 0, 0, 0, -1, 0, 0, 0, -1"           # -Y points up into the ceiling
+node("Decay", "Node3D", ".")
+node("Stains", "Node3D", "Decay")
+for nm, pos, basis, size in (("Ceil1", (0.95, 2.6, -1.15), DECAL_UP, (1.3, 0.3, 1.1)),
+                             ("Ceil2", (-1.25, 2.6, 0.55), DECAL_UP, (1.0, 0.3, 0.9)),
+                             ("Ceil3", (0.2, 2.6, 0.9), DECAL_UP, (0.8, 0.3, 0.7)),
+                             ("Back", (1.55, 2.25, -2.0), DECAL_INTO_BACK, (0.6, 0.3, 1.1)),
+                             ("Left", (-2.0, 2.15, -0.9), DECAL_INTO_LEFT, (0.9, 0.3, 1.0)),
+                             ("Front", (0.9, 2.2, 1.5), DECAL_INTO_FRONT, (0.8, 0.3, 1.2))):
+    node(nm, "Decal", "Decay/Stains", transform=xf(*pos, basis), size=v3(*size), visible="false",
+         texture_albedo=tex("decal_water.png"), upper_fade=0.2, lower_fade=0.2)
+# Dust and grime settling on the desk and everything on it (alpha set per night).
+node("Dust", "Decal", "Decay", transform=xf(0, 1.35, -0.75), size=v3(2.8, 1.3, 1.15), visible="false",
+     texture_albedo=tex("decal_dust.png"), upper_fade=0.05, lower_fade=0.4, modulate=col(1, 1, 1, 0))
+# Ceiling tiles: the grid is on whole 0.6 m steps, so tiles centre on odd multiples of 0.3.
+node("Ceiling", "Node3D", "Decay")
+def tilt_x(deg):
+    c_, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return f"1, 0, 0, 0, {c_}, {s_}, 0, {-s_}, {c_}"
+node("Sag1", "MeshInstance3D", "Decay/Ceiling", transform=xf(0.9, 2.565, -0.9, tilt_x(6)), visible="false",
+     mesh=box_mesh((0.585, 0.018, 0.585), "ceiling_stained"))
+node("Sag2", "MeshInstance3D", "Decay/Ceiling", transform=xf(1.5, 2.57, 0.3, rot_z(-5)), visible="false",
+     mesh=box_mesh((0.585, 0.018, 0.585), "ceiling_stained"))
+node("Hole1", "Node3D", "Decay/Ceiling", visible="false")
+node("Void", "MeshInstance3D", "Decay/Ceiling/Hole1", transform=xf(-0.9, 2.597, 0.3),
+     mesh=box_mesh((0.6, 0.004, 0.6), "void"))
+node("Wire", "MeshInstance3D", "Decay/Ceiling/Hole1", transform=xf(-0.82, 2.38, 0.35),
+     mesh=box_mesh((0.006, 0.44, 0.006), "metal"))
+node("Fallen", "MeshInstance3D", "Decay/Ceiling/Hole1", transform=xf(-1.15, 0.012, 0.05, rot_y(23)),
+     mesh=box_mesh((0.585, 0.018, 0.585), "ceiling_stained"))
+node("Hole2", "MeshInstance3D", "Decay/Ceiling", transform=xf(-0.3, 2.597, -1.5), visible="false",
+     mesh=box_mesh((0.6, 0.004, 0.6), "void"))
+node("Hanging", "MeshInstance3D", "Decay/Ceiling", transform=xf(-0.3, 2.37, -1.33, tilt_x(-62)), visible="false",
+     mesh=box_mesh((0.585, 0.018, 0.585), "ceiling_stained"))
+# A listener card that came unpinned, face down on the carpet (nights 4-5).
+node("FallenCard", "MeshInstance3D", "Decay", transform=xf(-1.82, 0.004, 0.3, rot_y(17)), visible="false",
+     mesh=box_mesh((0.2, 0.004, 0.15), "card"))
 
 check_layout()
 
@@ -794,7 +859,7 @@ node("Streetlight", "Node3D", "Outside")
 # model origin is its bounding-box centre: the pole stands 0.34 m right of it
 model_at("Model", "m_streetlight", "Outside/Streetlight", (3 - 0.34, 0, -8))
 # Someone in the lot: only there while a caller is describing the booth (booth.gd).
-node("Figure", "Sprite3D", "Outside", transform=xf(2.2, 0.93, -7.4), visible="false",
+node("Figure", "Sprite3D", "Outside", transform=xf(1.35, 0.93, -2.6), visible="false",
      texture='ExtResource("14_figure")', pixel_size=0.0024, billboard=2, shaded="false",
      modulate=col(0.03, 0.025, 0.025), alpha_cut=0)
 node("StreetLamp", "SpotLight3D", "Outside", transform=xf(2.5, 4.35, -8, ROT_DOWN),
@@ -906,8 +971,8 @@ model_at("Model", "m_headframe", "Outside/Hills/Headframe", (2.404, -0.065, 0))
 # The station's outside: rooftop sign, floodlight over the lot, AC unit, meter, dumpster,
 # a payphone at the lot's edge and a newspaper box by the road.
 node("StationExt", "Node3D", "Outside")
-node("RoofSign", "instance:m_lot_sign", "Outside/StationExt", transform=xf(0, 3.0, -1.7, rot_y(180)))
-node("SignGlow", "OmniLight3D", "Outside/StationExt", transform=xf(-0.4, 3.9, -2.4),
+node("RoofSign", "instance:m_lot_sign", "Outside/StationExt", transform=xf(0, 6.95, -1.95, rot_y(180)))
+node("SignGlow", "OmniLight3D", "Outside/StationExt", transform=xf(-0.4, 7.85, -2.65),
      light_color=col(1, 0.3, 0.12), light_energy=1.4, omni_range=4.0, light_volumetric_fog_energy=1.0)
 node("Flood", "instance:m_lot_flood", "Outside/StationExt", transform=xf(1.75, 2.72, -2.41, rot_y(180)))
 node("FloodLight", "SpotLight3D", "Outside/StationExt", transform=xf(1.75, 2.62, -2.85, "1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5"),
@@ -920,6 +985,182 @@ node("Model", "instance:m_lot_dumpster", "Outside/StationExt/Dumpster")
 node("Shape", "CollisionShape3D", "Outside/StationExt/Dumpster", transform=xf(0, 0.6, 0), shape=box_shape((2.0, 1.2, 1.3)))
 node("Payphone", "instance:m_lot_payphone", "Outside/StationExt", transform=xf(6.6, 0.04, -14.6, rot_y(200)))
 node("PaperBox", "instance:m_lot_paperbox", "Outside/StationExt", transform=xf(-3.3, 0.04, -14.7, rot_y(175)))
+
+
+# ---------- the station building: two storeys of brick around the booth ----------
+# From outside, KVLT is an 18 x 12 m two-storey brick building; the booth is its front
+# right corner on the ground floor (window onto the lot, door on the east side) and the
+# transmitter room sits behind it. Nobody goes inside the rest, so the ground floor around
+# those two rooms and the whole upper floor are solid blocks with real recesses for the
+# windows, the entrance and the garage bay.
+BX0, BX1, BZ0, BZ1 = -15.6, 2.4, -2.4, 9.6
+H1, H2 = 3.0, 6.6
+node("Station", "Node3D", "Outside")
+node("Block", "CSGCombiner3D", "Outside/Station", use_collision="true")
+def sbox(name, x0, x1, y0, y1, z0, z1, material="brick", operation=None, parent="Outside/Station/Block"):
+    csg(name, (round(x1 - x0, 4), round(y1 - y0, 4), round(z1 - z0, 4)),
+        (round((x0 + x1) / 2, 4), round((y0 + y1) / 2, 4), round((z0 + z1) / 2, 4)), material, parent=parent, operation=operation)
+# upper storey over everything, ground-floor blocks around the booth and the transmitter room
+sbox("Upper", BX0, BX1, H1, H2, BZ0, BZ1)
+sbox("GroundWest", BX0, -5.65, 0, H1, BZ0, BZ1)
+sbox("GroundFront", -5.65, -2.4, 0, H1, BZ0, -1.25)
+sbox("GroundMid", -5.65, -2.4, 0, H1, 1.95, BZ1)
+sbox("GroundBack", -2.4, BX1, 0, H1, 1.9, BZ1)
+sbox("Parapet", BX0, BX1, H2, H2 + 0.45, BZ0, BZ1)
+sbox("ParapetIn", BX0 + 0.25, BX1 - 0.25, H2 - 0.05, H2 + 0.6, BZ0 + 0.25, BZ1 - 0.25, operation=2)
+UPPER_X = (1.25, -1.35, -3.95, -6.55, -9.15, -11.75, -14.35)
+WIN_W, WIN_H, WIN_Y = 1.3, 1.5, 4.85
+def recess(name, x, y, w, h, depth, face="front"):
+    if face == "front":
+        sbox(name, x - w / 2, x + w / 2, y - h / 2, y + h / 2, BZ0 - 0.1, BZ0 + depth, operation=2)
+    elif face == "east":
+        sbox(name, BX1 - depth, BX1 + 0.1, y - h / 2, y + h / 2, x - w / 2, x + w / 2, operation=2)
+    else:   # west
+        sbox(name, BX0 - 0.1, BX0 + depth, y - h / 2, y + h / 2, x - w / 2, x + w / 2, operation=2)
+node("Dressing", "Node3D", "Outside/Station")
+D = "Outside/Station/Dressing"
+FACE = {"front": I, "east": rot_y(-90), "west": rot_y(90)}   # local -Z = out of the wall
+def face_pos(face, u, y, inset):
+    return {"front": (u, y, BZ0 + inset), "east": (BX1 - inset, y, u), "west": (BX0 + inset, y, u)}[face]
+def window(name, face, u, y, w=WIN_W, h=WIN_H, img="office_window_0.png", depth=0.18):
+    """A recessed office window: dark glass with a blind behind it, a frame and mullion,
+    a cast sill and a soldier-course lintel."""
+    recess("R" + name, u, y, w, h, depth, face)
+    basis = FACE[face]
+    node(name, "Node3D", D, transform=xf(*face_pos(face, u, y, depth - 0.005), basis))
+    # QuadMesh faces +Z; the front wall faces -Z, so turn it round.
+    node("Glass", "MeshInstance3D", f"{D}/{name}", transform=xf(0, 0, 0, rot_y(180)),
+         mesh=sub("QuadMesh", f"q_win_{name}", size=f"Vector2({w}, {h})", material=poster_mat(f"pm_win_{name}", img)))
+    for nm, size, pos in (("FrameT", (w, 0.06, 0.06), (0, h / 2 - 0.03, -0.03)), ("FrameB", (w, 0.06, 0.06), (0, -h / 2 + 0.03, -0.03)),
+                          ("FrameL", (0.06, h, 0.06), (-w / 2 + 0.03, 0, -0.03)), ("FrameR", (0.06, h, 0.06), (w / 2 - 0.03, 0, -0.03)),
+                          ("Mullion", (0.04, h, 0.04), (0, 0, -0.03)), ("Transom", (w, 0.04, 0.04), (0, h * 0.18, -0.03))):
+        node(nm, "MeshInstance3D", f"{D}/{name}", transform=xf(*pos), mesh=box_mesh(size, "frame"))
+    node(name + "Sill", "MeshInstance3D", D, transform=xf(*face_pos(face, u, y - h / 2 - 0.035, -0.04), basis),
+         mesh=box_mesh((w + 0.14, 0.07, 0.3), "trim"))
+    node(name + "Lintel", "MeshInstance3D", D, transform=xf(*face_pos(face, u, y + h / 2 + 0.11, -0.01), basis),
+         mesh=box_mesh((w + 0.24, 0.22, 0.04), "trim"))
+for i, x in enumerate(UPPER_X):
+    window(f"Up{i}", "front", x, WIN_Y, img=f"office_window_{i % 4}.png")
+for i, z in enumerate((-0.6, 2.6, 5.8, 8.6)):
+    window(f"East{i}", "east", z, WIN_Y, img=f"office_window_{(i + 2) % 4}.png")
+for i, z in enumerate((0.0, 3.2, 6.4)):
+    window(f"West{i}", "west", z, WIN_Y, img=f"office_window_{(i + 1) % 4}.png")
+window("GroundW1", "front", -7.4, 1.55, w=1.8, h=1.3, img="office_window_3.png")
+window("GroundW2", "front", -14.3, 1.55, w=1.0, h=1.3, img="office_window_1.png")
+window("GroundE1", "east", 7.6, 1.55, w=1.2, h=1.2, img="office_window_2.png")
+# The manager's office: on nights 4 and 5 a dim lamp is on up there (booth.gd).
+node("MgmtLamp", "OmniLight3D", "Outside/Station", transform=xf(-6.55, 4.9, -1.6), visible="false",
+     light_color=col(1, 0.62, 0.3), light_energy=0.9, omni_range=2.4, light_volumetric_fog_energy=0.4)
+# Front entrance: a deep vestibule with double glass doors, a concrete step and a canopy
+# carrying the KVLT 1340 lettering.
+EX = -4.0
+recess("REntry", EX, 1.25, 1.9, 2.5, 0.6)
+node("Entry", "Node3D", D, transform=xf(EX, 0, BZ0 + 0.595))
+for k, dx in enumerate((-0.45, 0.45)):
+    node(f"DoorGlass{k}", "MeshInstance3D", f"{D}/Entry", transform=xf(dx, 1.12, 0), mesh=box_mesh((0.8, 2.1, 0.02), "darkglass"))
+    for nm, size, pos in (("T", (0.86, 0.07, 0.05), (dx, 2.17, -0.02)), ("B", (0.86, 0.18, 0.05), (dx, 0.12, -0.02)),
+                          ("L", (0.06, 2.2, 0.05), (dx - 0.43, 1.1, -0.02)), ("R", (0.06, 2.2, 0.05), (dx + 0.43, 1.1, -0.02)),
+                          ("Bar", (0.5, 0.04, 0.04), (dx, 1.05, -0.05))):
+        node(f"Door{k}{nm}", "MeshInstance3D", f"{D}/Entry", transform=xf(*pos), mesh=box_mesh(size, "metal"))
+node("Transom", "MeshInstance3D", f"{D}/Entry", transform=xf(0, 2.36, 0), mesh=box_mesh((1.86, 0.24, 0.02), "darkglass"))
+node("Step", "MeshInstance3D", D, transform=xf(EX, 0.08, BZ0 - 0.2), mesh=box_mesh((2.4, 0.16, 0.6), "trim"))
+node("Canopy", "MeshInstance3D", D, transform=xf(EX, 2.72, BZ0 - 0.6), mesh=box_mesh((3.0, 0.12, 1.25), "trim"))
+node("Fascia", "MeshInstance3D", D, transform=xf(EX, 2.92, BZ0 - 1.2), mesh=box_mesh((3.0, 0.5, 0.08), "frame"))
+node("Letters", "MeshInstance3D", D, transform=xf(EX, 2.93, BZ0 - 1.245, rot_y(180)),
+     mesh=sub("QuadMesh", "q_letters", size="Vector2(2.8, 0.56)",
+              material=sub("StandardMaterial3D", "m_letters", albedo_texture=tex("station_letters.png"),
+                           transparency=2, alpha_scissor_threshold=0.5, roughness=0.7,
+                           emission_enabled="true", emission=col(0.9, 0.85, 0.7), emission_energy_multiplier=0.25,
+                           emission_texture=tex("station_letters.png"))))
+node("EntryLight", "OmniLight3D", "Outside/Station", transform=xf(EX, 2.45, BZ0 - 0.5),
+     light_color=col(1, 0.78, 0.5), light_energy=1.2, omni_range=3.5, shadow_enabled="true")
+# Garage bay for the station van.
+GX = -11.2
+recess("RGarage", GX, 1.45, 3.4, 2.9, 0.25)
+node("GarageDoor", "MeshInstance3D", D, transform=xf(GX, 1.45, BZ0 + 0.245, rot_y(180)),
+     mesh=sub("QuadMesh", "q_garage", size="Vector2(3.4, 2.9)", material=poster_mat("pm_garage", "garage_door.png")))
+node("GarageHeader", "MeshInstance3D", D, transform=xf(GX, 3.0 - 0.08, BZ0 - 0.02), mesh=box_mesh((3.7, 0.16, 0.06), "trim"))
+for k, dx in enumerate((-1.78, 1.78)):
+    node(f"Bollard{k}", "MeshInstance3D", D, transform=xf(GX + dx, 0.5, BZ0 - 0.3),
+         mesh=sub("CylinderMesh", f"bollard{k}", top_radius=0.09, bottom_radius=0.09, height=1.0, radial_segments=16, material=M["paint_y"]))
+node("GarageLight", "OmniLight3D", "Outside/Station", transform=xf(GX, 3.2, BZ0 - 0.4),
+     light_color=col(1, 0.6, 0.3), light_energy=0.8, omni_range=4.0)
+# Sodium wall packs washing the brick, so the facade reads at night.
+for k, (pos, basis) in enumerate((((-8.6, 3.55, BZ0 - 0.25), "1, 0, 0, 0, 0.342, -0.94, 0, 0.94, 0.342"),
+                                  ((-14.0, 3.55, BZ0 - 0.25), "1, 0, 0, 0, 0.342, -0.94, 0, 0.94, 0.342"),
+                                  ((BX1 + 0.25, 2.7, 4.6), "0, 0, 1, 0.94, 0.342, 0, -0.342, 0.94, 0"))):
+    node(f"WallPack{k}", "SpotLight3D", "Outside/Station", transform=xf(*pos, basis),
+         light_color=col(1, 0.62, 0.3), light_energy=6.0, spot_range=9.0, spot_angle=60.0,
+         spot_attenuation=0.9, light_volumetric_fog_energy=0.6)
+    node(f"WallPackBox{k}", "MeshInstance3D", D, transform=xf(pos[0], pos[1] + 0.12, pos[2] + (0.12 if k < 2 else 0)) if k < 2 else xf(pos[0] - 0.12, pos[1] + 0.12, pos[2]),
+         mesh=box_mesh((0.3, 0.22, 0.2), "metal"))
+# Service door on the east side, behind the booth.
+recess("RService", 4.6, 1.05, 1.0, 2.1, 0.12, "east")
+node("ServiceDoor", "MeshInstance3D", D, transform=xf(BX1 - 0.115, 1.05, 4.6), mesh=box_mesh((0.04, 2.08, 0.98), "door"))
+node("ServiceKnob", "MeshInstance3D", D, transform=xf(BX1 - 0.08, 1.0, 4.95), mesh=box_mesh((0.04, 0.06, 0.06), "metal"))
+# Belt course between the floors, coping on the parapet, roof membrane.
+node("Belt", "MeshInstance3D", D, transform=xf((BX0 + BX1) / 2, H1 + 0.1, BZ0 - 0.03), mesh=box_mesh((BX1 - BX0 + 0.06, 0.2, 0.06), "trim"))
+node("BeltE", "MeshInstance3D", D, transform=xf(BX1 + 0.03, H1 + 0.1, (BZ0 + BZ1) / 2), mesh=box_mesh((0.06, 0.2, BZ1 - BZ0), "trim"))
+for nm, size, pos in (("CopeF", (BX1 - BX0 + 0.1, 0.08, 0.36), ((BX0 + BX1) / 2, H2 + 0.49, BZ0 + 0.13)),
+                      ("CopeB", (BX1 - BX0 + 0.1, 0.08, 0.36), ((BX0 + BX1) / 2, H2 + 0.49, BZ1 - 0.13)),
+                      ("CopeE", (0.36, 0.08, BZ1 - BZ0), (BX1 - 0.13, H2 + 0.49, (BZ0 + BZ1) / 2)),
+                      ("CopeW", (0.36, 0.08, BZ1 - BZ0), (BX0 + 0.13, H2 + 0.49, (BZ0 + BZ1) / 2))):
+    node(nm, "MeshInstance3D", D, transform=xf(*pos), mesh=box_mesh(size, "trim"))
+node("Roof", "MeshInstance3D", D, transform=xf((BX0 + BX1) / 2, H2 + 0.01, (BZ0 + BZ1) / 2),
+     mesh=box_mesh((BX1 - BX0 - 0.5, 0.02, BZ1 - BZ0 - 0.5), "roofmem"))
+# Gutter along the front and downspouts with conductor heads.
+node("Gutter", "MeshInstance3D", D, transform=xf((BX0 + BX1) / 2, H2 - 0.1, BZ0 - 0.09), mesh=box_mesh((BX1 - BX0, 0.13, 0.14), "gutter"))
+node("GutterE", "MeshInstance3D", D, transform=xf(BX1 + 0.09, H2 - 0.1, (BZ0 + BZ1) / 2), mesh=box_mesh((0.14, 0.13, BZ1 - BZ0), "gutter"))
+for k, (x, z) in enumerate(((2.15, BZ0 - 0.12), (-8.5, BZ0 - 0.12), (-15.35, BZ0 - 0.12), (BX1 + 0.12, 9.3), (BX1 + 0.12, 3.5))):
+    line(f"Downspout{k}", (x, 0.15, z), (x, H2 - 0.2, z), 0.05, "gutter", parent=D, sides=10)
+    node(f"Shoe{k}", "MeshInstance3D", D, transform=xf(x, 0.1, z - (0.12 if z < 0 else 0)), mesh=box_mesh((0.12, 0.12, 0.2), "gutter"))
+    node(f"Head{k}", "MeshInstance3D", D, transform=xf(x, H2 - 0.3, z), mesh=box_mesh((0.22, 0.26, 0.18), "gutter"))
+# Rooftop: two HVAC units, the satellite dish and a short antenna mast with a beacon.
+node("HVAC1", "instance:m_roof_hvac", D, transform=xf(-6.0, H2 + 0.02, 3.4, rot_y(8)))
+node("HVAC2", "instance:m_roof_hvac", D, transform=xf(-11.4, H2 + 0.02, 6.2, rot_y(-4)))
+node("Dish", "instance:m_sat_dish", D, transform=xf(-13.4, H2 + 0.02, 1.2, rot_y(205)))
+MAST = (-2.6, H2, 5.0)
+line("Mast", MAST, (MAST[0], H2 + 7.5, MAST[2]), 0.06, "guy", parent=D, sides=8)
+for k, h in enumerate((2.5, 4.5, 6.5)):
+    line(f"MastArm{k}", (MAST[0] - 0.7, H2 + h, MAST[2]), (MAST[0] + 0.7, H2 + h, MAST[2]), 0.02, "guy", parent=D, sides=6)
+for k, (dx, dz) in enumerate(((3.0, 0), (-1.5, 2.6), (-1.5, -2.6))):
+    line(f"MastGuy{k}", (MAST[0], H2 + 6.0, MAST[2]), (MAST[0] + dx, H2 + 0.05, MAST[2] + dz), 0.008, "guy", parent=D, sides=4)
+node("MastBeacon", "MeshInstance3D", D, transform=xf(MAST[0], H2 + 7.6, MAST[2]),
+     mesh=sub("SphereMesh", "mastbeacon", radius=0.09, height=0.18, material=M["beacon"]))
+# West apron in front of the garage (the lot's asphalt stops at the fence).
+plane("Apron", ((BX0 + -7.2) / 2, -6.2), (-7.2 - BX0, 7.6), "asphalt", parent="Outside/Ground", y=-0.006)
+plane("BackLot", ((BX0 + BX1) / 2 - 2, 14.0), (34, 9), "gravel", parent="Outside/Ground", y=-0.012)
+
+# ---------- the yard: stuff left lying around the station ----------
+node("Yard", "Node3D", "Outside")
+Y = "Outside/Yard"
+node("Van", "Node3D", Y, transform=xf(-11.0, 0, -6.4, rot_y(3)))
+node("Model", "instance:m_van", f"{Y}/Van")
+VL = sub("StandardMaterial3D", "m_van_livery", albedo_texture=tex("van_livery.png"), transparency=2,
+         alpha_scissor_threshold=0.4, roughness=0.5)
+for k, (x, deg) in enumerate(((1.012, 90), (-1.012, -90))):
+    node(f"Livery{k}", "MeshInstance3D", f"{Y}/Van", transform=xf(x, 1.38, -0.55 if x > 0 else -0.55, rot_y(deg)),
+         mesh=sub("QuadMesh", f"q_livery{k}", size="Vector2(2.6, 1.3)", material=VL))
+for k, (x, z, deg, tipped) in enumerate(((-13.9, -3.0, 0, False), (-14.55, -3.15, 40, False), (-14.2, -3.75, 75, False), (-13.2, -3.6, 0, True))):
+    if tipped:   # one drum on its side, rolled away from the others
+        node(f"Drum{k}", "instance:m_drum", Y, transform=xf(x, 0.3, z, "0, -1, 0, 1, 0, 0, 0, 0, 1"))
+    else:
+        node(f"Drum{k}", "instance:m_drum", Y, transform=xf(x, 0, z, rot_y(deg)))
+for k in range(3):   # a stack of pallets by the dumpster, and one leaning on the east wall
+    node(f"Pallet{k}", "instance:m_pallet", Y, transform=xf(7.2 + (k % 2) * 0.05, k * 0.145, -5.4, rot_y(8 + k * 5)))
+node("PalletLean", "instance:m_pallet", Y, transform=xf(2.7, 0.58, 6.8, "0, 0, -1, -0.966, -0.259, 0, -0.259, 0.966, 0"))   # on edge, top against the wall
+for k in range(3):   # old tyres stacked by the fence; two more by the garage
+    node(f"Tyre{k}", "instance:m_tyre", Y, transform=xf(-6.4, k * 0.19, -11.6, rot_y(k * 33)))
+node("TyreA", "instance:m_tyre", Y, transform=xf(-14.6, 0, -7.4, rot_y(10)))
+node("TyreB", "instance:m_tyre", Y, transform=xf(-14.1, 0.34, -8.1, "1, 0, 0, 0, 0, 1, 0, -1, 0"))
+node("Picnic", "instance:m_picnic", Y, transform=xf(10.4, 0, 3.2, rot_y(18)))
+node("BikeRack", "instance:m_bikerack", Y, transform=xf(-6.4, 0, -3.15))
+node("Ladder", "instance:m_ladder", Y, transform=xf(3.05, 0, 7.6, "0, 0, -1, -0.208, 0.978, 0, 0.978, 0.208, 0"))   # leaning on the east wall
+node("Generator", "instance:m_generator", Y, transform=xf(3.35, 0, 5.2, rot_y(-80)))
+node("Litter0", "instance:m_litter", Y, transform=xf(6.1, 0.01, -9.0, rot_y(40)))
+node("Litter1", "instance:m_litter", Y, transform=xf(1.2, 0.01, -6.3, rot_y(120)), visible="false")
+node("Litter2", "instance:m_litter", Y, transform=xf(-3.6, 0.01, -9.4, rot_y(210)), visible="false")
+node("Litter3", "instance:m_litter", Y, transform=xf(4.6, 0.01, 1.8, rot_y(300)), visible="false")
 
 # Transmitter tower with its red beacon.
 node("Tower", "Node3D", "Outside", transform=xf(9, -0.2, -38))
@@ -1099,6 +1340,7 @@ node("Text", "Label", "HUD/ShiftOverlay", anchors_preset=15, anchor_right=1.0,
         "theme_override_colors/font_color": col(0.9, 0.88, 0.82)})
 
 centered_panel("ShopPanel", "22_shop", w=380, h=300, style=False)
+centered_panel("RequestsPanel", "24_requests", w=330, h=230, style=False)
 
 # ---------- film post-process (drawn over the 3D, under the HUD) ----------
 node("Post", "CanvasLayer", ".", layer=0)
@@ -1131,6 +1373,19 @@ header = """[gd_scene format=3]
 [ext_resource type="AudioStream" path="res://audio/sfx/teletype.wav" id="21_teletype"]
 [ext_resource type="Script" path="res://scripts/shop_panel.gd" id="22_shop"]
 [ext_resource type="Shader" path="res://shaders/film_post.gdshader" id="23_film"]
+[ext_resource type="Script" path="res://scripts/requests_panel.gd" id="24_requests"]
+[ext_resource type="PackedScene" path="res://art/models/studio_chair.glb" id="m_chair"]
+[ext_resource type="PackedScene" path="res://art/models/station_van.glb" id="m_van"]
+[ext_resource type="PackedScene" path="res://art/models/oil_drum.glb" id="m_drum"]
+[ext_resource type="PackedScene" path="res://art/models/pallet.glb" id="m_pallet"]
+[ext_resource type="PackedScene" path="res://art/models/tyre.glb" id="m_tyre"]
+[ext_resource type="PackedScene" path="res://art/models/picnic_table.glb" id="m_picnic"]
+[ext_resource type="PackedScene" path="res://art/models/bike_rack.glb" id="m_bikerack"]
+[ext_resource type="PackedScene" path="res://art/models/ladder.glb" id="m_ladder"]
+[ext_resource type="PackedScene" path="res://art/models/generator.glb" id="m_generator"]
+[ext_resource type="PackedScene" path="res://art/models/sat_dish.glb" id="m_sat_dish"]
+[ext_resource type="PackedScene" path="res://art/models/roof_hvac.glb" id="m_roof_hvac"]
+[ext_resource type="PackedScene" path="res://art/models/litter.glb" id="m_litter"]
 [ext_resource type="PackedScene" path="res://art/models/mixing_board.glb" id="m_board"]
 [ext_resource type="PackedScene" path="res://art/models/tape_deck.glb" id="m_deck"]
 [ext_resource type="PackedScene" path="res://art/models/tuner.glb" id="m_tuner"]

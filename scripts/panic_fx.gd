@@ -54,9 +54,20 @@ func _player(path: String) -> AudioStreamPlayer:
 	return p
 
 
+var _rise := 0.5
+
+
 func start() -> void:
-	_target = 1.0
-	if not _breath.playing:
+	set_level(1.0, 0.5)
+
+
+## Eases toward `target` (0..1) at `rise` per second. The booth caller drives this
+## line by line: a faint unease while he chats, then a fast climb once he starts
+## describing the room. Higher panic also rises faster.
+func set_level(target: float, rise: float = 0.5) -> void:
+	_target = clampf(target, 0.0, 1.0)
+	_rise = rise
+	if _target > 0.05 and not _breath.playing:
 		_breath.play()
 
 
@@ -67,7 +78,7 @@ func calm() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	# Panic comes on in a couple of seconds and fades out more slowly.
-	amount = move_toward(amount, _target, delta * (0.5 if _target > amount else 0.25))
+	amount = move_toward(amount, _target, delta * (_rise if _target > amount else 0.25))
 	if amount <= 0.001:
 		_mat.set_shader_parameter("amount", 0.0)
 		if _breath.playing:

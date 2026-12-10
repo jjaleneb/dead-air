@@ -7,6 +7,10 @@ extends UIPanel
 ##   { "freq": 610, "kind": "numbers", "text": "...seven... four..." }
 ##   { "freq": 880, "kind": "broadcast", "text": "...", "from": "02:00" }
 ##   { "freq": 1520, "kind": "echo", "from": "03:30" }   <- hears the NEXT caller early
+##   { "freq": 760, "kind": "1971", "text": "..." }      <- an old broadcast from the night it happened
+##   { "freq": 1100, "kind": "whisper", "text": "...", "sound": "res://audio/sfx/whisper_name.wav" }
+##   { "freq": 1290, "kind": "ahead", "seconds": 4 }     <- your own station, a few seconds early
+## Every night file has its own list, and they get stranger as the week goes on.
 
 const BAND_MIN := 530
 const BAND_MAX := 1700
@@ -18,6 +22,8 @@ const CAPTURE_WITH_ANTENNA := 20.0
 const CLEAR := 0.6
 
 @export var director: NightDirector
+## Set by booth.gd: the "ahead" frequency plays the station's own record a few seconds early.
+var broadcast: Broadcast
 
 var _freq_label: Label
 var _slider: HSlider
@@ -62,6 +68,8 @@ func _ready() -> void:
 	_streams = {
 		"numbers": load("res://audio/sfx/numbers_chime.wav"),
 		"broadcast": load("res://audio/songs/placeholder_loop.wav"),
+		"1971": load("res://audio/songs/missouri_waltz.mp3"),
+		"whisper": load("res://audio/sfx/whisper_loop.wav"),
 	}
 
 
@@ -105,15 +113,23 @@ func _retune() -> void:
 func _update_signal_audio(station: Dictionary, strength: float) -> void:
 	var kind: String = station.get("kind", "")
 	var stream: AudioStream = _streams.get(kind)
+	if station.has("sound") and ResourceLoader.exists(station["sound"]):
+		stream = load(station["sound"])
+	var from := 0.0
+	if kind == "ahead" and broadcast and broadcast.music.playing:
+		# The station's own record, a few seconds before it goes out.
+		stream = broadcast.music.stream
+		from = broadcast.music.get_playback_position() + float(station.get("seconds", 4))
 	if stream == null or strength <= 0.0:
 		_signal.stop()
 		return
 	if _signal.stream != stream:
 		_signal.stream = stream
-		_signal.pitch_scale = 0.8 if kind == "broadcast" else 1.0  # old tape runs slow
+		_signal.pitch_scale = {"broadcast": 0.8, "1971": 0.86, "whisper": 0.95}.get(kind, 1.0)  # old tape runs slow
+		_signal.stop()
 	if not _signal.playing:
-		_signal.play()
-	_signal.volume_db = linear_to_db(strength) - 4.0
+		_signal.play(from if kind == "ahead" else (randf() * 20.0 if kind == "1971" else 0.0))
+	_signal.volume_db = linear_to_db(strength) - (8.0 if kind == "1971" else 4.0)
 
 
 func _transcript(station: Dictionary, strength: float, freq: int) -> String:
@@ -124,6 +140,8 @@ func _transcript(station: Dictionary, strength: float, freq: int) -> String:
 	var text: String = station.get("text", "")
 	if station.get("kind", "") == "echo":
 		text = _echo_text()
+	elif station.get("kind", "") == "ahead":
+		text = _ahead_text(station)
 	if strength < CLEAR:
 		return _garble(text, strength / CLEAR)
 	return text
@@ -137,6 +155,16 @@ func _echo_text() -> String:
 	var screen: Array = next.get("screen", [])
 	var first: String = screen[0].get("text", "") if not screen.is_empty() else ""
 	return "...%s..." % first
+
+
+## Your own station, early: what's about to go out, and whoever rings next.
+func _ahead_text(station: Dictionary) -> String:
+	var secs := int(station.get("seconds", 4))
+	var on := "dead air"
+	if broadcast and broadcast.song_playing():
+		on = String(broadcast.now_song().get("title", "a record"))
+	var text: String = station.get("text", "...KVLT 1340. That's your station. That's %s. It's %d seconds ahead of you." % [on, secs])
+	return text.format({"song": on, "seconds": secs})
 
 
 ## Replaces most letters with dashes when the signal is weak; `clarity` 0..1.
