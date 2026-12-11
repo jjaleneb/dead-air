@@ -19,7 +19,7 @@
   The knocks, whispers, footsteps, doors, blinds and tape rewind are real recordings,
   credited below.
 - Songs and ad beds: public-domain recordings, listed below. See `docs/MUSIC.md`.
-  The songs were loudness-normalised (ffmpeg loudnorm, -16 LUFS); otherwise unchanged.
+  All songs are levelled to the same volume on the radio (`tools/level_songs.py`); otherwise unchanged.
 - Ambient events and dial sounds: CC0 / public-domain recordings from BigSoundBank.com,
   trimmed and processed by `tools/prep_bigsoundbank.sh` (muffled, slowed, levelled):
   - `knock.wav`: "Door" (#0015) by Joseph Sardin (bigsoundbank.com/door-s0015.html)
@@ -74,7 +74,7 @@ Internet Archive (Great 78 Project / George Blood transfers and the LOC National
 
 ## Songs by Kevin MacLeod (CC BY 4.0)
 Blues, rock, rap and synth-pop records in the crate, loudness-normalised by
-`tools/prep_incompetech.py`; otherwise unchanged. Each:
+`tools/level_songs.py`; otherwise unchanged. Each:
 "<Title>" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0,
 http://creativecommons.org/licenses/by/4.0/
 

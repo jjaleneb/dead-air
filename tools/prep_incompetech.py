@@ -3,7 +3,8 @@
     python3 tools/prep_incompetech.py <folder with the downloaded mp3s>
 
 Two-pass ffmpeg loudnorm to -16 LUFS / -1.5 dBTP, 128 kbps mp3 in audio/songs/,
-the same as every other song (see docs/MUSIC.md).
+as a first pass. Then run tools/level_songs.py, which sets every song to the same
+volume as heard through the radio's band filter (see docs/MUSIC.md).
 """
 import json, os, subprocess, sys
 

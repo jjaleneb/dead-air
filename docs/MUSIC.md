@@ -47,14 +47,16 @@ real licence you can link to in the credits.
 
 ## Loudness
 
-All the songs are loudness-normalised to the same target (EBU R128, **-16 LUFS
-integrated, -1.5 dBTP**) with ffmpeg's two-pass `loudnorm`, so no record (Valse
-Triste used to be the quiet one) jumps out or disappears. The file names didn't
-change. The untouched originals were kept in `_captures/orig_songs/` (gitignored).
-To normalise a new song the same way:
+Every song plays at the same volume on the radio. The Music bus cuts everything
+below 110 Hz and above 5.2 kHz, so a bass-heavy rock or rap track can measure the
+same as a 78 on its own and still sound quieter in the game. `tools/level_songs.py`
+measures each song through that same band (EBU R128 integrated loudness) and sets
+them all to about **-17 LUFS on the radio**, with a limiter keeping peaks under
+-1.5 dBTP. It starts from the untouched originals in `_captures/orig_songs/` and
+`_captures/incompetech/` (gitignored), so it can be run again safely. After adding
+a song, run:
 
-    ffmpeg -i in.mp3 -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
-    ffmpeg -i in.mp3 -af loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=..:measured_TP=..:measured_LRA=..:measured_thresh=..:offset=..:linear=true -c:a libmp3lame -b:a 128k out.mp3
+    python3 tools/level_songs.py
 
 `"length"` in `data/songs.json` is now the real running time of each file (the
 record crate reads the length from the audio file itself and only falls back to
