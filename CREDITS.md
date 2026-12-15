@@ -14,10 +14,13 @@
   macOS system fonts inside Blender and baked into the model textures.
 
 ## Audio
-- Menu theme, vinyl crackle, record skip and the phone, tube and breaker sounds are
+- Vinyl crackle, record skip and the phone, tube and breaker sounds are
   original, synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
   The knocks, whispers, footsteps, doors, blinds and tape rewind are real recordings,
   credited below.
+- Menu music (`audio/music/menu_theme.ogg`): "Berlin Town" by Kjartan Abel, CC BY 4.0,
+  https://freesound.org/s/564665/ (more at https://kjartan-abel.com/library). Edited to loop
+  seamlessly (leading silence trimmed, reverb tail folded over the loop point) and levelled.
 - Menu sounds (`audio/sfx/ui_move.wav`, `ui_select.wav`, `ui_back.wav`, `ui_pause.wav`):
   "The Essential Retro Video Game Sound Effects Collection [512 sounds]" by Juhani Junkala
   (SubspaceAudio), CC0, https://opengameart.org/content/512-sound-effects-8-bit-style.

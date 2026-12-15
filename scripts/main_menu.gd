@@ -1,9 +1,11 @@
 extends Control
+
 ## Start screen: Continue / New Game / Load Game / Settings / Quit, over a slowly
 ## drifting still of the booth, with the VHS look and the 80s menu theme.
 ## Everything is built in code (like the panels) so the .tscn stays tiny.
 
 const BOOTH_SCENE := "res://scenes/booth.tscn"
+const MENU_LOOP_OFFSET := 133.583333  # seconds; see the menu music setup in _ready()
 const CAPTURE_REQUEST := "res://_captures/request.json"
 const FONT_TITLE := preload("res://art/fonts/Anton-Regular.ttf")
 
@@ -50,10 +52,16 @@ func _ready() -> void:
 	create_tween().tween_property(_fade, "color:a", 0.0, 1.2)
 
 	_music = AudioStreamPlayer.new()
-	_music.stream = load("res://audio/music/menu_theme.wav")
-	_music.bus = &"Music"
-	# The WAV is imported with looping on (menu_theme.wav.import, edit/loop_mode=2,
-	# "Forward"), which is seamless. If that setting is ever lost, restart it anyway.
+	# "Berlin Town" by Kjartan Abel (CC BY 4.0), prepared by hand: the 3 s of silence
+	# at the start trimmed, then the song played once to the end of bar 50, then
+	# bars 1-50 again with the song's reverb tail mixed over the restart. Looping
+	# from LOOP_OFFSET to the end of the file repeats those 50 bars (90 BPM,
+	# 133.33 s) seamlessly, with no gap or cut-off tail.
+	var song := load("res://audio/music/menu_theme.ogg") as AudioStreamOggVorbis
+	song.loop = true
+	song.loop_offset = MENU_LOOP_OFFSET
+	_music.stream = song
+	# If looping is ever lost, restart it anyway.
 	_music.finished.connect(_music.play)
 	add_child(_music)
 	_music.play()

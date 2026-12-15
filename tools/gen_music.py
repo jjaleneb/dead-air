@@ -177,7 +177,8 @@ loop_n = int(round(8 * 4 * 60 / bpm * SR))
 tail = menu[loop_n:]
 menu = menu[:loop_n].copy()
 menu[:len(tail)] += tail
-write("audio/music/menu_theme.wav", menu)
+# Retired: the menu now uses "Berlin Town" by Kjartan Abel (audio/music/menu_theme.ogg).
+# write("audio/music/menu_theme.wav", menu)
 
 # ---------------------------------------------------------------- ad jingles
 JINGLES = {
