@@ -28,6 +28,7 @@ var font_title: FontVariation     # Anton, spaced out
 var _move: AudioStreamPlayer
 var _select: AudioStreamPlayer
 var _back: AudioStreamPlayer
+var _pause: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_move = _player("ui_move.wav", -14.0)
 	_select = _player("ui_select.wav", -12.0)
 	_back = _player("ui_back.wav", -12.0)
+	_pause = _player("ui_pause.wav", -12.0)
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -62,6 +64,10 @@ func play_select() -> void:
 
 func play_back() -> void:
 	_back.play()
+
+
+func play_pause() -> void:
+	_pause.play()
 
 
 ## Every button gets hover-to-focus, a tick on move, a blip on press and a

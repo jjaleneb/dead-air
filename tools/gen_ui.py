@@ -162,6 +162,8 @@ def soften(x, k=6):
 
 
 def sounds():
+    # Not called any more: the UI sounds are now ui_move/select/back/pause.wav from
+    # SubspaceAudio's CC0 512 retro pack (see CREDITS.md). Kept for reference.
     # hover: a short dry tick like a console switch
     write_wav("ui_move.wav", soften(tone(1900, 0.045, 0.7, 90.0) * 0.5))
     # select: two quick rising blips
@@ -179,7 +181,7 @@ glow_bar(256, 48, 1.35, "btn_pressed.png")
 slider()
 checks()
 rule()
-sounds()
+# sounds()  # replaced by CC0 recordings
 
 
 def title_logo(text="DEAD AIR", size=230, spacing=18):

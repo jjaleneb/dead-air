@@ -14,10 +14,15 @@
   macOS system fonts inside Blender and baked into the model textures.
 
 ## Audio
-- Menu theme, vinyl crackle, record skip and the UI, phone, tube and breaker sounds are
+- Menu theme, vinyl crackle, record skip and the phone, tube and breaker sounds are
   original, synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
   The knocks, whispers, footsteps, doors, blinds and tape rewind are real recordings,
   credited below.
+- Menu sounds (`audio/sfx/ui_move.wav`, `ui_select.wav`, `ui_back.wav`, `ui_pause.wav`):
+  "The Essential Retro Video Game Sound Effects Collection [512 sounds]" by Juhani Junkala
+  (SubspaceAudio), CC0, https://opengameart.org/content/512-sound-effects-8-bit-style.
+  Files used: `sfx_menu_move1`, `sfx_sounds_pause4_in`, `sfx_sounds_pause4_out`,
+  `sfx_sounds_pause2_in`; volume levelled, otherwise unchanged.
 - Songs and ad beds: public-domain recordings, listed below. See `docs/MUSIC.md`.
   All songs are levelled to the same volume on the radio (`tools/level_songs.py`); otherwise unchanged.
 - Ambient events and dial sounds: CC0 / public-domain recordings from BigSoundBank.com,
