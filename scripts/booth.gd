@@ -29,6 +29,11 @@ const CAPTURE_REQUEST := "res://_captures/request.json"
 @onready var tapes: TapeDeck = $Tapes
 @onready var shop_panel: ShopPanel = $HUD/ShopPanel
 @onready var money_label: Label = $HUD/Money
+## The ratings share, in blue under the money (built in code).
+var rating_label: Label
+var _rating_delta: Label
+var ratings_sheet: RatingsSheet
+var _dead_air_tonight := 0
 @onready var lamp_model: Node3D = $Props/Lamp
 @onready var decor_root: Node3D = $Desk/Decor
 @onready var prompt_label: Label = $HUD/Prompt
@@ -83,8 +88,13 @@ func _ready() -> void:
 	director.thought.connect(_show_thought)
 	director.shift_ended.connect(_on_shift_ended)
 	broadcast.now_playing_changed.connect(_on_now_playing_changed)
-	broadcast.dead_air_limit_reached.connect(
-			func(): _show_thought("Dead air. The binder was pretty clear about that."))
+	broadcast.dead_air_limit_reached.connect(func():
+			_dead_air_tonight += 1
+			GameState.add_rating("dead_air")
+			_show_thought("Dead air. The binder was pretty clear about that."))
+	broadcast.ad_jammed.connect(_on_ad_jammed_rating)
+	GameState.rating_changed.connect(_on_rating_changed)
+	_build_rating_hud()
 	record_panel.picked.connect(_on_record_picked)
 	record_panel.picked_secondary.connect(_on_record_queued)
 	director.skipped.connect(broadcast.skip_ahead)
@@ -148,6 +158,9 @@ func _begin_night() -> void:
 	broadcast.dead_air_limit = float(director.data.get("dead_air_limit", 15))
 	broadcast.apply_ad_settings(director.data.get("ads", {}))
 	GameState.earned_tonight = 0
+	GameState.rating_tonight = {}
+	_dead_air_tonight = 0
+	_update_rating()
 	_apply_night_props(n)
 	_apply_decay(n)
 	ambience = Ambience.new()
@@ -175,6 +188,9 @@ func _begin_night() -> void:
 
 
 func _on_shift_ended(n: int) -> void:
+	if _dead_air_tonight == 0:
+		GameState.add_rating("clean_night")
+	var entry := GameState.close_ratings()
 	if director.data.get("final", false):
 		endings.sign_off()   # the last night: no shop, no next shift
 		return
@@ -182,6 +198,9 @@ func _on_shift_ended(n: int) -> void:
 	_close_panels()
 	_show_overlay("5:00 AM\n\nNight %d complete." % n, 2.0)
 	await get_tree().create_timer(3.0).timeout
+	# The overnight ratings book comes first, then the catalog.
+	ratings_sheet.open_with(entry, GameState.rating_tonight)
+	await ratings_sheet.closed
 	# Spend the night's ad money before the next shift. The catalog sits above the
 	# black overlay; closing it (its button or Esc) starts the next night.
 	shop_panel.open()
@@ -261,6 +280,7 @@ func _speaker_name(speaker: String) -> String:
 
 func _on_call_ended(call_id: String, outcome: String, speaker: String) -> void:
 	GameState.record_call(call_id, outcome)
+	_rate_call(call_id, outcome, speaker)
 	var who := _speaker_name(speaker)
 	# You only learn who rang if you picked up; a missed call is just "Unknown".
 	if outcome == "missed":
@@ -483,6 +503,7 @@ func _set_request_status(call_id: String, status: String) -> void:
 	for r in requests:
 		if r.call == call_id and r.status in ["waiting", "wrong", "missed"]:
 			r.status = status
+			GameState.add_rating("request_" + status)
 
 
 func _on_call_aired(call_data: Dictionary) -> void:
@@ -506,8 +527,10 @@ func _on_song_started(song: Dictionary) -> void:
 	for r in requests:
 		if r.song == song.get("id", "") and r.status in ["wrong", "missed"]:
 			r.status = "late"
+			GameState.add_rating("request_late")
 		elif r.song == song.get("id", "") and r.status == "waiting" and r.call != _pending_request.get("call", ""):
 			r.status = "played"
+			GameState.add_rating("request_played")
 	if _pending_request.is_empty():
 		return
 	var req := _pending_request
@@ -988,6 +1011,85 @@ func _on_hovered_changed(target: Interactable) -> void:
 	prompt_label.text = target.prompt if target else ""
 
 
+# ---------- ratings ----------
+
+func _build_rating_hud() -> void:
+	rating_label = Label.new()
+	rating_label.name = "Rating"
+	rating_label.anchor_left = 1.0
+	rating_label.anchor_right = 1.0
+	rating_label.offset_left = -220.0
+	rating_label.offset_right = -16.0
+	rating_label.offset_top = 100.0
+	rating_label.offset_bottom = 124.0
+	rating_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	rating_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rating_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$HUD.add_child(rating_label)
+	$HUD.move_child(rating_label, money_label.get_index() + 1)
+	UITheme.style_osd(rating_label, 18, Color(0.45, 0.72, 1.0))
+	# The change floats up beside it for a moment (+0.15 / -0.10).
+	_rating_delta = Label.new()
+	_rating_delta.anchor_left = 1.0
+	_rating_delta.anchor_right = 1.0
+	_rating_delta.offset_left = -330.0
+	_rating_delta.offset_right = -130.0
+	_rating_delta.offset_top = 100.0
+	_rating_delta.offset_bottom = 124.0
+	_rating_delta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_rating_delta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rating_delta.modulate.a = 0.0
+	$HUD.add_child(_rating_delta)
+	UITheme.style_osd(_rating_delta, 16, Color(0.45, 0.72, 1.0))
+	ratings_sheet = RatingsSheet.new()
+	ratings_sheet.name = "RatingsSheet"
+	$HUD.add_child(ratings_sheet)
+	_panels.append(ratings_sheet)
+	_update_rating()
+
+
+func _update_rating() -> void:
+	if rating_label:
+		rating_label.text = "%.1f SHARE" % GameState.rating
+
+
+func _on_rating_changed(_share: float, delta: float) -> void:
+	_update_rating()
+	_rating_delta.text = "%+.2f" % delta
+	_rating_delta.add_theme_color_override("font_color", Color(0.45, 0.72, 1.0) if delta > 0 else Color(1.0, 0.45, 0.4))
+	_rating_delta.offset_top = 100.0
+	_rating_delta.offset_bottom = 124.0
+	_rating_delta.modulate.a = 1.0
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_rating_delta, "offset_top", 88.0, 1.6)
+	t.tween_property(_rating_delta, "offset_bottom", 112.0, 1.6)
+	t.tween_property(_rating_delta, "modulate:a", 0.0, 1.6).set_delay(0.6)
+	var flash := create_tween()
+	rating_label.modulate = Color(1.6, 1.6, 1.6)
+	flash.tween_property(rating_label, "modulate", Color.WHITE, 0.8)
+
+
+## Hanging up on a regular costs listeners; so does putting the wrong things on the air.
+func _rate_call(call_id: String, outcome: String, speaker: String) -> void:
+	var rules := GameState.rating_rules
+	if outcome == "hung_up":
+		var regular: bool = speaker in rules.get("regulars", []) or \
+				rules.get("regular_calls", []).any(func(c): return call_id.begins_with(c))
+		if regular:
+			GameState.add_rating("hung_up_regular")
+	elif outcome == "aired":
+		if speaker in ["kid", "line5"]:
+			GameState.add_rating("truth_line5")
+		elif speaker == "static":
+			GameState.add_rating("truth_static")
+
+
+func _on_ad_jammed_rating() -> void:
+	await get_tree().create_timer(30.0).timeout
+	if broadcast.jammed:
+		GameState.add_rating("jam_left")
+
+
 func _show_overlay(text: String, fade_in: float = 0.0) -> void:
 	overlay_label.text = text
 	overlay.show()
@@ -1093,6 +1195,14 @@ func _capture_open(what: String, show_it: bool) -> void:
 			endings._dawn(0.1)
 			endings._porch_light()
 			endings._town_lights(what.trim_prefix("dawn_"))
+		return
+	if what.begins_with("rate_"):   # "rate_request_played": add a ratings line item
+		if show_it:
+			GameState.add_rating(what.trim_prefix("rate_"))
+		return
+	if what == "shift_end":   # 5 AM now: the ratings sheet, then the catalog
+		if show_it:
+			_on_shift_ended(GameState.night)
 		return
 	if what.begins_with("flag_"):   # "flag_opened:logbook:n3": set a story flag
 		if show_it:

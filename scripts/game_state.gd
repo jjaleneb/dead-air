@@ -8,6 +8,8 @@ extends Node
 
 ## Fired when the Static score changes (the booth makes the VHS look worse).
 signal static_changed(level: int)
+## Fired when the ratings share changes (the HUD shows it under the money).
+signal rating_changed(share: float, delta: float)
 
 ## Three save slots, one file each. The game saves itself at the end of every night.
 const SLOT_COUNT := 3
@@ -34,6 +36,15 @@ var songs_played: Array = []
 var money: int = 0
 ## Earned so far this night (shown on the end-of-night screen; not saved).
 var earned_tonight: int = 0
+## The station's ratings share: the job done well (requests, no dead air...) raises
+## it, neglect lowers it. Rules in data/ratings.json. Saves from before it existed
+## start at the "start" value.
+var rating: float = 3.0
+## One entry per finished night: {"night": 1, "share": 3.4, "delta": 0.4}.
+var rating_history: Array = []
+## Tonight's line items for the 5 AM ratings sheet: key -> {"count", "points"} (not saved).
+var rating_tonight: Dictionary = {}
+var rating_rules: Dictionary = {}
 ## Ids of everything bought from the catalog.
 var owned: Array = []
 ## Which owned item fills each customisation slot, e.g. { "lamp_shade": "shade_red" }.
@@ -41,6 +52,10 @@ var equipped: Dictionary = {}
 
 
 func _ready() -> void:
+	var rf := FileAccess.open("res://data/ratings.json", FileAccess.READ)
+	if rf:
+		var parsed = JSON.parse_string(rf.get_as_text())
+		rating_rules = parsed if parsed is Dictionary else {}
 	_migrate_old_save()
 	# Running the booth scene directly (F6, dev captures) plays slot 1;
 	# the start screen calls start_new() / continue_slot() instead.
@@ -69,10 +84,10 @@ func slot_info(n: int) -> Dictionary:
 
 
 ## "sign_off", "off_air" ... from a save's flags, or "" if the week isn't over.
-func _ending_of(flags) -> String:
-	if not flags is Dictionary:
+func _ending_of(saved_flags) -> String:
+	if not saved_flags is Dictionary:
 		return ""
-	for k in flags:
+	for k in saved_flags:
 		if String(k).begins_with("ending:"):
 			return String(k).trim_prefix("ending:")
 	return ""
@@ -172,6 +187,29 @@ func add_static(amount: int, reason: String = "") -> void:
 	static_changed.emit(static_level)
 
 
+## Adds a ratings line item: `key` is one of the "points" in data/ratings.json.
+func add_rating(key: String, count: int = 1) -> void:
+	var pts := float(rating_rules.get("points", {}).get(key, 0.0)) * count
+	if pts == 0.0:
+		return
+	var item: Dictionary = rating_tonight.get(key, {"count": 0, "points": 0.0})
+	item.count += count
+	item.points += pts
+	rating_tonight[key] = item
+	rating = maxf(0.0, snappedf(rating + pts, 0.01))
+	print("Rating %+.2f (%s) -> %.2f" % [pts, key, rating])
+	rating_changed.emit(rating, pts)
+
+
+## Closes the night's book: records tonight's share and change.
+func close_ratings() -> Dictionary:
+	var before := float(rating_rules.get("start", 3.0)) if rating_history.is_empty() else float(rating_history.back().share)
+	var entry := {"night": night, "share": rating, "delta": snappedf(rating - before, 0.01)}
+	rating_history = rating_history.filter(func(e): return int(e.night) != night)
+	rating_history.append(entry)
+	return entry
+
+
 func advance_night() -> void:
 	night += 1
 	save_game()
@@ -192,6 +230,8 @@ func save_game() -> void:
 		"money": money,
 		"owned": owned,
 		"equipped": equipped,
+		"rating": rating,
+		"rating_history": rating_history,
 	}
 	var file := FileAccess.open(slot_path(slot), FileAccess.WRITE)
 	if file == null:
@@ -219,6 +259,8 @@ func load_game() -> void:
 	money = int(data.get("money", 0))
 	owned = data.get("owned", [])
 	equipped = data.get("equipped", {})
+	rating = float(data.get("rating", rating_rules.get("start", 3.0)))
+	rating_history = data.get("rating_history", [])
 
 
 func reset() -> void:
@@ -236,3 +278,6 @@ func _clear() -> void:
 	money = 0
 	owned = []
 	equipped = {}
+	rating = float(rating_rules.get("start", 3.0))
+	rating_history = []
+	rating_tonight = {}

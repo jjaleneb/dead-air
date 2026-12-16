@@ -180,3 +180,18 @@ height.
 - Capture hooks: `so_reflect`, `so_reset`, `so_loop`, `so_log`, `so_vignette`; a shot with
   `"keep_camera": true` leaves the camera to the ending. Menu captures take
   `"signed_off": true` to show the after-Sign-Off title screen.
+
+## Ratings (step 3: core)
+
+- `GameState.rating` is KVLT's share (starts at 3.0, saved; old saves start at 3.0).
+  `GameState.add_rating(key)` adds a line item; the points per key, the rivals, tier names
+  and Management's remarks live in `data/ratings.json`.
+- Shown in blue under the money ("3.4 SHARE"); each change floats up beside it.
+- Hooked up so far: requests played / late / wrong / missed, dead air past the limit,
+  hanging up on a regular (trucker, Marge, the insomniac), a jammed cart left for 30 s,
+  a night with no dead air, and the truth actions (line 5 / the kid on the air, the static
+  on the air).
+- At 5 AM the overnight book (`scripts/ratings_sheet.gd`) comes before the catalog: the
+  market table, tonight's line items, the share and tier, and a red-pen remark.
+  `GameState.close_ratings()` records `rating_history`.
+- Capture hooks: `rate_<key>` adds a line item, `shift_end` runs 5 AM.

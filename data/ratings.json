@@ -1,0 +1,48 @@
+{
+	"start": 3.0,
+	"floor": 1.5,
+	"points": {
+		"request_played": 0.15,
+		"request_late": 0.05,
+		"request_wrong": -0.10,
+		"request_missed": -0.15,
+		"dead_air": -0.10,
+		"hung_up_regular": -0.10,
+		"jam_left": -0.05,
+		"clean_night": 0.10,
+		"truth_line5": -0.25,
+		"truth_static": -0.20
+	},
+	"labels": {
+		"request_played": "Requests played",
+		"request_late": "Requests played late",
+		"request_wrong": "Wrong record for a request",
+		"request_missed": "Requests missed",
+		"dead_air": "Dead air",
+		"hung_up_regular": "Hung up on a regular",
+		"jam_left": "Jammed cart left running",
+		"clean_night": "No dead air all night",
+		"truth_line5": "Listener complaints: line 5 on the air",
+		"truth_static": "Listener complaints: the static on the air"
+	},
+	"regulars": ["trucker", "marge"],
+	"regular_calls": ["insomniac"],
+	"rivals": [
+		{"call": "KQRS 98 FM", "format": "Top 40", "share": [8.1, 8.2, 8.0, 8.3, 8.4]},
+		{"call": "WCLD 1180", "format": "Country", "share": [7.2, 7.0, 6.7, 6.3, 6.0]},
+		{"call": "KCWR 1490", "format": "News and talk", "share": [4.5, 4.1, 3.4, 2.6, 2.0]}
+	],
+	"tiers": [
+		{"below": 2.0, "name": "Dead last"},
+		{"below": 5.0, "name": "Holding"},
+		{"below": 8.0, "name": "Climbing"},
+		{"below": 999.0, "name": "Top of the market"}
+	],
+	"remarks": {
+		"down_big": "Unacceptable.",
+		"down": "See that it doesn't happen again.",
+		"flat": "Steady. Keep them listening.",
+		"up": "Better.",
+		"up_big": "They're all listening now."
+	}
+}
