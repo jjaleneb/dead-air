@@ -621,5 +621,44 @@
 			"from": "02:00",
 			"reaction": "That's his name. Over and over. Danny Price."
 		}
+	],
+	"tasks": [
+		{
+			"id": "sid_1",
+			"type": "station_id",
+			"at": "01:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_2",
+			"type": "station_id",
+			"at": "02:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_3",
+			"type": "station_id",
+			"at": "03:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_4",
+			"type": "station_id",
+			"at": "04:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "diner_spot_n4",
+			"type": "sponsor",
+			"ad": "diner_ad",
+			"before": "01:30",
+			"label": "Riverside Diner spot, before 1:30"
+		},
+		{
+			"id": "road_n4",
+			"type": "wire_read",
+			"wire": "wx_n4_0025",
+			"label": "Read the valley weather"
+		}
 	]
 }

@@ -195,3 +195,19 @@ height.
   market table, tonight's line items, the share and tier, and a red-pen remark.
   `GameState.close_ratings()` records `rating_history`.
 - Capture hooks: `rate_<key>` adds a line item, `shift_end` runs 5 AM.
+
+## Program log (step 4: scheduled tasks)
+
+- `"tasks"` in a night file (see scripts/program_log.gd for the full format):
+  - `station_id` at `"at"` (within `"within"` minutes, default 5): click the board.
+  - `sponsor`: play the ad `"ad"` between `"after"` and `"before"`.
+  - `wire_read`: read the bulletin `"wire"` on air before `"before"` (default 5 AM).
+- Done in time: +points; still open when the window closes (or at 5 AM): the `_missed`
+  key. Points and sheet labels are in data/ratings.json.
+- Any bulletin read on air counts (+wire_read); one with `"truth": true` (the night 3
+  vigil) brings complaints instead (truth_vigil).
+- A record starting within 2 s of the last one ending is a clean segue (+0.03, at most
+  five a night); queueing the next record makes it easy.
+- The clipboard on the desk (`program_log.glb`, `program_log_panel.gd`) lists tonight's
+  tasks with their times and ticks them off live.
+- Capture hooks: `program_log`, `station_id`.

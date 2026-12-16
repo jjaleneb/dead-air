@@ -324,5 +324,44 @@
 			"kind": "echo",
 			"from": "03:30"
 		}
+	],
+	"tasks": [
+		{
+			"id": "sid_1",
+			"type": "station_id",
+			"at": "01:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_2",
+			"type": "station_id",
+			"at": "02:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_3",
+			"type": "station_id",
+			"at": "03:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_4",
+			"type": "station_id",
+			"at": "04:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "diner_spot",
+			"type": "sponsor",
+			"ad": "diner_ad",
+			"before": "01:00",
+			"label": "Riverside Diner spot, before 1"
+		},
+		{
+			"id": "road_report",
+			"type": "wire_read",
+			"wire": "wx_0400",
+			"label": "Read the Route 9 fog report"
+		}
 	]
 }

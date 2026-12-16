@@ -549,8 +549,12 @@ model_at("Ashtray", "m_ashtray", "Props", (c[0], DESK, c[2]), visible="false")
 # with a pencil, and the message pad and sticky notes.
 c = place("CartStack", (-0.5, on_desk(0.09), -1.02), (0.118, 0.09, 0.146))
 model_at("CartStack", "m_cartstack", "Props", (c[0], DESK, c[2]))
-c = place("Papers", (-0.25, on_desk(0.011), -0.425), (0.305, 0.011, 0.24))
-node("Papers", "instance:m_papers", "Props", transform=xf(c[0], DESK, c[2], rot_y(90)))
+# The program log: tonight's station IDs, sponsor spots and wire reads (program_log_panel.gd),
+# a clipboard lying sideways in front of the board.
+s = (0.305, 0.03, 0.235)
+plog = interactable("ProgramLog", "program_log", "Check the program log",
+                    place("ProgramLog", (-0.25, on_desk(s[1]), -0.43), s), s, None)
+node("Model", "instance:m_program_log", plog, transform=xf(0, -s[1] / 2, 0, rot_y(84)))
 s = (0.199, 0.013, 0.189)   # the sticky notes: requests callers asked for (requests_panel.gd)
 notes = interactable("Requests", "requests", "Check the request notes",
                      place("Notes", (0.3, on_desk(s[1]), -0.43), s), s, None)
@@ -1439,6 +1443,7 @@ header = """[gd_scene format=3]
 [ext_resource type="PackedScene" path="res://art/models/transmitter.glb" id="m_transmitter"]
 [ext_resource type="PackedScene" path="res://art/models/steel_shelf.glb" id="m_steel_shelf"]
 [ext_resource type="PackedScene" path="res://art/models/tube_box.glb" id="m_tubebox"]
+[ext_resource type="PackedScene" path="res://art/models/program_log.glb" id="m_program_log"]
 [ext_resource type="PackedScene" path="res://art/models/town_house2.glb" id="m_town_house2"]
 [ext_resource type="PackedScene" path="res://art/models/town_bungalow.glb" id="m_town_bungalow"]
 [ext_resource type="PackedScene" path="res://art/models/town_shops.glb" id="m_town_shops"]

@@ -14,6 +14,10 @@ signal dead_air_limit_reached
 signal ad_completed(ad: Dictionary, amount: int)
 signal ad_jammed
 signal ad_lost(ad: Dictionary)
+## A record went straight into the next one with no gap (a clean segue).
+signal segued
+## The host read a station ID on the air.
+signal station_id_read
 
 const STATION_ID := [
 	{ "speaker": "host", "text": "You're listening to KVLT 1340 AM, the Voice of the Valley." },
@@ -22,6 +26,9 @@ const STATION_ID := [
 ## Songs and ads without their own "file" fall back to the placeholder tape;
 ## ads are sped up so they sound different from songs.
 const AD_PITCH := 1.4
+## A record that starts within this many milliseconds of the last one ending is a segue.
+const SEGUE_MS := 2000
+var _song_ended_ms := -1
 ## Record surface noise under every song, and an occasional skip, so any song
 ## (even a clean modern recording) sounds like it's coming off old vinyl.
 const CRACKLE_PATH := "res://audio/sfx/vinyl_crackle.wav"
@@ -123,6 +130,10 @@ func play_song(song: Dictionary, from_queue: bool = false) -> bool:
 	if caller_on_air():   # a queued record dropping in under a caller starts low
 		_duck_song(true)
 	GameState.record_song(song.get("id", ""))
+	# Within two seconds of the last record ending: a clean segue.
+	if _song_ended_ms >= 0 and Time.get_ticks_msec() - _song_ended_ms <= SEGUE_MS:
+		segued.emit()
+	_song_ended_ms = -1
 	song_started.emit(song)
 	return true
 
@@ -286,6 +297,9 @@ func station_id(time_text: String) -> void:
 		var copy: Dictionary = line.duplicate()
 		copy["text"] = String(copy["text"]).format({"time": time_text})
 		lines.append(copy)
+	if caller_on_air() or dialogue.is_active():
+		return
+	station_id_read.emit()
 	await talk("Station ID", lines)
 
 
@@ -400,6 +414,7 @@ func _finish() -> void:
 	var was_ad := content == Content.AD
 	_stop()
 	if not was_ad:
+		_song_ended_ms = Time.get_ticks_msec()
 		if not queued.is_empty():   # the queued record drops straight on
 			var next := queued
 			clear_queue()

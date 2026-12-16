@@ -33,6 +33,9 @@ const CAPTURE_REQUEST := "res://_captures/request.json"
 var rating_label: Label
 var _rating_delta: Label
 var ratings_sheet: RatingsSheet
+## Tonight's scheduled duties (station IDs, sponsor spots, wire reads) and the clipboard.
+var program_log: ProgramLog
+var program_log_panel: ProgramLogPanel
 var _dead_air_tonight := 0
 @onready var lamp_model: Node3D = $Props/Lamp
 @onready var decor_root: Node3D = $Desk/Decor
@@ -160,6 +163,7 @@ func _begin_night() -> void:
 	GameState.earned_tonight = 0
 	GameState.rating_tonight = {}
 	_dead_air_tonight = 0
+	program_log.setup(director.data)
 	_update_rating()
 	_apply_night_props(n)
 	_apply_decay(n)
@@ -188,6 +192,7 @@ func _begin_night() -> void:
 
 
 func _on_shift_ended(n: int) -> void:
+	program_log.close_night()
 	if _dead_air_tonight == 0:
 		GameState.add_rating("clean_night")
 	var entry := GameState.close_ratings()
@@ -256,6 +261,8 @@ func _on_interacted(id: StringName) -> void:
 			_open_tapes()
 		&"wire":
 			_open(wire_panel)
+		&"program_log":
+			_open(program_log_panel)
 		&"requests":
 			_close_panels()
 			requests_panel.open_with(requests)
@@ -1041,6 +1048,18 @@ func _build_rating_hud() -> void:
 	_rating_delta.modulate.a = 0.0
 	$HUD.add_child(_rating_delta)
 	UITheme.style_osd(_rating_delta, 16, Color(0.45, 0.72, 1.0))
+	program_log = ProgramLog.new()
+	program_log.name = "ProgramLog"
+	program_log.booth = self
+	program_log.director = director
+	program_log.broadcast = broadcast
+	add_child(program_log)
+	wire_panel.wire.bulletin_read.connect(program_log.on_bulletin_read)
+	program_log_panel = ProgramLogPanel.new()
+	program_log_panel.name = "ProgramLogPanel"
+	program_log_panel.log_node = program_log
+	$HUD.add_child(program_log_panel)
+	_panels.append(program_log_panel)
 	ratings_sheet = RatingsSheet.new()
 	ratings_sheet.name = "RatingsSheet"
 	$HUD.add_child(ratings_sheet)
@@ -1227,6 +1246,10 @@ func _capture_open(what: String, show_it: bool) -> void:
 			else: _close_panels()
 		"wire":
 			if show_it: _open(wire_panel)
+		"program_log":
+			if show_it: _open(program_log_panel)
+		"station_id":
+			if show_it: broadcast.station_id(director.clock_text())
 			else: _close_panels()
 		"logbook":
 			if show_it: logbook_panel.open_with(GameState.logbook)

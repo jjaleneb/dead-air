@@ -494,5 +494,31 @@
 			"sound": "res://audio/sfx/whisper_name.wav",
 			"reaction": "Behind the east wing. Under the floor. ...Oh, God."
 		}
+	],
+	"tasks": [
+		{
+			"id": "sid_1",
+			"type": "station_id",
+			"at": "01:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_2",
+			"type": "station_id",
+			"at": "02:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_3",
+			"type": "station_id",
+			"at": "03:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_4",
+			"type": "station_id",
+			"at": "04:00",
+			"label": "Station ID, top of the hour"
+		}
 	]
 }

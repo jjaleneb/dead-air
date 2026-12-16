@@ -95,7 +95,8 @@
 			"type": "wire",
 			"id": "news_n3_0210",
 			"title": "LOCAL NEWS  2:10 AM",
-			"text": "The vigil for Danny Price, the Coldwater Elementary boy missing fifteen years this week, is postponed because of the fog. Anyone with information should call the county sheriff"
+			"text": "The vigil for Danny Price, the Coldwater Elementary boy missing fifteen years this week, is postponed because of the fog. Anyone with information should call the county sheriff",
+			"truth": true
 		},
 		{
 			"at": "02:30",
@@ -589,5 +590,44 @@
 			"\"3:17 AM. Danny Price, put on air.\" That isn't my writing. And I never put anyone on air at 3:17.",
 			"Danny Price. I haven't heard that name since third grade."
 		]
-	}
+	},
+	"tasks": [
+		{
+			"id": "sid_1",
+			"type": "station_id",
+			"at": "01:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_2",
+			"type": "station_id",
+			"at": "02:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_3",
+			"type": "station_id",
+			"at": "03:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "sid_4",
+			"type": "station_id",
+			"at": "04:00",
+			"label": "Station ID, top of the hour"
+		},
+		{
+			"id": "bakery_spot",
+			"type": "sponsor",
+			"ad": "bakery_ad",
+			"before": "04:30",
+			"label": "Coldwater Bakery spot, before 4:30"
+		},
+		{
+			"id": "fog_advisory",
+			"type": "wire_read",
+			"wire": "wx_n3_0030",
+			"label": "Read the fog advisory"
+		}
+	]
 }

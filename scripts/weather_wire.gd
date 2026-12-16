@@ -4,6 +4,8 @@ extends Node
 ## it clatters, its lamp lights up, and the player can read the bulletin on air.
 
 signal bulletins_changed
+## A bulletin just went out on air (the program log and the ratings count it).
+signal bulletin_read(bulletin: Dictionary)
 
 @export var director: NightDirector
 @export var broadcast: Broadcast
@@ -44,6 +46,7 @@ func read_on_air(bulletin: Dictionary) -> void:
 	_update_lamp()
 	bulletins_changed.emit()
 	GameState.set_flag("wire:%s:read" % bulletin.get("id", ""))
+	bulletin_read.emit(bulletin)
 	await broadcast.talk(bulletin.get("title", "Bulletin"), _to_lines(bulletin.get("text", "")))
 
 
