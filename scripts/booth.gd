@@ -296,6 +296,8 @@ var _on_open_done := {}
 
 
 func _on_panel_closed(what: String) -> void:
+	# Remember that it was looked at tonight (endings check e.g. "opened:logbook:n3").
+	GameState.set_flag("opened:%s:n%d" % [what, GameState.night])
 	var lines: Array = director.data.get("on_open", {}).get(what, [])
 	if lines.is_empty() or _on_open_done.has(what):
 		return
@@ -1069,6 +1071,20 @@ func _run_captures() -> void:
 
 ## Lets a capture shot show a menu or panel ("open": "pause", "phone", ...).
 func _capture_open(what: String, show_it: bool) -> void:
+	if what.begins_with("say_"):   # "say_danny": answer the last-words card
+		if show_it:
+			endings._choice.id = what.trim_prefix("say_")
+		return
+	if what.begins_with("dawn_"):   # "dawn_high": the dawn town lights for a ratings tier
+		if show_it:
+			endings._dawn(0.1)
+			endings._porch_light()
+			endings._town_lights(what.trim_prefix("dawn_"))
+		return
+	if what.begins_with("flag_"):   # "flag_opened:logbook:n3": set a story flag
+		if show_it:
+			GameState.set_flag(what.trim_prefix("flag_"))
+		return
 	if what.begins_with("dial_"):   # "dial_1290": open the receiver tuned to 1290 kHz
 		if show_it:
 			_open(dial_panel)
@@ -1109,6 +1125,10 @@ func _capture_open(what: String, show_it: bool) -> void:
 				$Cemetery/Camera.current = true
 				$Cemetery/Camera.position = Vector3(10.5, 1.45, 0.0)
 				$Cemetery/Camera.rotation_degrees = Vector3(-6.0, 90.0, 0.0)
+		"cem_danny":   # close on Danny's stone (Stone2) and the flowers at its foot
+			if show_it:
+				$Cemetery/Camera.position = Vector3(7.3, 1.15, 0.35)
+				$Cemetery/Camera.rotation_degrees = Vector3(-22.0, 25.0, 0.0)
 		"cem_close":
 			if show_it:
 				$Cemetery/Camera.position = Vector3(4.2, 1.3, 0.0)
@@ -1119,6 +1139,23 @@ func _capture_open(what: String, show_it: bool) -> void:
 				$Cemetery/Camera.rotation_degrees = Vector3(-20.0, 90.0, 0.0)
 		"last_calls":
 			if show_it: endings._last_calls()
+		"last_words":   # the last broadcast card (pick with "say_<id>")
+			if show_it: endings._last_broadcast()
+		"next":   # skip ahead one dialogue line
+			if show_it and dialogue.visible:
+				if dialogue._typing:
+					dialogue._finish_typing()
+				dialogue._advance()
+		"tap_glass":
+			if show_it: endings._tap_on_glass()
+		"ticket":
+			if show_it:
+				endings.place_ticket()
+				endings._dawn(0.1)
+		"off_air":   # straight into the ending, as if the plug was pulled
+			if show_it:
+				endings._last_said = "sleep"
+				endings._off_air()
 		"sign_off":
 			if show_it: endings.sign_off()
 		"ring_booth":   # ring the night's first booth-describing caller on line 2 and screen it

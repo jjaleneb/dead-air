@@ -140,3 +140,23 @@ the dialogue box), `requests`, `figure`, `figure_b`, `amb_knock`,
 `dial_<kHz>` (e.g. `dial_1290`). A shot can also have `"freeze": true` (hold
 the walker in place off the walkable ground) and a 5th walker value for eye
 height.
+
+## Off the Air ending (December rework)
+
+- Clicking the transmitter with every `off_air_requires` flag set first plays **the last
+  broadcast**: Jamie sits down and picks one of three lines (`last_words` in
+  data/endings.json overrides the defaults in endings.gd). The east wing line only shows
+  with the Danny clues: Danny's calls aired on at least two nights (line 5 on night 2,
+  the kid on nights 3, 4, 5) and the logbook opened on night 3 (`opened:logbook:n3`).
+  The choice sets `last_words:<id>`.
+- Then the blinds lift, the man taps the glass once (`glass_tap.wav`), and the next
+  transmitter click pulls the plug. The clock blinks and stays at that minute.
+- Last calls: `last_calls`, then `last_calls_told` (east wing line) or
+  `last_calls_stopped`, and `last_calls_high` when the ratings tier is high.
+- Dawn: porch lights along the town by ratings tier (low: Marge's only; mid: three houses;
+  high: every house and the windows). Until ratings exist the tier is "mid".
+- The truck: leaves (`leaf_litter.glb`) on the hood and windshield and a 1987 ticket.
+- Cemetery: fresh flowers (`grave_flowers.glb`) at Danny's stone after the east wing line.
+- Every panel close sets `opened:<panel>:n<night>`.
+- New capture hooks: `last_words`, `say_<id>`, `tap_glass`, `ticket`, `off_air`,
+  `dawn_<tier>`, `flag_<flag>`, `next`, `cem_danny`.

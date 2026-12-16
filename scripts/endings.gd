@@ -9,23 +9,47 @@ extends Node
 ##                night after night. (Default: you kept the station on the air.)
 ##
 ##   OFF THE AIR  Everyone got what they were waiting for (the night file's
-##                "off_air_requires" flags), and you go to the transmitter and pull the
-##                plug. The dead phone lights up one last time to say goodbye, Marge's
-##                porch light comes on as dawn breaks, there's no grey car in the lot,
-##                and the last shot walks between two rows of plain headstones to a new
-##                one at the end: yours.
+##                "off_air_requires" flags). At the transmitter Jamie first sits back
+##                down for one last thing on the air (three lines; naming the east wing
+##                needs the Danny clues), then the man taps the glass once and Jamie
+##                pulls the plug anyway. The clock stops, the dead phone rings to say
+##                goodbye (Danny's words follow what Jamie said), porch lights come on
+##                at dawn (more of them the higher the ratings), Jamie's own truck sits
+##                under a year of leaves with a 1987 ticket on it, and the last shot
+##                walks between the plain headstones, past Danny's, to Jamie's.
 ##
 ## Names and the host's name live in data/endings.json.
 
 const ENDINGS_PATH := "res://data/endings.json"
 const TITLE_SCENE := "res://scenes/main_menu.tscn"
 const OUTSIDE_X := 2.45
+## Where the man stands to tap on the glass while Jamie heads for the transmitter.
+## The parking ticket under the truck's wiper, in the truck's own space (Outside/Pickup).
+const TICKET_POS := Vector3(0.25, 1.22, 1.0)
+const TICKET_ROT := Vector3(-55.0, 0.0, 4.0)
+## Leaves on the truck: [position, rotation in degrees, scale] for the hood and the windshield.
+const LEAVES := [[Vector3(0.0, 1.17, 1.75), Vector3(0, 20, 0), Vector3(0.62, 1, 0.62)], [Vector3(0.0, 1.21, 1.1), Vector3(0, 0, 0), Vector3(0.6, 1, 0.16)]]
+const LEAF_LITTER := preload("res://art/models/leaf_litter.glb")
+const GRAVE_FLOWERS := preload("res://art/models/grave_flowers.glb")
+const TAP_FIGURE := {"pose": "glass", "pos": [-0.75, -2.72], "yaw": 8.0, "flip": false}
+## The three things Jamie can say with the mic live for the last time. "needs":
+## "danny" only shows once the Danny clues are found. Overridable in endings.json.
+const LAST_WORDS := [
+	{"id": "sleep", "text": "This is KVLT 1340, Coldwater. Go to sleep."},
+	{"id": "danny", "needs": "danny", "text": "Danny Price is behind the east wing of Coldwater Elementary. Under the floor. Somebody go get him."},
+	{"id": "goodnight", "text": "That's the end of the overnight. Goodnight, everybody."},
+]
 
 var booth: Node3D
 var _data: Dictionary = {}
 var _dawn_walk := false
 var _done := false
 var _layer: CanvasLayer
+## Off the Air: what Jamie said on the air last ("" until then), and the choice in
+## progress (a capture can fill in "id" to pick for it).
+var _last_said := ""
+var _broadcasting := false
+var _choice := {"id": ""}
 
 
 func _ready() -> void:
@@ -46,7 +70,112 @@ func try_pull_plug() -> void:
 		if not flags.any(func(fl): return GameState.has_flag(fl)):
 			booth.show_thought(req.get("missing", "Not yet."))
 			return
+	if _broadcasting:
+		return
+	if _last_said.is_empty():
+		_last_broadcast()
+		return
 	_off_air()
+
+
+## The Danny clues: his calls (line 5 on night 2, the kid after that) went out on air
+## on at least two nights, and the logbook was opened on night 3, where someone wrote
+## "Danny Price, put on air".
+func danny_clues() -> bool:
+	var nights := 0
+	for calls in [["line5_n2_a", "line5_n2_b", "line5_n2_c"], ["kid_n3_house", "kid_n3_window"], ["kid_n4"], ["kid_n5"]]:
+		if calls.any(func(c): return GameState.has_flag("call:%s:aired" % c)):
+			nights += 1
+	return nights >= 2 and GameState.has_flag("opened:logbook:n3")
+
+
+## The ratings share once it exists (GameState.rating); the middle of the road until then.
+func share() -> float:
+	var r = GameState.get("rating")
+	return float(r) if r != null else 5.5
+
+
+## "low" under 4.0, "high" over 7.0, "mid" between.
+func share_tier() -> String:
+	var r := share()
+	return "low" if r < 4.0 else ("high" if r > 7.0 else "mid")
+
+
+## Before the plug: back in the chair, the mic live one last time.
+func _last_broadcast() -> void:
+	_broadcasting = true
+	booth.show_thought("Not yet. One last thing on the air.")
+	await get_tree().create_timer(2.0).timeout
+	booth.close_all_panels()
+	booth._walk.sit_down()
+	await get_tree().create_timer(1.0).timeout
+	_last_said = await _choose_last_words()
+	GameState.set_flag("last_words:" + _last_said)
+	var text := ""
+	for l in _data.get("last_words", LAST_WORDS):
+		if l.get("id", "") == _last_said:
+			text = l.get("text", "")
+	await booth.dialogue.play([{"speaker": "host", "text": text}])
+	await get_tree().create_timer(1.2).timeout
+	booth.show_thought("That's it. Now the transmitter.")
+	booth._tube.on_interact(&"back_door")   # up, facing the transmitter room, door open
+	_broadcasting = false
+	await get_tree().create_timer(2.5).timeout
+	_tap_on_glass()
+
+
+## A paper card with the lines Jamie could say. Resolves to the chosen id.
+func _choose_last_words() -> String:
+	_choice.id = ""
+	var card := _paper_note("")
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	card.get_child(0).queue_free()
+	card.add_child(box)
+	var head := Label.new()
+	head.text = "The mic's live. Last thing on the air:"
+	head.add_theme_font_override("font", UITheme.font_body)
+	head.add_theme_font_size_override("font_size", 20)
+	head.add_theme_color_override("font_color", UITheme.INK)
+	box.add_child(head)
+	var choice := _choice
+	for l in _data.get("last_words", LAST_WORDS):
+		if l.get("needs", "") == "danny" and not danny_clues():
+			continue
+		var id: String = l.get("id", "")
+		var b := Button.new()
+		b.text = "\"%s\"" % l.get("text", "")
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(372, 0)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_override("font", UITheme.font_body)
+		b.add_theme_font_size_override("font_size", 18)
+		b.pressed.connect(func(): choice.id = id)
+		box.add_child(b)
+	var holder := _centered(card)
+	_layer.add_child(holder)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	UITheme.focus_first(box)
+	while _choice.id == "":
+		await get_tree().process_frame
+	UITheme.play_select()
+	holder.queue_free()
+	return _choice.id
+
+
+## On the way to the transmitter the blinds lift by themselves and he's at the glass:
+## no call, no words, one tap. Jamie keeps walking.
+func _tap_on_glass() -> void:
+	booth.blinds.reopen_after = 0.0
+	booth.blinds.set_closed(false)
+	await get_tree().create_timer(1.0).timeout
+	booth._place_figure(TAP_FIGURE)
+	booth.get_node("Outside/Figure").visible = true
+	await get_tree().create_timer(1.2).timeout
+	_sfx("res://audio/sfx/glass_tap.wav", -4.0)
+	await get_tree().create_timer(1.6).timeout
+	if not _done:
+		booth.show_thought("He tapped on the glass. ...Keep walking.")
 
 
 func _off_air() -> void:
@@ -68,14 +197,23 @@ func _off_air() -> void:
 	await get_tree().create_timer(0.25).timeout
 	_sfx("res://audio/sfx/power_down.wav", -2.0)
 	booth._job._lights(false)            # every light the station powers goes out
+	place_ticket()
 	booth.get_node("Back/TubeGlow").visible = false
 	booth.get_node("Outside/Figure").visible = false
 	await get_tree().create_timer(2.5).timeout
 	booth.show_thought("It's quiet. For the first time since I got here, it's really quiet.")
-	await get_tree().create_timer(5.0).timeout
+	await get_tree().create_timer(4.5).timeout
+	# The clock stopped with the transmitter, at the minute the plug came out.
+	var clock: Label = booth.clock_label
+	var blink := create_tween().set_loops(3)
+	blink.tween_property(clock, "modulate:a", 0.2, 0.35)
+	blink.tween_property(clock, "modulate:a", 1.0, 0.35)
+	booth.show_thought("The clock's stopped. %s." % clock.text)
+	await get_tree().create_timer(4.0).timeout
 	await _last_calls()
 	_dawn(25.0)
 	_porch_light()
+	_town_lights(share_tier())
 	await get_tree().create_timer(8.0).timeout
 	booth.show_thought("The sky's getting light. I can go home now.")
 	_dawn_walk = true
@@ -89,14 +227,31 @@ func _last_calls() -> void:
 	booth.show_thought("The phone. There's no power to the phone.")
 	await get_tree().create_timer(2.5).timeout
 	var hiss := _sfx("res://audio/sfx/am_static.wav", -26.0)
-	await booth.dialogue.play(_data.get("last_calls", [
+	var lines: Array = _data.get("last_calls", [
 		{"speaker": "trucker", "text": "Evening, son. Reckon I'll take the long way home this time. Lake road."},
 		{"speaker": "trucker", "text": "Marge left the porch light on. She always does."},
 		{"speaker": "marge", "text": "He's home, honey. Took him long enough. Thank you for playing our song."},
-		{"speaker": "kid", "text": "Jamie? You told. You finally told somebody."},
-		{"speaker": "host", "text": "...Danny?"},
-		{"speaker": "kid", "text": "I'm not cold anymore. Go home, Jamie. It's morning."}
-	]))
+	]).duplicate()
+	# Danny's goodbye follows what Jamie said on the air.
+	if _last_said == "danny":
+		lines.append_array(_data.get("last_calls_told", [
+			{"speaker": "kid", "text": "Jamie? You told. You finally told somebody."},
+			{"speaker": "host", "text": "...Danny?"},
+			{"speaker": "kid", "text": "I'm not cold anymore. Go home, Jamie. It's morning."}
+		]))
+	else:
+		lines.append_array(_data.get("last_calls_stopped", [
+			{"speaker": "kid", "text": "Jamie? You stopped. That's enough. That's enough for now."},
+			{"speaker": "host", "text": "...Danny?"},
+			{"speaker": "kid", "text": "Go home, Jamie. It's morning. Somebody will find me."}
+		]))
+	# With most of the town listening, everyone gets to say it.
+	if share_tier() == "high":
+		lines.append_array(_data.get("last_calls_high", [
+			{"speaker": "static", "text": "Thank you, KVLT. Thank you for keeping us company."},
+			{"speaker": "static", "text": "Shaft three, signing off. Goodnight, son."}
+		]))
+	await booth.dialogue.play(lines)
 	create_tween().tween_property(hiss, "volume_db", -60.0, 3.0).finished.connect(hiss.queue_free)
 	await get_tree().create_timer(2.0).timeout
 
@@ -111,6 +266,77 @@ func _porch_light() -> void:
 	porch.visible = true
 	var t := create_tween().set_trans(Tween.TRANS_SINE)
 	t.tween_property(porch, "light_energy", 6.0, 6.0)
+
+
+## Dawn over Coldwater, by how many were listening: low, only Marge's porch;
+## mid, a few porch lights along Main Street; high, every porch, street by street,
+## and the windows come up with them.
+func _town_lights(tier: String) -> void:
+	if tier == "low":
+		return
+	var town := booth.get_node("Outside/Town") as Node3D
+	var houses: Array = town.get_children().filter(func(n): return String(n.name).begins_with("House") or String(n.name).begins_with("Bungalow"))
+	houses.sort_custom(func(a, b): return (a as Node3D).position.z > (b as Node3D).position.z)
+	if tier == "mid":
+		houses = houses.slice(0, 3)
+	var delay := 3.0
+	for h in houses:
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.8, 0.52)
+		light.light_energy = 0.0
+		light.omni_range = 7.0
+		light.position = Vector3(0.0, 2.3, 3.6)
+		(h as Node3D).add_child(light)
+		var t := create_tween()
+		t.tween_interval(delay)
+		t.tween_property(light, "light_energy", 5.0, 2.5)
+		delay += 1.6
+	if tier == "high":
+		var win := StandardMaterial3D.new()
+		win.albedo_color = Color(1.0, 0.78, 0.5)
+		win.emission_enabled = true
+		win.emission = Color(1.0, 0.68, 0.32)
+		win.emission_energy_multiplier = 0.0
+		booth._override_surfaces(town, "DA_town_window", win)
+		create_tween().tween_property(win, "emission_energy_multiplier", 1.6, delay + 3.0)
+
+
+## Jamie's truck after a long time parked: leaves drifted on the hood and the
+## windshield, and a parking ticket tucked under the wiper.
+func place_ticket() -> void:
+	var truck := booth.get_node("Outside/Pickup") as Node3D
+	if truck.has_node("Ticket"):
+		return
+	for l in LEAVES:
+		var leaves := LEAF_LITTER.instantiate() as Node3D
+		leaves.position = l[0]
+		leaves.rotation_degrees = l[1]
+		leaves.scale = l[2]
+		truck.add_child(leaves)
+	var t := Node3D.new()
+	t.name = "Ticket"
+	t.position = TICKET_POS
+	t.rotation_degrees = TICKET_ROT
+	truck.add_child(t)
+	var paper := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.16, 0.24)
+	paper.mesh = quad
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.86, 0.8, 0.62)
+	m.roughness = 0.95
+	paper.material_override = m
+	t.add_child(paper)
+	var l := Label3D.new()
+	l.text = "CITY OF COLDWATER\nPARKING CITATION\n\nOCT 19 1987\nKVLT LOT"
+	l.font_size = 22
+	l.pixel_size = 0.0011
+	l.modulate = Color(0.25, 0.08, 0.06)
+	l.outline_size = 0
+	l.position = Vector3(0, 0, 0.002)
+	l.shaded = true
+	l.double_sided = false
+	t.add_child(l)
 
 
 ## Fades the night into a grey-pink dawn over `seconds`.
@@ -146,6 +372,10 @@ func _leave() -> void:
 	await get_tree().create_timer(4.5).timeout
 	booth.show_thought("No grey car in the lot. Just mine.")
 	await get_tree().create_timer(4.0).timeout
+	booth.show_thought("Leaves all over the windshield. Like it's been parked there for years.")
+	await get_tree().create_timer(4.5).timeout
+	booth.show_thought("A ticket under the wiper. October 19th, 1987.")
+	await get_tree().create_timer(4.5).timeout
 	booth.show_thought("I don't remember the last time I drove it.")
 	await get_tree().create_timer(3.5).timeout
 	var black := _black()
@@ -209,6 +439,13 @@ func _carve_names(root: Node3D) -> void:
 		if parts.size() > 1:
 			_label3d(stone, parts[1].strip_edges().to_upper(), Vector3(0, 0.5, 0.075), 0.0012, 26)
 		_label3d(stone, date, Vector3(0, 0.36, 0.075), 0.0011, 26)
+		# Somebody went and got him: fresh flowers at the foot of Danny's stone.
+		if who == "DANNY PRICE" and (_last_said == "danny" or GameState.has_flag("last_words:danny")):
+			var fl := GRAVE_FLOWERS.instantiate() as Node3D
+			fl.position = Vector3(0.05, 0.0, 0.34)
+			fl.rotation_degrees = Vector3(0, 70, 0)
+			fl.add_to_group(&"carved")
+			stone.add_child(fl)
 		i += 1
 	var last := root.get_node_or_null("StoneLast") as Node3D
 	if last:

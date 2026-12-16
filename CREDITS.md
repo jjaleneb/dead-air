@@ -18,6 +18,9 @@
   original, synthesized by `tools/gen_music.py`, `gen_sfx.py` and `gen_job_sfx.py`.
   The knocks, whispers, footsteps, doors, blinds and tape rewind are real recordings,
   credited below.
+- Glass tap (`audio/sfx/glass_tap.wav`, the man at the window in the Off the Air ending):
+  "Tapping, Window, Single, A.wav" by InspectorJ (www.jshaw.co.uk) of Freesound.org, CC BY 4.0,
+  https://freesound.org/s/318929/. One tap cut from the take, faded and levelled.
 - Menu music (`audio/music/menu_theme.ogg`): "Berlin Town" by Kjartan Abel, CC BY 4.0,
   https://freesound.org/s/564665/ (more at https://kjartan-abel.com/library). Edited to loop
   seamlessly (leading silence trimmed, reverb tail folded over the loop point) and levelled.
