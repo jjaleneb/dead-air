@@ -3,10 +3,13 @@ extends Node
 ## The two endings, played out in the booth on the final night.
 ##
 ##   SIGN OFF     The shift ends at 5 AM, but morning never comes. The manager's note
-##                says the job is yours for good, the blinds open by themselves and he
-##                waves from under the streetlight, the clock goes back to midnight, you
-##                hear your own voice in the static, and the logbook fills itself in,
-##                night after night. (Default: you kept the station on the air.)
+##                says the job is yours for good (one line follows the ratings), the
+##                blinds open by themselves and he waves from under the streetlight
+##                while his reflection stands behind your chair. The clock goes back to
+##                midnight, the booth is clean again like night 1, and the trucker's
+##                first call comes in again, warped, and Jamie answers it on his own.
+##                Your own voice in the static, the logbook racing on to tonight's real
+##                date, and the title screen stays at "Night 6". (Default ending.)
 ##
 ##   OFF THE AIR  Everyone got what they were waiting for (the night file's
 ##                "off_air_requires" flags). At the transmitter Jamie first sits back
@@ -29,6 +32,14 @@ const TICKET_POS := Vector3(0.25, 1.22, 1.0)
 const TICKET_ROT := Vector3(-55.0, 0.0, 4.0)
 ## Leaves on the truck: [position, rotation in degrees, scale] for the hood and the windshield.
 const LEAVES := [[Vector3(0.0, 1.17, 1.75), Vector3(0, 20, 0), Vector3(0.62, 1, 0.62)], [Vector3(0.0, 1.21, 1.1), Vector3(0, 0, 0), Vector3(0.6, 1, 0.16)]]
+## Sign Off: the extra line in the manager's note, by ratings tier.
+const NOTE_LINE := {
+	"low": "Adequate. You'll improve. You have time.",
+	"mid": "Respectable. You'll do.",
+	"high": "They love you, Jamie. They'll never let you go.",
+}
+## Night 1 of the week Jamie started; night N of the endless shift is this date + N days.
+const FIRST_NIGHT := "1987-10-14"
 const LEAF_LITTER := preload("res://art/models/leaf_litter.glb")
 const GRAVE_FLOWERS := preload("res://art/models/grave_flowers.glb")
 const TAP_FIGURE := {"pose": "glass", "pos": [-0.75, -2.72], "yaw": 8.0, "flip": false}
@@ -509,8 +520,13 @@ func sign_off() -> void:
 	booth.show_thought("Five o'clock. That's the shift.")
 	await get_tree().create_timer(3.0).timeout
 	# The manager's note, on paper, left on the desk.
-	var note := _paper_note(_data.get("manager_note",
-			"Good work this week.\n\nThe overnight slot is yours. Same time tomorrow night, and every night after that.\n\nThey're all counting on you.\n\n- Management"))
+	var text: String = _data.get("manager_note",
+			"Good work this week.\n\nThe overnight slot is yours. Same time tomorrow night, and every night after that.\n\nThey're all counting on you.\n\n- Management")
+	var line: String = _data.get("note_line", NOTE_LINE).get(share_tier(), "")
+	var sig := text.rfind("\n\n- ")
+	if sig >= 0 and not line.is_empty():
+		text = text.substr(0, sig) + "\n\n" + line + text.substr(sig)
+	var note := _paper_note(text)
 	var holder := _centered(note)
 	_layer.add_child(holder)
 	booth.show_thought("A note. It wasn't here at midnight.")
@@ -527,17 +543,16 @@ func sign_off() -> void:
 	booth.show_thought("...I didn't touch them.")
 	await get_tree().create_timer(3.2).timeout
 	booth.show_thought("He's under the streetlight. Waving. He waved like that outside the school.")
-	await get_tree().create_timer(4.5).timeout
+	await get_tree().create_timer(4.0).timeout
+	# ...and in the glass, standing right behind the chair.
+	await _show_reflection()
 	booth.blinds.set_closed(true)
 	await get_tree().create_timer(1.2).timeout
 	fig.visible = false
-	# Morning doesn't come. The clock goes back to midnight.
-	booth.director.clock_changed.emit("12:00 AM")
-	_sfx("res://audio/sfx/numbers_chime.wav", -10.0)
-	booth.show_thought("The clock says midnight. It was five a second ago.")
-	await get_tree().create_timer(3.8).timeout
-	booth.show_thought("Same time tomorrow night. That's what the note said.")
-	await get_tree().create_timer(3.2).timeout
+	# Morning doesn't come. The clock goes back to midnight, and the booth with it.
+	await _reset_to_night_one()
+	await _trucker_loop()
+	await get_tree().create_timer(1.5).timeout
 	# Tune the dial, and hear your own voice in the static.
 	booth.camera.lock_angles(44.0, 4.0)
 	var hiss := _sfx("res://audio/sfx/am_static.wav", -14.0)
@@ -557,32 +572,163 @@ func sign_off() -> void:
 	var black := _black()
 	await create_tween().tween_property(black, "modulate:a", 1.0, 3.0).finished
 	create_tween().tween_property(hiss, "volume_db", -60.0, 4.0)
-	_end_card("SIGN OFF", "The station stays on the air.")
+	_end_card("SIGN OFF", "Same time tomorrow night.")
+
+
+## His reflection in the window, behind Jamie's chair. Turn around: nobody.
+func _show_reflection() -> void:
+	var fig := booth.get_node("Outside/Figure") as Node3D
+	var ghost := fig.duplicate() as Node3D
+	ghost.name = "Reflection"
+	fig.get_parent().add_child(ghost)
+	ghost.position = Vector3(0.45, 0.0, -2.86)
+	ghost.rotation = Vector3.ZERO
+	ghost.scale = Vector3.ONE * 0.96
+	for c in ghost.get_children():
+		(c as Node3D).visible = c.name == "Glass"
+	var parts := ghost.find_children("*", "GeometryInstance3D", true, false)
+	for g in parts:
+		(g as GeometryInstance3D).transparency = 1.0
+	ghost.visible = true
+	var t := create_tween().set_parallel(true)
+	for g in parts:
+		t.tween_property(g, "transparency", 0.72, 2.5)
+	await get_tree().create_timer(2.6).timeout
+	booth.show_thought("...In the glass. Someone's standing behind my chair.")
+	await get_tree().create_timer(3.0).timeout
+	# Jamie turns around: the door, the posters, the empty booth.
+	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_method(func(y): booth.camera.lock_angles(y, 2.0), 0.0, 175.0, 1.1)
+	await turn.finished
+	ghost.queue_free()
+	await get_tree().create_timer(1.2).timeout
+	booth.show_thought("Nobody.")
+	await get_tree().create_timer(2.2).timeout
+	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_method(func(y): booth.camera.lock_angles(y, 3.0), 175.0, 0.0, 1.4)
+	await back.finished
+	await get_tree().create_timer(0.8).timeout
+
+
+## The clock jumps back to midnight and the booth is the way it was on night 1:
+## clean posters, no stains, the town lit, the coffee hot.
+func _reset_to_night_one() -> void:
+	var black := _black()
+	black.modulate.a = 1.0
+	_sfx("res://audio/sfx/numbers_chime.wav", -10.0)
+	booth.director.clock_changed.emit("12:00 AM")
+	booth._apply_night_props(1)
+	booth._apply_decay(1)
+	booth.broadcast.set_warped(false)
+	await get_tree().create_timer(0.35).timeout
+	await create_tween().tween_property(black, "modulate:a", 0.0, 0.25).finished
+	black.queue_free()
+	booth.show_thought("The clock says midnight. It was five a second ago.")
+	await get_tree().create_timer(3.4).timeout
+	booth.show_thought("The stains are gone. The posters are straight. It's like my first night.")
+	await get_tree().create_timer(3.8).timeout
+
+
+## Line 1 rings: the trucker's first call, word for word, slowed and wrong. Jamie
+## turns to the phone and answers it without being asked to.
+func _trucker_loop() -> void:
+	var ring := _sfx("res://audio/sfx/phone_ring.wav", -8.0)
+	ring.pitch_scale = 0.82
+	await get_tree().create_timer(2.4).timeout
+	booth.show_thought("Line one.")
+	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_method(func(y): booth.camera.lock_angles(y, -12.0), 0.0, -24.0, 1.2)
+	await get_tree().create_timer(2.2).timeout
+	ring.stop()
+	var hiss := _sfx("res://audio/sfx/am_static.wav", -22.0)
+	await booth.dialogue.play(_data.get("loop_call", [
+		{"speaker": "trucker", "text": "Evenin'. You the new voice? Didn't catch your name last night.", "eerie": true, "auto": 1.4},
+		{"speaker": "host", "text": "KVLT 1340, you're on the air. Where are you calling from?", "auto": 1.0},
+		{"speaker": "trucker", "text": "Route 9, headed home. Long haul, but I'm close now.", "eerie": true, "auto": 1.4},
+		{"speaker": "host", "text": "...", "auto": 1.2},
+		{"speaker": "host", "text": "I've had this call before.", "auto": 1.6},
+		{"speaker": "trucker", "text": "Play something slow for my wife, would you? She always waits up.", "eerie": true, "auto": 1.4},
+		{"speaker": "host", "text": "You got it. Drive safe out there.", "auto": 1.8}
+	]), true)
+	create_tween().tween_property(hiss, "volume_db", -60.0, 2.0).finished.connect(hiss.queue_free)
+	booth.show_thought("I didn't mean to say that. I didn't mean to pick up.")
+	await get_tree().create_timer(3.2).timeout
+
+
+## Continue on a save that ended at Sign Off: midnight in the booth, line 1 ringing,
+## then back to the title. The shift never ends.
+func loop_vignette() -> void:
+	_done = true
+	booth.director.running = false
+	booth.close_all_panels()
+	booth.overlay.hide()
+	booth.director.clock_changed.emit("12:00 AM")
+	booth.camera.lock_angles(-10.0, -6.0)
+	var ring := _sfx("res://audio/sfx/phone_ring.wav", -8.0)
+	ring.pitch_scale = 0.82
+	await get_tree().create_timer(1.5).timeout
+	booth.show_thought("Night 6. Line one.")
+	await get_tree().create_timer(5.5).timeout
+	var black := _black()
+	await create_tween().tween_property(black, "modulate:a", 1.0, 2.0).finished
+	ring.stop()
+	get_tree().change_scene_to_file(TITLE_SCENE)
+
+
+## Tonight's night number on the endless shift, and the date it falls on (today).
+func night_today() -> int:
+	var start := Time.get_unix_time_from_datetime_string(FIRST_NIGHT + "T00:00:00")
+	var now := Time.get_unix_time_from_system()
+	return int((now - start) / 86400.0)
+
+
+static func _thousands(n: int) -> String:
+	var t := str(n)
+	var out := ""
+	while t.length() > 3:
+		out = "," + t.right(3) + out
+		t = t.left(t.length() - 3)
+	return t + out
 
 
 func _endless_logbook() -> void:
 	var lines := PackedStringArray()
-	for n in [6, 7, 8, 9, 10, 11, 12, 13]:
+	for n in [6, 7, 8, 9, 10, 11]:
 		lines.append("Night %d.  12:00 AM.  On the air. Everything normal." % n)
 	lines.append("...")
-	for n in [364, 365, 366]:
-		lines.append("Night %d.  12:00 AM.  On the air. Everything normal." % n)
-	lines.append("...")
-	lines.append("Night 2,191.  12:00 AM.  On the air. Everything normal.")
-	lines.append("")
-	lines.append("    - J. Ward, Overnights")
 	var page := _paper_note("\n".join(lines))
-	page.custom_minimum_size.x = 620
+	page.custom_minimum_size.x = 640
 	var label := page.get_child(0) as Label
-	label.custom_minimum_size.x = 552
+	label.custom_minimum_size.x = 572
 	label.add_theme_font_size_override("font_size", 17)
 	label.visible_ratio = 0.0
+	# Underneath, the night number racing on, faster and faster, to tonight.
+	var counter := Label.new()
+	counter.add_theme_font_override("font", UITheme.font_body)
+	counter.add_theme_font_size_override("font_size", 17)
+	counter.add_theme_color_override("font_color", UITheme.INK)
+	counter.custom_minimum_size.x = 572
+	var box := VBoxContainer.new()
+	label.reparent(box)
+	box.add_child(counter)
+	page.add_child(box)
 	var holder := _centered(page)
 	_layer.add_child(holder)
 	var scratch := _sfx("res://audio/sfx/teletype.wav", -22.0)
-	await create_tween().tween_property(label, "visible_ratio", 1.0, 9.0).finished
+	await create_tween().tween_property(label, "visible_ratio", 1.0, 4.5).finished
+	var last := night_today()
+	var today := Time.get_date_dict_from_system()
+	var months := ["January", "February", "March", "April", "May", "June", "July", "August",
+			"September", "October", "November", "December"]
+	var show_night := func(f: float) -> void:
+		counter.text = "Night %s.  12:00 AM.  On the air. Everything normal." % _thousands(int(f))
+	var race := create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	race.tween_method(show_night, 12.0, float(last), 7.0)
+	await race.finished
 	scratch.stop()
-	await _wait_for_click(6.0)
+	counter.text = "Night %s.  %s %d, %d.  12:00 AM.  On the air.\nEverything normal.\n\n    - J. Ward, Overnights" % [
+			_thousands(last), months[today.month - 1], today.day, today.year]
+	await _wait_for_click(7.0)
 	holder.queue_free()
 
 

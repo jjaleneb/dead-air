@@ -105,6 +105,14 @@ func _finish_typing() -> void:
 	_typing = false
 	_text_label.visible_characters = -1  # -1 = show everything
 	_hint_label.show()
+	# "auto": seconds -> the line moves on by itself (the player isn't in control).
+	var line: Dictionary = _lines[_index] if _index < _lines.size() else {}
+	if line.has("auto"):
+		_hint_label.hide()
+		var at := _index
+		await get_tree().create_timer(float(line.auto)).timeout
+		if visible and _index == at and not _typing:
+			_advance()
 
 
 func _advance() -> void:

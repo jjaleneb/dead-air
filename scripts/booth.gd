@@ -135,6 +135,13 @@ func _ready() -> void:
 
 func _begin_night() -> void:
 	var n := GameState.night
+	# Continue after Sign Off: just the booth at midnight, the phone ringing, then back out.
+	if GameState.has_meta("loop_vignette"):
+		GameState.remove_meta("loop_vignette")
+		_apply_night_props(1)
+		_apply_decay(1)
+		endings.loop_vignette()
+		return
 	if not director.start_night(n):
 		_show_overlay("That's all the nights so far.\n\nMore shifts coming soon.\n\n(F8 restarts from night 1)")
 		return
@@ -825,6 +832,11 @@ func _apply_decay(n: int) -> void:
 			continue
 		var sgn := -1.0 if i % 2 == 0 else 1.0
 		var amount := tilt * (0.5 + float((i * 37) % 10) / 10.0) * sgn
+		# Start from the item's original hang, so applying decay again (Sign Off
+		# snaps the booth back to night 1) doesn't add up.
+		if not item.has_meta("base_basis"):
+			item.set_meta("base_basis", item.transform.basis)
+		item.transform.basis = item.get_meta("base_basis")
 		# Every wall item's local Z points out of its wall, so this turns it in the wall's plane.
 		item.rotate_object_local(Vector3.BACK, deg_to_rad(amount))
 	# The listener card nearest the door has come unpinned by night 4.
@@ -1037,7 +1049,8 @@ func _run_captures() -> void:
 	if req.has("skip_seconds"):
 		director.elapsed += float(req.skip_seconds)   # e.g. jump to 3 AM for the echo
 	for shot in req.get("shots", []):
-		camera.lock_angles(float(shot.get("yaw", 0)), float(shot.get("pitch", 0)))
+		if not shot.get("keep_camera", false):   # endings move the camera themselves
+			camera.lock_angles(float(shot.get("yaw", 0)), float(shot.get("pitch", 0)))
 		_capture_open(String(shot.get("open", "")), true)
 		if shot.has("walker"):   # [x, z, yaw, pitch]: stand up and look from there
 			var w: Array = shot["walker"]
@@ -1146,6 +1159,19 @@ func _capture_open(what: String, show_it: bool) -> void:
 				if dialogue._typing:
 					dialogue._finish_typing()
 				dialogue._advance()
+		"so_reflect":   # Sign Off: his reflection in the window, behind the chair
+			if show_it: endings._show_reflection()
+		"so_reset":   # Sign Off: midnight, the booth snaps back to night 1
+			if show_it: endings._reset_to_night_one()
+		"so_loop":   # Sign Off: the trucker's first call again, warped, on its own
+			if show_it: endings._trucker_loop()
+		"so_vignette":   # Continue after Sign Off: midnight, line 1 ringing, back to the title
+			if show_it:
+				_apply_night_props(1)
+				_apply_decay(1)
+				endings.loop_vignette()
+		"so_log":   # Sign Off: the logbook racing on to tonight
+			if show_it: endings._endless_logbook()
 		"tap_glass":
 			if show_it: endings._tap_on_glass()
 		"ticket":

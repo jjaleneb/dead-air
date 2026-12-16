@@ -21,6 +21,7 @@ var _backdrop: ColorRect
 var _tape_time := 0.0
 var _mode := "load"          # what the slot list is for: "load" or "new"
 var _confirm_slot := 0       # slot waiting for "overwrite?" confirmation
+var _force_signed_off := false   # dev captures: show the after-Sign-Off title screen
 
 
 func _ready() -> void:
@@ -29,6 +30,7 @@ func _ready() -> void:
 		var req = JSON.parse_string(FileAccess.get_file_as_string(CAPTURE_REQUEST))
 		if req is Dictionary and req.get("enabled", false):
 			if req.get("menu", false):
+				_force_signed_off = req.get("signed_off", false)
 				_capture_menu.call_deferred()   # screenshots of the menu itself
 			else:
 				get_tree().change_scene_to_file.call_deferred(BOOTH_SCENE)
@@ -102,10 +104,47 @@ func _build_background() -> void:
 	var t := create_tween().set_loops()
 	t.tween_property(bg, "scale", Vector2(1.06, 1.06), 24.0).set_trans(Tween.TRANS_SINE)
 	t.tween_property(bg, "scale", Vector2(1.0, 1.0), 24.0).set_trans(Tween.TRANS_SINE)
+	# After Sign Off the shift never ended: the booth window glows, and he's in it.
+	var latest := GameState.latest_slot()
+	if _force_signed_off or (latest > 0 and GameState.slot_info(latest).get("ending", "") == "sign_off"):
+		_add_signed_off_window(bg)
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.01, 0.01, 0.55)
 	shade.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(shade)
+
+
+## A warm glow over the window in menu_bg.png (its window spans these fractions of
+## the picture) and a faint figure standing in it. Children of the background, so
+## they breathe with it.
+func _add_signed_off_window(bg: Control) -> void:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 0.62, 0.3, 0.55))
+	grad.set_color(1, Color(1.0, 0.55, 0.25, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	var glow := TextureRect.new()
+	glow.texture = tex
+	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glow.mouse_filter = MOUSE_FILTER_IGNORE
+	glow.anchor_left = 0.25; glow.anchor_right = 0.75
+	glow.anchor_top = 0.02; glow.anchor_bottom = 0.62
+	bg.add_child(glow)
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(glow, "modulate:a", 0.55, 3.0).set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(glow, "modulate:a", 1.0, 3.0).set_trans(Tween.TRANS_SINE)
+	var fig := TextureRect.new()
+	fig.texture = load("res://art/textures/figure.png")
+	fig.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fig.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	fig.mouse_filter = MOUSE_FILTER_IGNORE
+	fig.modulate = Color(0.05, 0.04, 0.04, 0.85)
+	fig.anchor_left = 0.585; fig.anchor_right = 0.635
+	fig.anchor_top = 0.24; fig.anchor_bottom = 0.5
+	bg.add_child(fig)
 
 
 func _build_title_and_buttons() -> void:
@@ -145,7 +184,10 @@ func _build_title_and_buttons() -> void:
 	var latest := GameState.latest_slot()
 	if latest > 0:
 		var info := GameState.slot_info(latest)
-		_menu_button("Continue  ·  Night %d" % info.night, func(): _continue(latest))
+		if info.get("ending", "") == "sign_off" or _force_signed_off:
+			_menu_button("Continue  ·  Night 6", func(): _continue_loop(latest))
+		else:
+			_menu_button("Continue  ·  Night %d" % info.night, func(): _continue(latest))
 	_menu_button("New Game", func(): _open_slots("new"))
 	_menu_button("Load Game", func(): _open_slots("load"))
 	_menu_button("Settings", func(): _settings.open())
@@ -346,6 +388,13 @@ func _on_slot_pressed(n: int, empty: bool) -> void:
 
 func _continue(n: int) -> void:
 	GameState.continue_slot(n)
+	_go_to_booth()
+
+
+## After Sign Off: back into the booth at midnight, briefly, and out again.
+func _continue_loop(n: int) -> void:
+	GameState.continue_slot(n)
+	GameState.set_meta("loop_vignette", true)
 	_go_to_booth()
 
 

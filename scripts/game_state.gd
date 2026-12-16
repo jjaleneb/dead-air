@@ -64,7 +64,18 @@ func slot_info(n: int) -> Dictionary:
 		"night": int(data.get("night", 1)),
 		"money": int(data.get("money", 0)),
 		"saved_at": String(data.get("saved_at", "")),
+		"ending": _ending_of(data.get("flags", {})),
 	}
+
+
+## "sign_off", "off_air" ... from a save's flags, or "" if the week isn't over.
+func _ending_of(flags) -> String:
+	if not flags is Dictionary:
+		return ""
+	for k in flags:
+		if String(k).begins_with("ending:"):
+			return String(k).trim_prefix("ending:")
+	return ""
 
 
 ## The slot saved most recently (for the Continue button), or 0 if there are none.

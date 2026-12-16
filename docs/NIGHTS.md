@@ -160,3 +160,23 @@ height.
 - Every panel close sets `opened:<panel>:n<night>`.
 - New capture hooks: `last_words`, `say_<id>`, `tap_glass`, `ticket`, `off_air`,
   `dawn_<tier>`, `flag_<flag>`, `next`, `cem_danny`.
+
+## Sign Off ending (December rework)
+
+- The manager's note gets one line by ratings tier (`note_line` in data/endings.json
+  overrides the defaults in endings.gd). Until ratings exist the tier is "mid".
+- While he waves under the streetlight, his reflection stands behind Jamie's chair in the
+  window glass; the camera turns around to an empty booth.
+- Midnight again: `_reset_to_night_one()` puts the booth back the way it was on night 1
+  (`_apply_night_props(1)` and `_apply_decay(1)`; poster tilt is now reapplied from each
+  item's original hang, so decay can be applied more than once).
+- The trucker's first call comes in again (`loop_call`), slowed, and plays itself: dialogue
+  lines with `"auto": <seconds>` advance on their own.
+- The logbook races from night 12 to tonight: night N is 1987-10-14 + N days, printed with
+  today's real date.
+- Saves that ended at Sign Off show "Continue · Night 6" on the title screen, with the
+  booth window glowing and a figure in it; Continue plays a short midnight vignette
+  (`loop_vignette()`) and returns to the title.
+- Capture hooks: `so_reflect`, `so_reset`, `so_loop`, `so_log`, `so_vignette`; a shot with
+  `"keep_camera": true` leaves the camera to the ending. Menu captures take
+  `"signed_off": true` to show the after-Sign-Off title screen.
