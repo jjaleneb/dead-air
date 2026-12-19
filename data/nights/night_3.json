@@ -164,6 +164,12 @@
 			"id": "news_n3_0310",
 			"title": "LOCAL NEWS  3:10 AM",
 			"text": "The east wing at Coldwater Elementary stays closed. The contractor who laid its new floor that summer now manages KVLT 1340 and says the school board has 'better things to worry about'"
+		},
+		{
+			"at": "03:40",
+			"type": "ring",
+			"line": 2,
+			"call": "dot_n3"
 		}
 	],
 	"calls": {
@@ -484,11 +490,16 @@
 					"text": "My husband worked shaft three. I keep thinking he'll walk in, covered in dust, like always."
 				},
 				{
+					"speaker": "caller",
+					"text": "What time is it, honey? Every clock in this house stopped."
+				},
+				{
 					"speaker": "host",
 					"text": "Put the kettle on. We'll keep you company till morning."
 				}
 			],
-			"after_thought": "Shaft three. That's the second time tonight."
+			"after_thought": "Shaft three. That's the second time tonight.",
+			"ask": "time"
 		},
 		"biscuit_barking": {
 			"speaker": "caller",
@@ -551,6 +562,36 @@
 				}
 			],
 			"after_thought": "Shaft three. There it is again."
+		},
+		"dot_n3": {
+			"speaker": "dot",
+			"genre_request": "blues",
+			"request_from": "Dot Kowal",
+			"screen": [
+				{
+					"speaker": "dot",
+					"text": "This is Dot Kowal. Is this the overnight?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340, you're on the air, Dot."
+				},
+				{
+					"speaker": "dot",
+					"text": "My husband's on the graveyard shift up at the mine. He listens in the cage on the way down."
+				},
+				{
+					"speaker": "dot",
+					"text": "He likes the blues. Would you play him a blues record? He'd know it was from me."
+				},
+				{
+					"speaker": "host",
+					"text": "For the graveyard shift. Here's one for him."
+				}
+			],
+			"after_thought": "The mine hasn't had a graveyard shift since... Has it?"
 		}
 	},
 	"frequencies": [

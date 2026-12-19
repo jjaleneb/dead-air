@@ -254,7 +254,8 @@ func _on_interacted(id: StringName) -> void:
 			logbook_panel.open_with(GameState.logbook)
 		&"board":
 			_close_panels()
-			broadcast.station_id(director.clock_text())
+			if not _do_check():
+				broadcast.station_id(director.clock_text())
 		&"dial":
 			_open(dial_panel)
 		&"tape_deck":
@@ -499,25 +500,49 @@ var requests: Array = []
 
 
 func _track_request(call_data: Dictionary) -> void:
-	var song := _find(songs, call_data["request"])
-	requests.append({"call": call_data.get("id", ""), "song": call_data["request"],
-			"title": song.get("title", call_data["request"]),
+	var genre: String = call_data.get("genre_request", "")
+	var title := ""
+	if genre.is_empty():
+		var song := _find(songs, call_data["request"])
+		title = song.get("title", call_data["request"])
+	else:
+
+		# a dedication: any record of that kind will do
+
+		title = "anything %s" % genre
+	requests.append({"call": call_data.get("id", ""), "song": call_data.get("request", ""),
+			"genre": genre, "title": title,
 			"who": call_data.get("request_from", _speaker_name(call_data.get("speaker", ""))),
 			"status": "waiting"})
+
+
+# does this record answer the request (the exact song, or any record of the genre)
+
+func _request_matches(r: Dictionary, song: Dictionary) -> bool:
+	if not String(r.get("genre", "")).is_empty():
+		return song.get("genre", "") == r.genre
+	return song.get("id", "") == r.get("song", "")
+
+
+# ratings key for a request: request_played, or genre_played for dedications
+
+func _request_key(r: Dictionary, status: String) -> String:
+	return ("genre_" if not String(r.get("genre", "")).is_empty() else "request_") + status
 
 
 func _set_request_status(call_id: String, status: String) -> void:
 	for r in requests:
 		if r.call == call_id and r.status in ["waiting", "wrong", "missed"]:
 			r.status = status
-			GameState.add_rating("request_" + status)
+			GameState.add_rating(_request_key(r, status))
 
 
 func _on_call_aired(call_data: Dictionary) -> void:
-	if not call_data.has("request"):
+	if not (call_data.has("request") or call_data.has("genre_request")):
 		return
 	_track_request(call_data)
-	var req := {"call": call_data.get("id", ""), "song": call_data["request"],
+	var req := {"call": call_data.get("id", ""), "song": call_data.get("request", ""),
+			"genre": call_data.get("genre_request", ""),
 			"required": call_data.get("request_required", false)}
 	_pending_request = req
 	if req["required"]:
@@ -530,20 +555,22 @@ func _on_call_aired(call_data: Dictionary) -> void:
 
 
 func _on_song_started(song: Dictionary) -> void:
-	# The request board: an earlier request that finally gets its record.
+	# an earlier request on the board that finally gets its record
+
 	for r in requests:
-		if r.song == song.get("id", "") and r.status in ["wrong", "missed"]:
+		if not _request_matches(r, song):
+			continue
+		if r.status in ["wrong", "missed"]:
 			r.status = "late"
-			GameState.add_rating("request_late")
-		elif r.song == song.get("id", "") and r.status == "waiting" and r.call != _pending_request.get("call", ""):
+			GameState.add_rating(_request_key(r, "late"))
+		elif r.status == "waiting" and r.call != _pending_request.get("call", ""):
 			r.status = "played"
-			GameState.add_rating("request_played")
+			GameState.add_rating(_request_key(r, "played"))
 	if _pending_request.is_empty():
 		return
 	var req := _pending_request
 	_pending_request = {}
-	var right: bool = song.get("id", "") == req["song"]
-	if right:
+	if _request_matches(req, song):
 		GameState.set_flag("request:%s:played" % req["call"])
 		_set_request_status(req["call"], "played")
 	elif req["required"]:
@@ -553,6 +580,38 @@ func _on_song_started(song: Dictionary) -> void:
 	else:
 		GameState.set_flag("request:%s:wrong" % req["call"])
 		_set_request_status(req["call"], "wrong")
+
+
+# time and weather checks: a caller with "ask" wants one, and for 25 s after the
+# call the board reads the time (or the latest wire weather) instead of a station id
+
+var _pending_check := {}
+
+
+func _start_check(kind: String) -> void:
+	_pending_check = {"kind": kind, "until": Time.get_ticks_msec() + 25000}
+	await get_tree().create_timer(2.5).timeout
+	show_thought("They want the %s. I can give it on the board." % kind)
+
+
+func _do_check() -> bool:
+	if _pending_check.is_empty() or Time.get_ticks_msec() > int(_pending_check.until):
+		_pending_check = {}
+		return false
+	if not broadcast.can_talk():
+		return false
+	var kind: String = _pending_check.kind
+	_pending_check = {}
+	var lines := [{"speaker": "host", "text": "It's %s here in Coldwater. You're listening to KVLT 1340." % director.clock_text()}]
+	if kind == "weather":
+		var text := "Cold and foggy in the valley tonight. Bundle up out there."
+		for b in wire_panel.wire.bulletins:
+			if String(b.get("id", "")).begins_with("wx"):
+				text = String(b.get("text", text)).split(". ")[0] + "."
+		lines = [{"speaker": "host", "text": "The weather: " + text}]
+	GameState.add_rating("time_check")
+	broadcast.talk("Time check" if kind == "time" else "Weather", lines)
+	return true
 
 
 ## "logbook_edits" in the night file rewrite earlier pages, once per save:
@@ -1090,6 +1149,11 @@ func _on_rating_changed(_share: float, delta: float) -> void:
 
 ## Hanging up on a regular costs listeners; so does putting the wrong things on the air.
 func _rate_call(call_id: String, outcome: String, speaker: String) -> void:
+	program_log.on_call_ended(call_id, outcome)
+	if outcome == "aired":
+		var ask: String = director.data.get("calls", {}).get(call_id, {}).get("ask", "")
+		if not ask.is_empty():
+			_start_check(ask)
 	var rules := GameState.rating_rules
 	if outcome == "hung_up":
 		var regular: bool = speaker in rules.get("regulars", []) or \
@@ -1214,6 +1278,25 @@ func _capture_open(what: String, show_it: bool) -> void:
 			endings._dawn(0.1)
 			endings._porch_light()
 			endings._town_lights(what.trim_prefix("dawn_"))
+		return
+	if what.begins_with("aired_"):   # "aired_teen_n2": that call goes out on air and ends
+
+		if show_it:
+			var cid := what.trim_prefix("aired_")
+			var cd: Dictionary = director.data.get("calls", {}).get(cid, {}).duplicate()
+			cd["id"] = cid
+			_on_call_aired(cd)
+			_rate_call(cid, "aired", cd.get("speaker", ""))
+		return
+	if what.begins_with("play_"):   # "play_slow_burn": put that record on
+
+		if show_it:
+			broadcast.play_song(_find(songs, what.trim_prefix("play_")), true)
+		return
+	if what == "board":   # click the board (station id, or a time / weather check)
+
+		if show_it:
+			_on_interacted(&"board")
 		return
 	if what.begins_with("rate_"):   # "rate_request_played": add a ratings line item
 		if show_it:

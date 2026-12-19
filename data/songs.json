@@ -5,7 +5,8 @@
 		"artist": "Louise & Ferera",
 		"length": 227,
 		"mood": "slow",
-		"file": "res://audio/songs/wailana_waltz.mp3"
+		"file": "res://audio/songs/wailana_waltz.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "blue_highway",
@@ -13,7 +14,8 @@
 		"artist": "Kaili & Lua",
 		"length": 200,
 		"mood": "slow",
-		"file": "res://audio/songs/kilima_waltz.mp3"
+		"file": "res://audio/songs/kilima_waltz.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "coal_town_shuffle",
@@ -21,7 +23,8 @@
 		"artist": "Eck Robertson",
 		"length": 175,
 		"mood": "upbeat",
-		"file": "res://audio/songs/sallie_johnson.mp3"
+		"file": "res://audio/songs/sallie_johnson.mp3",
+		"genre": "fiddle"
 	},
 	{
 		"id": "porch_light",
@@ -29,7 +32,8 @@
 		"artist": "Louise & Ferera",
 		"length": 183,
 		"mood": "slow",
-		"file": "res://audio/songs/kawaihau_waltz.mp3"
+		"file": "res://audio/songs/kawaihau_waltz.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "main_street_saturday",
@@ -37,7 +41,8 @@
 		"artist": "Vess L. Ossman",
 		"length": 123,
 		"mood": "upbeat",
-		"file": "res://audio/songs/buffalo_rag.mp3"
+		"file": "res://audio/songs/buffalo_rag.mp3",
+		"genre": "rag"
 	},
 	{
 		"id": "moonlight_miller_lake",
@@ -45,7 +50,8 @@
 		"artist": "Louise & Ferera",
 		"length": 191,
 		"mood": "slow",
-		"file": "res://audio/songs/moe_uhane_waltz.mp3"
+		"file": "res://audio/songs/moe_uhane_waltz.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "night_shift_blues",
@@ -54,7 +60,8 @@
 		"length": 186,
 		"mood": "slow",
 		"requires": "extra_crate",
-		"file": "res://audio/songs/bright_moon_waltz.mp3"
+		"file": "res://audio/songs/bright_moon_waltz.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "dust_and_diamonds",
@@ -63,7 +70,8 @@
 		"length": 172,
 		"mood": "upbeat",
 		"requires": "extra_crate",
-		"file": "res://audio/songs/done_gone.mp3"
+		"file": "res://audio/songs/done_gone.mp3",
+		"genre": "fiddle"
 	},
 	{
 		"id": "last_dance_at_the_grange",
@@ -72,7 +80,8 @@
 		"length": 208,
 		"mood": "slow",
 		"requires": "extra_crate",
-		"file": "res://audio/songs/missouri_waltz.mp3"
+		"file": "res://audio/songs/missouri_waltz.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "valse_triste",
@@ -82,7 +91,8 @@
 		"mood": "slow",
 		"skips": false,
 		"from_night": 3,
-		"file": "res://audio/songs/valse_triste.mp3"
+		"file": "res://audio/songs/valse_triste.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "moe_uhane_grange",
@@ -92,7 +102,8 @@
 		"mood": "slow",
 		"skips": false,
 		"from_night": 5,
-		"file": "res://audio/songs/moe_uhane_grange.mp3"
+		"file": "res://audio/songs/moe_uhane_grange.mp3",
+		"genre": "waltz"
 	},
 	{
 		"id": "slow_burn",

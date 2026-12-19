@@ -42,15 +42,16 @@ func _rebuild() -> void:
 		match t.get("type", ""):
 			"station_id": when = _clock(ProgramLog.minutes(t.get("at", "01:00")))
 			"sponsor", "wire_read": when = "by " + _clock(w.y)
+			"contest": when = _clock(w.x + 5)
 		var mark := "[x]" if t.status == "done" else ("[-]" if t.status == "missed" else "[  ]")
 		var color := Color(0.15, 0.32, 0.12) if t.status == "done" else (Color(0.55, 0.12, 0.08) if t.status == "missed" else UITheme.INK)
 		_line("%s  %-9s %s%s" % [mark, when, t.get("label", t.get("id", "")), "   MISSED" if t.status == "missed" else ""], color)
-	_line("Station ID: click the board.  Spots: the cart machine.  Bulletins: the wire.", Color(0.3, 0.25, 0.2))
+	_line("Station ID: click the board.  Spots: the cart machine.  Bulletins: the wire.  Contest: the seventh ring.", Color(0.3, 0.25, 0.2))
 
 
 static func _clock(m: float) -> String:
 	var mins := int(m)
-	var h := (mins / 60) % 12
+	var h := int(mins / 60.0) % 12
 	return "%d:%02d" % [12 if h == 0 else h, mins % 60]
 
 

@@ -211,3 +211,21 @@ height.
 - The clipboard on the desk (`program_log.glb`, `program_log_panel.gd`) lists tonight's
   tasks with their times and ticks them off live.
 - Capture hooks: `program_log`, `station_id`.
+
+## Requests, contests and checks (step 5)
+
+- Every record has a `"genre"` in data/songs.json: waltz, fiddle, rag, blues, rock, rap,
+  synth pop.
+- `"genre_request": "rock"` on a call is a dedication: any record of that genre counts
+  (genre_played / genre_wrong / genre_late in data/ratings.json). It shows on the request
+  board as "anything rock". `"request": "<song id>"` still asks for one exact record.
+- `"ask": "time"` or `"ask": "weather"` on a call: for 25 s after it airs, clicking the
+  board reads the time (or the newest weather bulletin) instead of a station ID
+  (+time_check).
+- Contests: seven calls with `"contest": true`, the seventh with `"contest_winner": true`,
+  ringing three game minutes apart, plus a `contest` task naming the winner's call. The
+  winner on the air is +contest; hanging up on them or letting them ring out fumbles it.
+- New calls: nurse_n1 (rock), insomniac_n2 (now asks for a waltz), teen_n2 (rap) and the
+  2:58 diner contest, dot_n3 (blues), insomniac_n3 (time check), homecoming_n4 (The
+  Buffalo Rag), synth_n4 (synth pop), trucker_n4 (weather check) and the 2:42 contest.
+- Capture hooks: `aired_<call>`, `play_<song>`, `board`.

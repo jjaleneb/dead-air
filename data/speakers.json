@@ -53,5 +53,29 @@
 		"color": "#e8dcc4",
 		"blip_pitch": 0.85,
 		"chars_per_sec": 22
+	},
+	"nurse": {
+		"name": "The Night Nurse",
+		"color": "#c9d6e8",
+		"blip_pitch": 1.15,
+		"chars_per_sec": 42
+	},
+	"teen": {
+		"name": "A Teenager",
+		"color": "#e8c9a0",
+		"blip_pitch": 1.3,
+		"chars_per_sec": 46
+	},
+	"dot": {
+		"name": "Dot Kowal",
+		"color": "#d8c0c8",
+		"blip_pitch": 1.05,
+		"chars_per_sec": 34
+	},
+	"contestant": {
+		"name": "Caller",
+		"color": "#ffffff",
+		"blip_pitch": 1.2,
+		"chars_per_sec": 44
 	}
 }

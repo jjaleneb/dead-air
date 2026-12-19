@@ -137,6 +137,65 @@
 			"at": "04:50",
 			"type": "thought",
 			"text": "Almost five. Keep the blinds shut."
+		},
+		{
+			"at": "00:52",
+			"type": "ring",
+			"line": 2,
+			"call": "homecoming_n4"
+		},
+		{
+			"at": "03:40",
+			"type": "ring",
+			"line": 3,
+			"call": "synth_n4"
+		},
+		{
+			"at": "02:44",
+			"type": "ring",
+			"line": 1,
+			"call": "contest_n4_1"
+		},
+		{
+			"at": "02:47",
+			"type": "ring",
+			"line": 2,
+			"call": "contest_n4_2"
+		},
+		{
+			"at": "02:50",
+			"type": "ring",
+			"line": 3,
+			"call": "contest_n4_3"
+		},
+		{
+			"at": "02:53",
+			"type": "ring",
+			"line": 1,
+			"call": "contest_n4_4"
+		},
+		{
+			"at": "02:56",
+			"type": "ring",
+			"line": 2,
+			"call": "contest_n4_5"
+		},
+		{
+			"at": "02:59",
+			"type": "ring",
+			"line": 3,
+			"call": "contest_n4_6"
+		},
+		{
+			"at": "03:02",
+			"type": "ring",
+			"line": 1,
+			"call": "contest_n4_7"
+		},
+		{
+			"at": "02:42",
+			"type": "thought",
+			"text": "The diner contest again. Seventh caller. Count the rings."
 		}
 	],
 	"calls": {
@@ -166,6 +225,10 @@
 					"text": "I keep meaning to call home. Can't remember the number."
 				},
 				{
+					"speaker": "trucker",
+					"text": "What's the weather doing out there? Can't see a thing past the glass."
+				},
+				{
 					"speaker": "host",
 					"text": "Hang in there. Somebody'll come by."
 				}
@@ -185,7 +248,8 @@
 					"eerie": true
 				}
 			],
-			"after_thought": "Through glass. Or water. ...?"
+			"after_thought": "Through glass. Or water. ...?",
+			"ask": "weather"
 		},
 		"trucker_n4_marge": {
 			"speaker": "trucker",
@@ -581,6 +645,207 @@
 				}
 			],
 			"after_thought": "Nobody's answered in a long, long time. ...?"
+		},
+		"homecoming_n4": {
+			"speaker": "caller",
+			"request": "main_street_saturday",
+			"request_from": "Homecoming caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Hi, it's me again! From homecoming!"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "caller",
+					"text": "Can you play the song from Saturday? The one the band plays. We're still celebrating."
+				},
+				{
+					"speaker": "host",
+					"text": "Still celebrating? It's been... sure. The Buffalo Rag."
+				},
+				{
+					"speaker": "caller",
+					"text": "Go Miners!"
+				}
+			],
+			"after_thought": "Homecoming was weeks ago. Wasn't it?"
+		},
+		"synth_n4": {
+			"speaker": "teen",
+			"genre_request": "synth pop",
+			"request_from": "A teenager",
+			"screen": [
+				{
+					"speaker": "teen",
+					"text": "Me again. The kid who wanted the rapping."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "teen",
+					"text": "Play something that sounds like the future, man. All synthesizers."
+				},
+				{
+					"speaker": "host",
+					"text": "The future. Coming right up."
+				},
+				{
+					"speaker": "teen",
+					"text": "...Hey. Is it always this foggy out by you?"
+				}
+			]
+		},
+		"contest_n4_1": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Is this the contest? Am I the seventh?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 1. Keep listening, though."
+				}
+			]
+		},
+		"contest_n4_2": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Hi! The contest, is it me?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 2. Keep listening, though."
+				}
+			]
+		},
+		"contest_n4_3": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Am I seventh? Please say I'm seventh."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 3. Keep listening, though."
+				}
+			]
+		},
+		"contest_n4_4": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Contest line? I've been dialing for ages."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 4. Keep listening, though."
+				}
+			]
+		},
+		"contest_n4_5": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Is this where I win the dinner?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 5. Keep listening, though."
+				}
+			]
+		},
+		"contest_n4_6": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Hello? Am I the one?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 6. Keep listening, though."
+				}
+			]
+		},
+		"contest_n4_7": {
+			"speaker": "contestant",
+			"contest": true,
+			"contest_winner": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Am I... am I the seventh caller?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "Caller number seven, you're on KVLT 1340!"
+				},
+				{
+					"speaker": "contestant",
+					"text": "Oh my gosh. Oh my gosh! I never win anything!"
+				},
+				{
+					"speaker": "host",
+					"text": "Dinner for two at the Riverside Diner, on us. Pie included."
+				},
+				{
+					"speaker": "contestant",
+					"text": "Wait till I tell Earl. He'll never believe it. Thank you!"
+				}
+			],
+			"after_thought": "Seven. Got it."
 		}
 	},
 	"frequencies": [
@@ -659,6 +924,14 @@
 			"type": "wire_read",
 			"wire": "wx_n4_0025",
 			"label": "Read the valley weather"
+		},
+		{
+			"id": "contest_n4",
+			"type": "contest",
+			"call": "contest_n4_7",
+			"after": "02:40",
+			"before": "03:25",
+			"label": "Diner contest: put the seventh caller on air"
 		}
 	]
 }

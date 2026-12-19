@@ -133,6 +133,59 @@
 			"at": "04:50",
 			"type": "thought",
 			"text": "Almost five. Don't look at the phone."
+		},
+		{
+			"at": "03:40",
+			"type": "ring",
+			"line": 3,
+			"call": "teen_n2"
+		},
+		{
+			"at": "03:00",
+			"type": "ring",
+			"line": 1,
+			"call": "contest_n2_1"
+		},
+		{
+			"at": "03:03",
+			"type": "ring",
+			"line": 2,
+			"call": "contest_n2_2"
+		},
+		{
+			"at": "03:06",
+			"type": "ring",
+			"line": 3,
+			"call": "contest_n2_3"
+		},
+		{
+			"at": "03:09",
+			"type": "ring",
+			"line": 1,
+			"call": "contest_n2_4"
+		},
+		{
+			"at": "03:12",
+			"type": "ring",
+			"line": 2,
+			"call": "contest_n2_5"
+		},
+		{
+			"at": "03:15",
+			"type": "ring",
+			"line": 3,
+			"call": "contest_n2_6"
+		},
+		{
+			"at": "03:18",
+			"type": "ring",
+			"line": 1,
+			"call": "contest_n2_7"
+		},
+		{
+			"at": "02:58",
+			"type": "thought",
+			"text": "Three o'clock: the diner contest. Seventh caller wins. Count the rings."
 		}
 	],
 	"calls": {
@@ -407,8 +460,12 @@
 					"text": "This time I heard tires on the gravel out front. Nobody's car out there."
 				},
 				{
+					"speaker": "caller",
+					"text": "Play something slow for me? A waltz. Something to fall asleep to."
+				},
+				{
 					"speaker": "host",
-					"text": "Probably someone turning around. Stay in, stay warm. We're here."
+					"text": "Probably someone turning around. One slow waltz for you. Stay in, stay warm."
 				}
 			],
 			"replay": [
@@ -426,7 +483,9 @@
 					"eerie": true
 				}
 			],
-			"after_thought": "Tires on the gravel. Nobody's out there. ...Right?"
+			"after_thought": "Tires on the gravel. Nobody's out there. ...Right?",
+			"genre_request": "waltz",
+			"request_from": "The insomniac"
 		},
 		"static_n2": {
 			"speaker": "static",
@@ -513,6 +572,181 @@
 				}
 			],
 			"after_thought": "Bread nobody buys. ...?"
+		},
+		"teen_n2": {
+			"speaker": "teen",
+			"genre_request": "rap",
+			"request_from": "A teenager",
+			"screen": [
+				{
+					"speaker": "teen",
+					"text": "Is this the radio? Like, the actual radio?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340, you're on the air. Kind of late for a school night."
+				},
+				{
+					"speaker": "teen",
+					"text": "Can't sleep. Can you play something that isn't from my grandma's attic? Something with rapping?"
+				},
+				{
+					"speaker": "host",
+					"text": "Believe it or not, we've got one or two. Hang on."
+				}
+			]
+		},
+		"contest_n2_1": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Is this the contest? Am I the seventh?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 1. Keep listening, though."
+				}
+			]
+		},
+		"contest_n2_2": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Hi! The contest, is it me?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 2. Keep listening, though."
+				}
+			]
+		},
+		"contest_n2_3": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Am I seventh? Please say I'm seventh."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 3. Keep listening, though."
+				}
+			]
+		},
+		"contest_n2_4": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Contest line? I've been dialing for ages."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 4. Keep listening, though."
+				}
+			]
+		},
+		"contest_n2_5": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Is this where I win the dinner?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 5. Keep listening, though."
+				}
+			]
+		},
+		"contest_n2_6": {
+			"speaker": "contestant",
+			"contest": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Hello? Am I the one?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "contestant",
+					"text": "Did I win? Did I win?"
+				},
+				{
+					"speaker": "host",
+					"text": "Sorry, you're caller number 6. Keep listening, though."
+				}
+			]
+		},
+		"contest_n2_7": {
+			"speaker": "contestant",
+			"contest": true,
+			"contest_winner": true,
+			"screen": [
+				{
+					"speaker": "contestant",
+					"text": "Am I... am I the seventh caller?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "Caller number seven, you're on KVLT 1340!"
+				},
+				{
+					"speaker": "contestant",
+					"text": "Oh my gosh. Oh my gosh! I never win anything!"
+				},
+				{
+					"speaker": "host",
+					"text": "Dinner for two at the Riverside Diner, on us. Pie included."
+				},
+				{
+					"speaker": "contestant",
+					"text": "Wait till I tell Earl. He'll never believe it. Thank you!"
+				}
+			],
+			"after_thought": "Seven. Got it."
 		}
 	},
 	"frequencies": [
@@ -577,6 +811,14 @@
 			"type": "wire_read",
 			"wire": "news_n2_0215",
 			"label": "Read the Biscuit bulletin"
+		},
+		{
+			"id": "contest_n2",
+			"type": "contest",
+			"call": "contest_n2_7",
+			"after": "02:55",
+			"before": "03:45",
+			"label": "Diner contest: put the seventh caller on air"
 		}
 	]
 }

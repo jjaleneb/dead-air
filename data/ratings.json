@@ -19,7 +19,14 @@
 		"wire_read": 0.1,
 		"wire_read_missed": -0.05,
 		"segue": 0.03,
-		"truth_vigil": -0.1
+		"truth_vigil": -0.1,
+		"genre_played": 0.1,
+		"genre_late": 0.03,
+		"genre_wrong": -0.05,
+		"genre_missed": -0.1,
+		"contest": 0.2,
+		"contest_missed": -0.05,
+		"time_check": 0.05
 	},
 	"labels": {
 		"request_played": "Requests played",
@@ -39,7 +46,14 @@
 		"wire_read": "Bulletins read on air",
 		"wire_read_missed": "Bulletins never read",
 		"segue": "Clean segues",
-		"truth_vigil": "Listener complaints: the vigil on the air"
+		"truth_vigil": "Listener complaints: the vigil on the air",
+		"genre_played": "Dedications played",
+		"genre_late": "Dedications played late",
+		"genre_wrong": "Wrong kind of record for a dedication",
+		"genre_missed": "Dedications missed",
+		"contest": "Contest winner on the air",
+		"contest_missed": "Contest fumbled",
+		"time_check": "Time and weather checks"
 	},
 	"regulars": [
 		"trucker",

@@ -10,6 +10,8 @@ extends Node
 ##       play that ad between "after" (default midnight) and "before"
 ##   {"id": "road", "type": "wire_read", "wire": "wx_0400", "label": "..."}
 ##       read that bulletin on air before "before" (default 5 AM)
+##   {"id": "contest", "type": "contest", "call": "contest_n2_7", "after": "02:55", "before": "03:45"}
+##       put the seventh caller (that call) on the air
 ##
 ## Every bulletin read on air also counts on its own (+wire_read), unless it has
 ## "truth": true (the vigil): that one brings complaints instead.
@@ -103,6 +105,18 @@ func on_bulletin_read(bulletin: Dictionary) -> void:
 	for t in tasks:
 		if t.status == "pending" and t.get("type", "") == "wire_read" and t.get("wire", "") == bulletin.get("id", ""):
 			_done(t)
+
+
+# the contest winner on the air wins the contest; hanging up on them or letting
+# the call ring out fumbles it
+
+func on_call_ended(call_id: String, outcome: String) -> void:
+	for t in tasks:
+		if t.status == "pending" and t.get("type", "") == "contest" and t.get("call", "") == call_id:
+			if outcome == "aired":
+				_done(t)
+			else:
+				_missed(t)
 
 
 ## 5 AM: whatever's still open was missed.

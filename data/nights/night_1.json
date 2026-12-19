@@ -97,6 +97,12 @@
 			"line": 2,
 			"call": "homecoming_thanks",
 			"if_flag": "request:homecoming_request:played"
+		},
+		{
+			"at": "01:35",
+			"type": "ring",
+			"line": 2,
+			"call": "nurse_n1"
 		}
 	],
 	"calls": {
@@ -306,6 +312,31 @@
 				}
 			],
 			"after_thought": "...Grey car. Why does that make my stomach turn?"
+		},
+		"nurse_n1": {
+			"speaker": "nurse",
+			"genre_request": "rock",
+			"request_from": "The night nurse",
+			"screen": [
+				{
+					"speaker": "nurse",
+					"text": "Hi, is this the request line? I'm on nights at County General."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340, you're on the air."
+				},
+				{
+					"speaker": "nurse",
+					"text": "Three more hours of charts and cold coffee. Play something with a beat? Something loud enough to keep me awake."
+				},
+				{
+					"speaker": "host",
+					"text": "One wake-up call, coming right up. Any rock record in the crate will do it."
+				}
+			]
 		}
 	},
 	"frequencies": [
