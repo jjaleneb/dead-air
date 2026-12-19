@@ -196,6 +196,20 @@
 			"at": "02:42",
 			"type": "thought",
 			"text": "The diner contest again. Seventh caller. Count the rings."
+		},
+		{
+			"at": "03:30",
+			"type": "ring",
+			"line": 2,
+			"call": "everyone_n4",
+			"if_flag": "rating:high"
+		},
+		{
+			"at": "03:30",
+			"type": "ring",
+			"line": 2,
+			"call": "gone_off_n4",
+			"if_flag": "rating:low"
 		}
 	],
 	"calls": {
@@ -846,6 +860,61 @@
 				}
 			],
 			"after_thought": "Seven. Got it."
+		},
+		"everyone_n4": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Is it you? The voice?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340. You're on the air."
+				},
+				{
+					"speaker": "caller",
+					"text": "Everyone's listening tonight. Everyone."
+				},
+				{
+					"speaker": "caller",
+					"text": "Even the ones up at the mine. They put you on the speaker in the cage."
+				},
+				{
+					"speaker": "host",
+					"text": "...Who is this?"
+				}
+			],
+			"after_thought": "There's nobody up at the mine. Is there?"
+		},
+		"gone_off_n4": {
+			"speaker": "marge",
+			"screen": [
+				{
+					"speaker": "marge",
+					"text": "Honey? You still there?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340. You're on the air."
+				},
+				{
+					"speaker": "marge",
+					"text": "Thought you'd gone off the air, hon. It's been so quiet."
+				},
+				{
+					"speaker": "marge",
+					"text": "Don't go quiet on us. Not now."
+				},
+				{
+					"speaker": "host",
+					"text": "I'm here, Marge."
+				}
+			]
 		}
 	},
 	"frequencies": [
@@ -933,5 +1002,10 @@
 			"before": "03:25",
 			"label": "Diner contest: put the seventh caller on air"
 		}
-	]
+	],
+	"binder_ps_by_rating": {
+		"low": "If the numbers fall again, we'll need to talk.",
+		"mid": "More of them are tuning in every night.",
+		"high": "Nearly all of them are listening now. Nearly."
+	}
 }

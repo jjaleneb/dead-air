@@ -520,5 +520,10 @@
 			"at": "04:00",
 			"label": "Station ID, top of the hour"
 		}
-	]
+	],
+	"binder_ps_by_rating": {
+		"low": "Last chance.",
+		"mid": "Tonight matters more than the others.",
+		"high": "Tonight, every one of them."
+	}
 }

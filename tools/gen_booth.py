@@ -707,6 +707,8 @@ wall_item("MiningSign", "back", -1.55, 1.25, 0.44, 0.2, "frame", image="poster_m
 # Back wall, right of the window: a small print and the October calendar.
 wall_item("PrintRight", "back", 1.33, 1.82, 0.25, 0.3, "frame", depth=0.02, image="poster_landscape_2.png")
 wall_item("Calendar", "back", 1.72, 1.7, 0.34, 0.44, "card", depth=0.004, image="poster_calendar.png")
+# right wall, before the foam: the ratings chart (booth.gd draws its face each night)
+wall_item("RatingsChart", "right", -0.5, 1.62, 0.42, 0.34, "card", depth=0.004)
 for row, y in enumerate((1.55, 1.86)):
     for c, u in enumerate((-1.68, -1.37, -1.06)):
         wall_item(f"Foam{row}{c}", "right", u, y, 0.28, 0.28, "foam", depth=0.05)

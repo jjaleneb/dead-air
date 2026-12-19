@@ -6,7 +6,8 @@
 - **Anton** by Vernon Adams, SIL Open Font License 1.1 (`art/fonts/Anton-OFL.txt`).
 - **Fira Sans** by Carrois Apostrophe, SIL Open Font License 1.1 (`art/fonts/FiraSans-OFL.txt`): menu and HUD text.
 - **Anonymous Pro** by Mark Simonson, SIL Open Font License 1.1 (`art/fonts/AnonymousPro-OFL.txt`): VCR on-screen display.
-- **Reenie Beanie** by James Grieshaber, SIL Open Font License 1.1 (`art/fonts/ReenieBeanie-OFL.txt`): the handwritten page in the binder on night 5.
+- **Cedarville Cursive** by Kimberly Geswein, SIL Open Font License 1.1 (`art/fonts/CedarvilleCursive-OFL.txt`): Management's handwriting (the rules binder, the notes, the ratings sheet's red pen and the ratings chart).
+- **Reenie Beanie** by James Grieshaber, SIL Open Font License 1.1 (`art/fonts/ReenieBeanie-OFL.txt`): Jamie's handwriting (the page in the binder on night 5 and the new host's page).
 - Poster and texture lettering (`tools/gen_textures.py`) uses Bitter, Anton, Archivo Black,
   Comic Relief and Lora, all SIL Open Font License 1.1. `tools/gen_textures3.py` (Ramblers
   poster, record sleeves, station lettering, van sign-writing) uses Anton, Fira Sans and Lora

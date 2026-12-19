@@ -170,6 +170,13 @@
 			"type": "ring",
 			"line": 2,
 			"call": "dot_n3"
+		},
+		{
+			"at": "03:05",
+			"type": "ring",
+			"line": 1,
+			"call": "whole_street_n3",
+			"if_flag": "rating:high"
 		}
 	],
 	"calls": {
@@ -592,6 +599,34 @@
 				}
 			],
 			"after_thought": "The mine hasn't had a graveyard shift since... Has it?"
+		},
+		"whole_street_n3": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Just calling to say you're on in every house on Pine Street."
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340. You're on the air."
+				},
+				{
+					"speaker": "caller",
+					"text": "Every porch on Pine Street, every kitchen. Everybody's got you on tonight."
+				},
+				{
+					"speaker": "caller",
+					"text": "Nobody wants to be the first to turn it off."
+				},
+				{
+					"speaker": "host",
+					"text": "...Thanks for listening."
+				}
+			],
+			"after_thought": "Every house. At three in the morning."
 		}
 	},
 	"frequencies": [
@@ -670,5 +705,10 @@
 			"wire": "wx_n3_0030",
 			"label": "Read the fog advisory"
 		}
-	]
+	],
+	"binder_ps_by_rating": {
+		"low": "Fewer people are listening. I notice.",
+		"mid": "Steady. Keep them listening.",
+		"high": "The town is grateful. Keep them listening."
+	}
 }

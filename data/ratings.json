@@ -53,7 +53,8 @@
 		"genre_missed": "Dedications missed",
 		"contest": "Contest winner on the air",
 		"contest_missed": "Contest fumbled",
-		"time_check": "Time and weather checks"
+		"time_check": "Time and weather checks",
+		"bonus": "Ratings bonus"
 	},
 	"regulars": [
 		"trucker",
@@ -123,5 +124,6 @@
 		"up_big": "They're all listening now.",
 		"fired": "See me.",
 		"number_one": "They're all listening now. Every one of them."
-	}
+	},
+	"pay_per_point": 2
 }

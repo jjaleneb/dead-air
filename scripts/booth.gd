@@ -176,6 +176,13 @@ func _begin_night() -> void:
 	GameState.rating_tonight = {}
 	_dead_air_tonight = 0
 	program_log.setup(director.data)
+
+	# tonight's ratings tier, for callers and binder notes that change with it
+
+	for t in ["low", "mid", "high"]:
+		GameState.flags.erase("rating:" + t)
+	GameState.set_flag("rating:" + endings.share_tier())
+	_draw_ratings_chart()
 	_update_rating()
 	_apply_night_props(n)
 	_apply_decay(n)
@@ -224,6 +231,14 @@ func _on_shift_ended(n: int) -> void:
 	_show_overlay("5:00 AM\n\nNight %d complete." % n, 2.0)
 	await get_tree().create_timer(3.0).timeout
 	# The overnight ratings book comes first, then the catalog.
+
+	# the ratings bonus on top of the ad money
+
+	var bonus := int(round(GameState.rating * float(GameState.rating_rules.get("pay_per_point", 2))))
+	GameState.add_money(bonus)
+	GameState.earned_tonight += bonus
+	_update_money()
+	entry["bonus"] = bonus
 	ratings_sheet.open_with(entry, GameState.rating_tonight)
 	await ratings_sheet.closed
 
@@ -276,7 +291,7 @@ func _on_interacted(id: StringName) -> void:
 			_open_carts()
 		&"binder":
 			_close_panels()
-			binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []), director.data.get("binder_ps", ""))
+			binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []), _binder_ps())
 		&"logbook":
 			_close_panels()
 			logbook_panel.open_with(GameState.logbook)
@@ -1107,6 +1122,102 @@ func _on_hovered_changed(target: Interactable) -> void:
 
 # ---------- ratings ----------
 
+# the binder's p.s., plus management's line about last night's numbers
+
+func _binder_ps() -> String:
+	var ps: String = director.data.get("binder_ps", "")
+	var by: Dictionary = director.data.get("binder_ps_by_rating", {})
+	var line: String = by.get(endings.share_tier(), "")
+	if line.is_empty():
+		return ps
+	return (ps + "\n" + line) if not ps.is_empty() else line
+
+
+# the ratings chart on the right wall: graph paper with a grease-pencil line through
+# every night's share so far, drawn into a texture once a night
+
+const CHART_PX := Vector2i(504, 408)
+var _chart_vp: SubViewport
+
+
+func _draw_ratings_chart() -> void:
+	var board := get_node_or_null("Walls/RatingsChart") as Node3D
+	if board == null:
+		return
+	if _chart_vp == null:
+		_chart_vp = SubViewport.new()
+		_chart_vp.size = CHART_PX
+		_chart_vp.transparent_bg = false
+		_chart_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		add_child(_chart_vp)
+		var canvas := Control.new()
+		canvas.size = Vector2(CHART_PX)
+		canvas.draw.connect(func(): _paint_chart(canvas))
+		_chart_vp.add_child(canvas)
+		var face := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.42, 0.34)
+		face.mesh = quad
+		face.position = Vector3(0, 0, 0.004)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = _chart_vp.get_texture()
+		mat.roughness = 0.9
+		face.material_override = mat
+		board.add_child(face)
+	_chart_vp.get_child(0).queue_redraw()
+
+	# the redraw lands next frame, so render the texture after it
+
+	await get_tree().process_frame
+	_chart_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _paint_chart(c: Control) -> void:
+	var w := float(CHART_PX.x)
+	var h := float(CHART_PX.y)
+	c.draw_rect(Rect2(0, 0, w, h), Color(0.9, 0.9, 0.8))
+	var left := 64.0
+	var right := w - 24.0
+	var top := 70.0
+	var bottom := h - 44.0
+
+	# graph paper
+
+	for i in range(0, 41):
+		var y := lerpf(bottom, top, i / 40.0)
+		c.draw_line(Vector2(left, y), Vector2(right, y), Color(0.55, 0.75, 0.6, 0.55 if i % 4 == 0 else 0.25), 1.0)
+	for i in range(0, 21):
+		var x := lerpf(left, right, i / 20.0)
+		c.draw_line(Vector2(x, top), Vector2(x, bottom), Color(0.55, 0.75, 0.6, 0.55 if i % 4 == 0 else 0.25), 1.0)
+	c.draw_line(Vector2(left, top), Vector2(left, bottom), Color(0.2, 0.25, 0.25), 2.0)
+	c.draw_line(Vector2(left, bottom), Vector2(right, bottom), Color(0.2, 0.25, 0.25), 2.0)
+
+	# management's heading and the scale
+
+	c.draw_string(UITheme.font_manager, Vector2(left, 46), "KVLT 1340  overnight share", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(0.12, 0.1, 0.16))
+	for v in [0, 2, 4, 6, 8, 10]:
+		var y := lerpf(bottom, top, v / 10.0)
+		c.draw_string(UITheme.font_osd, Vector2(left - 34, y + 6), str(v), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.2, 0.25, 0.25))
+	var px := func(n: int) -> float: return lerpf(left + 30, right - 20, (n - 1) / 4.0)
+	for n in range(1, 6):
+		c.draw_string(UITheme.font_osd, Vector2(px.call(n) - 6, bottom + 28), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.2, 0.25, 0.25))
+
+	# the line: each finished night, then tonight's starting share
+
+	var points := PackedVector2Array()
+	var start := float(GameState.rating_rules.get("start", 3.0))
+	points.append(Vector2(left, lerpf(bottom, top, start / 10.0)))
+	for e in GameState.rating_history:
+		var n := int(e.get("night", 1))
+		if n < GameState.night:
+			points.append(Vector2(px.call(n), lerpf(bottom, top, clampf(float(e.share), 0.0, 10.0) / 10.0)))
+	var red := Color(0.72, 0.1, 0.08)
+	if points.size() > 1:
+		c.draw_polyline(points, red, 5.0, true)
+	for p in points.slice(1):
+		c.draw_circle(p, 6.0, red)
+
+
 func _build_rating_hud() -> void:
 	rating_label = Label.new()
 	rating_label.name = "Rating"
@@ -1326,6 +1437,13 @@ func _capture_open(what: String, show_it: bool) -> void:
 		if show_it:
 			_on_interacted(&"board")
 		return
+	if what.begins_with("hist_"):   # "hist_3.4_4.6": past nights' shares, for the wall chart
+		GameState.rating_history.clear()
+		var parts := what.substr(5).split("_")
+		for i in parts.size():
+			GameState.rating_history.append({"night": i + 1, "share": float(parts[i]), "delta": 0.0})
+		_draw_ratings_chart()
+		return
 	if what.begins_with("share_"):   # "share_1.2": set the ratings share
 
 		if show_it:
@@ -1539,7 +1657,7 @@ func _capture_open(what: String, show_it: bool) -> void:
 		"resume_record":
 			if show_it: broadcast.toggle_pause()
 		"binder":
-			if show_it: binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []), director.data.get("binder_ps", ""))
+			if show_it: binder_panel.open_with(director.rules(), director.night, director.data.get("handwritten", []), _binder_ps())
 			else: binder_panel.close()
 		"thought":
 			if show_it: _show_thought("The wire's printing something.")

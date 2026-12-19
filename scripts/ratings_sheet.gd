@@ -69,6 +69,8 @@ func open_with(entry: Dictionary, items: Dictionary) -> void:
 			tier = t.name
 			break
 	_line("Share %.1f  (%+.2f)  -  %s" % [float(entry.share), float(entry.delta), tier], 19, Color(0.12, 0.25, 0.55))
+	if entry.has("bonus"):
+		_line("Ratings bonus in tonight's envelope: $%d" % int(entry.bonus), 17, Color(0.15, 0.35, 0.12))
 	# Management's red pen.
 	var d := float(entry.delta)
 	var key := "flat"
@@ -78,10 +80,8 @@ func open_with(entry: Dictionary, items: Dictionary) -> void:
 	elif d >= 1.0: key = "up_big"
 	elif d > 0.05: key = "up"
 	if fired: key = "fired"
-	var pen := _line(rules.get("remarks", {}).get(key, ""), 30, Color(0.62, 0.08, 0.06))
-	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
-	if hand:
-		pen.add_theme_font_override("font", hand)
+	var pen := _line(rules.get("remarks", {}).get(key, ""), 24, Color(0.62, 0.08, 0.06))
+	pen.add_theme_font_override("font", UITheme.font_manager)
 	pen.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	open()
 
@@ -121,9 +121,7 @@ func open_number_one() -> void:
 	_body.add_child(grid)
 	_body.add_child(UITheme.rule())
 	_line("Every radio in Coldwater is tuned to KVLT 1340.", 18, blue)
-	var pen := _line(rules.get("remarks", {}).get("number_one", "They're all listening now. Every one of them."), 30, Color(0.62, 0.08, 0.06))
-	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
-	if hand:
-		pen.add_theme_font_override("font", hand)
+	var pen := _line(rules.get("remarks", {}).get("number_one", "They're all listening now. Every one of them."), 24, Color(0.62, 0.08, 0.06))
+	pen.add_theme_font_override("font", UITheme.font_manager)
 	pen.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	open()

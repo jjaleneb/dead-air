@@ -537,7 +537,7 @@ func sign_off() -> void:
 	var sig := text.rfind("\n\n- ")
 	if sig >= 0 and not line.is_empty():
 		text = text.substr(0, sig) + "\n\n" + line + text.substr(sig)
-	var note := _paper_note(text)
+	var note := _paper_note(text, Color(0.88, 0.83, 0.7), UITheme.font_manager, 24)
 	var holder := _centered(note)
 	_layer.add_child(holder)
 	booth.show_thought("A note. It wasn't here at midnight.")
@@ -777,10 +777,10 @@ func let_go() -> void:
 
 	# a pink slip under the binder
 
-	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
+	var hand := UITheme.font_jamie
 	var slip := _paper_note(_data.get("pink_slip",
-			"KVLT 1340 AM\nNOTICE TO EMPLOYEE\n\nYour services are no longer required, effective at the end of tonight's shift. The numbers speak for themselves.\n\nLeave the keys on the desk.\n\n- Management"),
-			Color(0.96, 0.78, 0.8))
+			"Your services are no longer required, effective at the end of tonight's shift. The numbers speak for themselves.\n\nLeave the keys on the desk.\n\n- Management"),
+			Color(0.96, 0.78, 0.8), UITheme.font_manager, 24)
 	var holder := _centered(slip)
 	_layer.add_child(holder)
 	booth.show_thought("A pink slip. Under the binder.")
@@ -886,15 +886,14 @@ func number_one() -> void:
 	booth.show_thought("...I'm not scared. Why aren't I scared?")
 	await get_tree().create_timer(3.5).timeout
 
-	# the binder, signed in jamie's hand
+	# the binder in management's hand, and the name under it is jamie's
 
-	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
 	var rules := _paper_note(_data.get("number_one_rules",
 			"RULES FOR THE OVERNIGHT HOST\n\n1. Never leave dead air.\n2. Do not leave the booth.\n3. Do not answer line 5.\n4. Keep them listening.\n\n- Management, J. Ward"),
-			Color(0.88, 0.83, 0.7), hand, 28)
+			Color(0.88, 0.83, 0.7), UITheme.font_manager, 26)
 	var holder := _centered(rules)
 	_layer.add_child(holder)
-	booth.show_thought("That's my handwriting. I don't remember signing it.")
+	booth.show_thought("J. Ward. That's my name. I don't remember signing it.")
 	await _wait_for_click(10.0)
 	holder.queue_free()
 

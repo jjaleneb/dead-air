@@ -242,3 +242,13 @@ height.
   `new_host_page`, `number_one_rules`, `number_one_radio`.
 - End cards now count to four: Sign Off 1, Off the Air 2, Let Go 3, Number One 4.
 - Capture hooks: `share_<n>` sets the share, `let_go`, `number_one`, `close_sheet`.
+
+## Management's handwriting and step 7
+
+- Everything Management writes is in Cedarville Cursive (`UITheme.font_manager`): the rules binder and its P.S., the Sign Off note, the Let Go pink slip, the Number One rules, the red pen on the ratings sheet and the heading on the ratings chart. Jamie's own writing stays in Reenie Beanie (`UITheme.font_jamie`).
+- Number One: the rules are in Management's hand but signed J. Ward, so the thought is now "J. Ward. That's my name. I don't remember signing it."
+- Ratings chart: graph paper on the right wall (`Walls/RatingsChart`, drawn by `booth._draw_ratings_chart` into a SubViewport texture at the start of each night). Red line through the starting share and every finished night's share.
+- Binder notes by tier: `binder_ps_by_rating` (low / mid / high) on nights 2 to 5 adds one line under the P.S. (`booth._binder_ps`).
+- Tier flags: `rating:low`, `rating:mid` or `rating:high` is set at the start of each night. Gated calls: night 2 `still_on_n2` (low, 2:22), night 3 `whole_street_n3` (high, 3:05), night 4 `everyone_n4` (high) or `gone_off_n4` (Marge, low) at 3:30.
+- Ratings bonus: $2 per share point (`pay_per_point` in data/ratings.json) added at the end of each shift, shown on the ratings sheet.
+- Capture hook `hist_3.4_4.6_5.9` fills past nights' shares for chart shots.

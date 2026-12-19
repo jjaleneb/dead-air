@@ -25,6 +25,11 @@ var font_button: FontVariation    # Fira Sans SemiBold, wide spacing
 var font_osd: FontVariation       # Anonymous Pro Bold, VCR on-screen display
 var font_title: FontVariation     # Anton, spaced out
 
+# management's handwriting (cedarville cursive), and jamie's (reenie beanie)
+
+var font_manager: Font
+var font_jamie: Font
+
 var _move: AudioStreamPlayer
 var _select: AudioStreamPlayer
 var _back: AudioStreamPlayer
@@ -117,6 +122,8 @@ func _build_fonts() -> void:
 	font_button = _variation("res://art/fonts/FiraSans-SemiBold.ttf", 3, 4)
 	font_osd = _variation("res://art/fonts/AnonymousPro-Bold.ttf", 1)
 	font_title = _variation("res://art/fonts/Anton-Regular.ttf", 6, 8)
+	font_manager = load("res://art/fonts/CedarvilleCursive.ttf")
+	font_jamie = load("res://art/fonts/ReenieBeanie.ttf")
 
 
 # ---------- styles ----------

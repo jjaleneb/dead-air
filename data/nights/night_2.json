@@ -186,6 +186,13 @@
 			"at": "02:58",
 			"type": "thought",
 			"text": "Three o'clock: the diner contest. Seventh caller wins. Count the rings."
+		},
+		{
+			"at": "02:22",
+			"type": "ring",
+			"line": 2,
+			"call": "still_on_n2",
+			"if_flag": "rating:low"
 		}
 	],
 	"calls": {
@@ -747,6 +754,29 @@
 				}
 			],
 			"after_thought": "Seven. Got it."
+		},
+		"still_on_n2": {
+			"speaker": "caller",
+			"screen": [
+				{
+					"speaker": "caller",
+					"text": "Hello? Is this thing still on?"
+				}
+			],
+			"on_air": [
+				{
+					"speaker": "host",
+					"text": "KVLT 1340. You're on the air."
+				},
+				{
+					"speaker": "caller",
+					"text": "Thought the station had gone off the air. All I get some nights is hiss."
+				},
+				{
+					"speaker": "host",
+					"text": "Still here. Stay tuned."
+				}
+			]
 		}
 	},
 	"frequencies": [
@@ -820,5 +850,10 @@
 			"before": "03:45",
 			"label": "Diner contest: put the seventh caller on air"
 		}
-	]
+	],
+	"binder_ps_by_rating": {
+		"low": "The numbers from last night are poor. Fix it.",
+		"mid": "The numbers are adequate.",
+		"high": "Good numbers last night. Keep it up."
+	}
 }
