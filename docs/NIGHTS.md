@@ -229,3 +229,16 @@ height.
   2:58 diner contest, dot_n3 (blues), insomniac_n3 (time check), homecoming_n4 (The
   Buffalo Rag), synth_n4 (synth pop), trucker_n4 (weather check) and the 2:42 contest.
 - Capture hooks: `aired_<call>`, `play_<song>`, `board`.
+
+## Let Go and Number One (step 6)
+
+- The floor (`"floor"` in data/ratings.json, 1.5) is checked at 5 AM on nights 3, 4 and 5.
+  Under it on night 3 or 4: the overnight book says "See me.", the catalog is skipped, the
+  flag `fired` is set, and the next shift opens straight into Let Go. Under it on night 5:
+  Let Go plays at 5 AM in place of Sign Off.
+- Number One: at 5 AM on night 5, a share above every rival's night-5 share (8.4) plays
+  Number One in place of Sign Off. Pulling the plug before 5 AM is still Off the Air.
+- Text in data/endings.json can override: `pink_slip`, `let_go_call`, `let_go_static`,
+  `new_host_page`, `number_one_rules`, `number_one_radio`.
+- End cards now count to four: Sign Off 1, Off the Air 2, Let Go 3, Number One 4.
+- Capture hooks: `share_<n>` sets the share, `let_go`, `number_one`, `close_sheet`.

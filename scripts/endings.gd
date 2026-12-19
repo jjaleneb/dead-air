@@ -21,6 +21,14 @@ extends Node
 ##                under a year of leaves with a 1987 ticket on it, and the last shot
 ##                walks between the plain headstones, past Danny's, to Jamie's.
 ##
+##   LET GO       The ratings fall under the floor at the end of night 3, 4 or 5.
+##                A pink slip on the desk, one call cut off when the power dies for
+##                good, Jamie's own voice in the static, and a new host's first page.
+##
+##   NUMBER ONE   At 5 AM on night 5 KVLT tops the market: the whole town is
+##                listening. Management comes into the booth, the binder is signed
+##                in Jamie's hand, and there are two of them under the streetlight.
+##
 ## Names and the host's name live in data/endings.json.
 
 const ENDINGS_PATH := "res://data/endings.json"
@@ -42,6 +50,9 @@ const NOTE_LINE := {
 const FIRST_NIGHT := "1987-10-14"
 const LEAF_LITTER := preload("res://art/models/leaf_litter.glb")
 const GRAVE_FLOWERS := preload("res://art/models/grave_flowers.glb")
+# where management stands in the booth doorway for number one
+
+const DOOR_FIGURE := {"pose": "peek", "pos": [2.55, 0.55], "yaw": 90.0, "flip": false}
 const TAP_FIGURE := {"pose": "glass", "pos": [-0.75, -2.72], "yaw": 8.0, "flip": false}
 ## The three things Jamie can say with the mic live for the last time. "needs":
 ## "danny" only shows once the Danny clues are found. Overridable in endings.json.
@@ -732,7 +743,210 @@ func _endless_logbook() -> void:
 	holder.queue_free()
 
 
+# let go
+
+# the floor: under it at the end of night 3, 4 or 5 and the station lets jamie go
+
+func below_floor() -> bool:
+	return share() < float(GameState.rating_rules.get("floor", 1.5))
+
+
+# number one: at 5 am on the last night kvlt beats every rival's share
+
+func is_number_one() -> bool:
+	var best := 0.0
+	for r in GameState.rating_rules.get("rivals", []):
+		best = maxf(best, float(r.get("share", [0.0]).back()))
+	return share() > best
+
+
+func let_go() -> void:
+	if _done:
+		return
+	_done = true
+	GameState.set_flag("ending:let_go")
+	if not booth.capturing:
+		GameState.save_game()
+	booth.director.running = false
+	booth.ambience.enabled = false
+	booth.broadcast.enabled = false
+	booth.close_all_panels()
+	booth.overlay.hide()
+	booth.camera.lock_angles(0.0, -14.0)
+	await get_tree().create_timer(1.5).timeout
+
+	# a pink slip under the binder
+
+	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
+	var slip := _paper_note(_data.get("pink_slip",
+			"KVLT 1340 AM\nNOTICE TO EMPLOYEE\n\nYour services are no longer required, effective at the end of tonight's shift. The numbers speak for themselves.\n\nLeave the keys on the desk.\n\n- Management"),
+			Color(0.96, 0.78, 0.8))
+	var holder := _centered(slip)
+	_layer.add_child(holder)
+	booth.show_thought("A pink slip. Under the binder.")
+	await _wait_for_click(10.0)
+	holder.queue_free()
+	booth.show_thought("The rules page is blank. Like nobody ever wrote any.")
+	await get_tree().create_timer(4.0).timeout
+
+	# one ordinary call, cut off when the power goes for good
+
+	var ring := _sfx("res://audio/sfx/phone_ring.wav", -8.0)
+	await get_tree().create_timer(2.2).timeout
+	ring.stop()
+	booth.dialogue.play(_data.get("let_go_call", [
+		{"speaker": "caller", "text": "Hi, is this KVLT? I just wanted to say, I listen every single night, and", "auto": 30.0}
+	]), true)
+	await get_tree().create_timer(3.4).timeout
+	_sfx("res://audio/sfx/power_down.wav", -2.0)
+	booth.broadcast.cut_power()
+	booth.phone.powered = false
+	booth._job._lights(false)
+	booth.dialogue.hide()
+	booth.dialogue.finished.emit()
+	await get_tree().create_timer(2.5).timeout
+	booth.show_thought("...Nothing's coming back on.")
+	await get_tree().create_timer(3.5).timeout
+	var black := _black()
+	await create_tween().tween_property(black, "modulate:a", 1.0, 3.0).finished
+
+	# jamie's own voice in the static, out of order
+
+	var hiss := _sfx("res://audio/sfx/am_static.wav", -18.0)
+	await _whispers(_data.get("let_go_static", ["...drive safe out there...",
+			"...KVLT 1340, you're on the air...", "...I don't need to leave right now...",
+			"...is anyone still listening..."]))
+	create_tween().tween_property(hiss, "volume_db", -60.0, 3.0)
+
+	# a new host's first page, in someone else's handwriting
+
+	var page := _paper_note(_data.get("new_host_page",
+			"Night 1.  12:00 AM.  New host.\n\nDo not answer line 4.\nThe whispering is just interference."),
+			Color(0.88, 0.83, 0.7), hand, 30)
+	var holder2 := _centered(page)
+	_layer.add_child(holder2)
+	await _wait_for_click(9.0)
+	holder2.queue_free()
+	_end_card("LET GO", "There's a whisper on line 4.")
+
+
+func number_one() -> void:
+	if _done:
+		return
+	_done = true
+	GameState.set_flag("ending:number_one")
+	if not booth.capturing:
+		GameState.save_game()
+	booth.director.running = false
+	booth.ambience.enabled = false
+	booth.broadcast.enabled = false
+	booth.close_all_panels()
+	booth.overlay.hide()
+	booth.show_thought("Five o'clock. That's the shift.")
+	await get_tree().create_timer(3.0).timeout
+
+	# the overnight book comes over the wire: everyone is listening
+
+	_sfx("res://audio/sfx/teletype.wav", -16.0)
+	booth.show_thought("The wire's printing. ...The ratings?")
+	await get_tree().create_timer(2.5).timeout
+	booth.ratings_sheet.open_number_one()
+	await booth.ratings_sheet.closed
+
+	# a knock, and the door opens by itself
+
+	_sfx("res://audio/sfx/knock.wav", -6.0)
+	booth.show_thought("Someone's at the door.")
+	await get_tree().create_timer(2.5).timeout
+	booth._job._swing_door(true)
+	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_method(func(y): booth.camera.lock_angles(y, 2.0), 0.0, -72.0, 1.4)
+	var fig := booth.get_node("Outside/Figure") as Node3D
+	booth._place_figure(DOOR_FIGURE)
+	fig.visible = true
+	await turn.finished
+	await get_tree().create_timer(1.5).timeout
+	booth.show_thought("Management.")
+	await get_tree().create_timer(2.5).timeout
+
+	# he comes in, and stands behind the chair
+
+	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_method(func(y): booth.camera.lock_angles(y, -6.0), -72.0, 0.0, 1.2)
+	fig.visible = false
+	for i in 4:
+		_sfx("res://audio/sfx/step_carpet_%d.wav" % (i + 1), -10.0 + i * 1.5)
+		await get_tree().create_timer(0.55).timeout
+	booth._panic.set_level(1.0, 2.0)
+	await get_tree().create_timer(1.6).timeout
+	booth.show_thought("A hand on my shoulder. A leather glove.")
+	await get_tree().create_timer(2.4).timeout
+	booth._panic.set_level(0.0, 4.0)
+	booth._panic.calm()
+	booth.show_thought("...I'm not scared. Why aren't I scared?")
+	await get_tree().create_timer(3.5).timeout
+
+	# the binder, signed in jamie's hand
+
+	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
+	var rules := _paper_note(_data.get("number_one_rules",
+			"RULES FOR THE OVERNIGHT HOST\n\n1. Never leave dead air.\n2. Do not leave the booth.\n3. Do not answer line 5.\n4. Keep them listening.\n\n- Management, J. Ward"),
+			Color(0.88, 0.83, 0.7), hand, 28)
+	var holder := _centered(rules)
+	_layer.add_child(holder)
+	booth.show_thought("That's my handwriting. I don't remember signing it.")
+	await _wait_for_click(10.0)
+	holder.queue_free()
+
+	# two of them under the streetlight now
+
+	booth.blinds.reopen_after = 0.0
+	booth.blinds.set_closed(false)
+	booth._place_figure({"pose": "glass", "pos": [2.1, -6.0], "yaw": -16.0})
+	fig.visible = true
+	var twin := fig.duplicate() as Node3D
+	twin.name = "Twin"
+	fig.get_parent().add_child(twin)
+	twin.position = Vector3(3.0, 0.0, -6.5)
+	twin.rotation_degrees = Vector3(0, -24.0, 0)
+	booth.camera.lock_angles(4.0, 2.0)
+	await get_tree().create_timer(2.0).timeout
+	booth.show_thought("Two of them under the streetlight. The other one has my coat on.")
+	await get_tree().create_timer(4.5).timeout
+	var black := _black()
+	await create_tween().tween_property(black, "modulate:a", 1.0, 3.0).finished
+	twin.queue_free()
+
+	# the radio, midnight: jamie reading the rules to the next one
+
+	var hiss := _sfx("res://audio/sfx/am_static.wav", -22.0)
+	await _whispers(_data.get("number_one_radio", ["...welcome to the overnight. This is Management.",
+			"...rule one. Never leave dead air.",
+			"...rule four. Keep them listening. They're all counting on you."]))
+	create_tween().tween_property(hiss, "volume_db", -60.0, 3.0)
+	_end_card("NUMBER ONE", "Coldwater never stops listening.")
+
+
 # ---------------------------------------------------------------- shared
+
+# lines out of the static over the black screen: each types out slowly, holds, fades
+
+func _whispers(lines: Array) -> void:
+	for text in lines:
+		var l := Label.new()
+		l.text = String(text)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 760
+		UITheme.style_osd(l, 22, Color(0.7, 0.78, 0.85))
+		l.visible_ratio = 0.0
+		var holder := _centered(l)
+		_layer.add_child(holder)
+		await create_tween().tween_property(l, "visible_ratio", 1.0, 0.07 * l.text.length()).finished
+		await get_tree().create_timer(1.6).timeout
+		await create_tween().tween_property(l, "modulate:a", 0.0, 0.8).finished
+		holder.queue_free()
+		await get_tree().create_timer(0.4).timeout
 
 func _end_card(title: String, line: String) -> void:
 	var box := VBoxContainer.new()
@@ -749,7 +963,7 @@ func _end_card(title: String, line: String) -> void:
 	UITheme.style_osd(sub, 18)
 	box.add_child(sub)
 	var count := Label.new()
-	count.text = "ENDING %s OF 2" % ("1" if title == "SIGN OFF" else "2")
+	count.text = "ENDING %d OF 4" % (["SIGN OFF", "OFF THE AIR", "LET GO", "NUMBER ONE"].find(title) + 1)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UITheme.style_note(count, 14)
 	box.add_child(count)
@@ -768,10 +982,10 @@ func _black() -> ColorRect:
 	return black
 
 
-func _paper_note(text: String) -> PanelContainer:
+func _paper_note(text: String, bg := Color(0.88, 0.83, 0.7), font: Font = null, px := 20) -> PanelContainer:
 	var p := PanelContainer.new()
 	var paper := StyleBoxFlat.new()
-	paper.bg_color = Color(0.88, 0.83, 0.7)
+	paper.bg_color = bg
 	paper.border_color = Color(0.45, 0.35, 0.25)
 	paper.set_border_width_all(2)
 	paper.set_content_margin_all(34)
@@ -781,8 +995,8 @@ func _paper_note(text: String) -> PanelContainer:
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 372
-	l.add_theme_font_override("font", UITheme.font_body)
-	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_font_override("font", font if font else UITheme.font_body)
+	l.add_theme_font_size_override("font_size", px)
 	l.add_theme_color_override("font_color", UITheme.INK)
 	p.add_child(l)
 	return p

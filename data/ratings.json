@@ -120,6 +120,8 @@
 		"down": "See that it doesn't happen again.",
 		"flat": "Steady. Keep them listening.",
 		"up": "Better.",
-		"up_big": "They're all listening now."
+		"up_big": "They're all listening now.",
+		"fired": "See me.",
+		"number_one": "They're all listening now. Every one of them."
 	}
 }

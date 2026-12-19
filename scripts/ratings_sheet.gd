@@ -72,10 +72,12 @@ func open_with(entry: Dictionary, items: Dictionary) -> void:
 	# Management's red pen.
 	var d := float(entry.delta)
 	var key := "flat"
+	var fired := n >= 3 and float(entry.share) < float(rules.get("floor", 1.5))
 	if d <= -0.5: key = "down_big"
 	elif d < -0.05: key = "down"
 	elif d >= 1.0: key = "up_big"
 	elif d > 0.05: key = "up"
+	if fired: key = "fired"
 	var pen := _line(rules.get("remarks", {}).get(key, ""), 30, Color(0.62, 0.08, 0.06))
 	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
 	if hand:
@@ -97,3 +99,31 @@ func _line(text: String, px: int, color: Color) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_child(l)
 	return l
+
+
+# number one: everyone in coldwater is listening, and every other station is silent
+
+func open_number_one() -> void:
+	clear_children(_body)
+	var rules := GameState.rating_rules
+	_line("NIGHT 5  -  12 MIDNIGHT TO 5 AM", 15, Color(UITheme.INK, 0.7))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 22)
+	for h in ["RANK", "STATION", "FORMAT", "SHARE"]:
+		grid.add_child(_cell(h, 14, Color(UITheme.INK, 0.6)))
+	var blue := Color(0.12, 0.25, 0.55)
+	for c in ["#1", "KVLT 1340", "Overnight", "100.0"]:
+		grid.add_child(_cell(c, 18, blue))
+	for r in rules.get("rivals", []):
+		for c in ["-", r.call, r.format, "0.0"]:
+			grid.add_child(_cell(c, 18, UITheme.INK))
+	_body.add_child(grid)
+	_body.add_child(UITheme.rule())
+	_line("Every radio in Coldwater is tuned to KVLT 1340.", 18, blue)
+	var pen := _line(rules.get("remarks", {}).get("number_one", "They're all listening now. Every one of them."), 30, Color(0.62, 0.08, 0.06))
+	var hand := load("res://art/fonts/ReenieBeanie.ttf") as Font
+	if hand:
+		pen.add_theme_font_override("font", hand)
+	pen.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	open()

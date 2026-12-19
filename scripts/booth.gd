@@ -148,6 +148,18 @@ func _ready() -> void:
 
 func _begin_night() -> void:
 	var n := GameState.night
+	# fired: the next shift is let go
+
+	if GameState.has_flag("fired") and not GameState.has_meta("loop_vignette"):
+		_apply_night_props(mini(n, 5))
+		_apply_decay(mini(n, 5))
+		ambience = Ambience.new()
+		ambience.booth = self
+		add_child(ambience)
+		ambience.enabled = false
+		endings.let_go()
+		return
+
 	# Continue after Sign Off: just the booth at midnight, the phone ringing, then back out.
 	if GameState.has_meta("loop_vignette"):
 		GameState.remove_meta("loop_vignette")
@@ -196,8 +208,16 @@ func _on_shift_ended(n: int) -> void:
 	if _dead_air_tonight == 0:
 		GameState.add_rating("clean_night")
 	var entry := GameState.close_ratings()
+
+	# the last night: no shop, no next shift. the ratings pick the ending at 5 am
+
 	if director.data.get("final", false):
-		endings.sign_off()   # the last night: no shop, no next shift
+		if endings.below_floor():
+			endings.let_go()
+		elif endings.is_number_one():
+			endings.number_one()
+		else:
+			endings.sign_off()
 		return
 	broadcast.enabled = false
 	_close_panels()
@@ -206,6 +226,14 @@ func _on_shift_ended(n: int) -> void:
 	# The overnight ratings book comes first, then the catalog.
 	ratings_sheet.open_with(entry, GameState.rating_tonight)
 	await ratings_sheet.closed
+
+	# under the floor from night 3 on: no catalog, and the next shift is the last
+
+	if n >= 3 and endings.below_floor():
+		GameState.set_flag("fired")
+		GameState.advance_night()
+		get_tree().reload_current_scene()
+		return
 	# Spend the night's ad money before the next shift. The catalog sits above the
 	# black overlay; closing it (its button or Esc) starts the next night.
 	shop_panel.open()
@@ -1297,6 +1325,24 @@ func _capture_open(what: String, show_it: bool) -> void:
 
 		if show_it:
 			_on_interacted(&"board")
+		return
+	if what.begins_with("share_"):   # "share_1.2": set the ratings share
+
+		if show_it:
+			GameState.rating = float(what.trim_prefix("share_"))
+			_update_rating()
+		return
+	if what == "close_sheet":
+
+		if show_it: ratings_sheet.close()
+		return
+	if what == "let_go":
+
+		if show_it: endings.let_go()
+		return
+	if what == "number_one":
+
+		if show_it: endings.number_one()
 		return
 	if what.begins_with("rate_"):   # "rate_request_played": add a ratings line item
 		if show_it:
