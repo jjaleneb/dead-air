@@ -252,3 +252,19 @@ height.
 - Tier flags: `rating:low`, `rating:mid` or `rating:high` is set at the start of each night. Gated calls: night 2 `still_on_n2` (low, 2:22), night 3 `whole_street_n3` (high, 3:05), night 4 `everyone_n4` (high) or `gone_off_n4` (Marge, low) at 3:30.
 - Ratings bonus: $2 per share point (`pay_per_point` in data/ratings.json) added at the end of each shift, shown on the ratings sheet.
 - Capture hook `hist_3.4_4.6_5.9` fills past nights' shares for chart shots.
+
+## Step 8: tuning and the four test runs
+
+Simulated five nights from data/ratings.json and each night's tasks, requests, contests, checks, wire bulletins and line 5 / static calls (start 3.0):
+
+| Run | N1 | N2 | N3 | N4 | N5 | Ending |
+|---|---|---|---|---|---|---|
+| Perfect (everything done, nothing true aired, no dead air) | 4.1 | 5.5 | 6.8 | 8.3 | 9.35 | Number One |
+| Near perfect (one slip a night) | 3.65 | 4.6 | 5.45 | 6.5 | 7.1 | Sign Off / high-tier Off the Air |
+| Truth (perfect, but airs line 5, the kid, the static and the vigil) | 3.88 | 4.38 | 4.9 | 5.95 | 6.78 | Sign Off (mid) |
+| Average (most tasks, half the requests, one dead air a night) | 3.49 | 4.05 | 4.67 | 5.36 | 5.85 | Sign Off (mid) |
+| Careless (misses tasks, three dead airs a night) | 2.2 | 1.25 | 0.3 | 0 | 0 | Let Go on night 3 |
+
+- Change: KQRS 98 FM now fades (8.1, 8.0, 7.8, 7.6, 7.4) instead of climbing to 8.4, so Number One means a clean run, not a flawless one, and a perfect run passes KQRS on the night 4 sheet first. Fits the story: by night 5 the whole town is tuned to KVLT.
+- In-game checks (captures): night 5 at 7.6 starts Number One, at 6.0 Sign Off, at 1.2 Let Go; night 3 at 1.2 shows "See me." and fires.
+- Fix: the paper notes from `_paper_note()` had the HUD theme's drop shadow behind the ink. It's now cleared on that label (and on the binder text).

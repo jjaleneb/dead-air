@@ -997,6 +997,10 @@ func _paper_note(text: String, bg := Color(0.88, 0.83, 0.7), font: Font = null, 
 	l.add_theme_font_override("font", font if font else UITheme.font_body)
 	l.add_theme_font_size_override("font_size", px)
 	l.add_theme_color_override("font_color", UITheme.INK)
+
+	# ink on paper, so no drop shadow from the hud theme
+
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	p.add_child(l)
 	return p
 

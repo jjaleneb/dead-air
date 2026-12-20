@@ -21,6 +21,7 @@ func _ready() -> void:
 	_text.add_theme_font_size_override("font_size", 24)
 	_text.add_theme_color_override("font_color", Color(0.12, 0.1, 0.16))
 	_text.add_theme_constant_override("line_spacing", -2)
+	_text.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	body.add_child(_text)
 	_hand = Label.new()
 	_hand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
