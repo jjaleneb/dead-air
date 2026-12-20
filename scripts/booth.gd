@@ -452,7 +452,15 @@ func _start_booth_threat(call_id: String) -> void:
 	_panic.set_level(0.1, 0.03)
 	var c: Dictionary = director.data.get("calls", {}).get(call_id, {})
 	_place_figure(c.get("figure", FIGURE_DEFAULT))
-	$Outside/Figure.visible = not blinds.closed
+
+	# you hear him walk up before he's at the glass
+
+	var fig := $Outside/Figure as Node3D
+	var threat := _threat
+	if ambience and not blinds.closed:
+		await ambience.arrive(fig.position.x, fig.position.z)
+	if _threat == threat:
+		fig.visible = not blinds.closed
 
 
 ## He's right outside, peeking round the edge of the booth window. Where he stands
@@ -533,7 +541,10 @@ func _end_booth_threat() -> void:
 	GameState.set_flag("blinds:closed:%s" % _threat.get("call", ""))
 	_threat = {}
 	_panic.calm()
-	$Outside/Figure.visible = false
+	var fig := $Outside/Figure as Node3D
+	if fig.visible and ambience:
+		ambience.leave(fig.position.x, fig.position.z)
+	fig.visible = false
 
 
 ## With "request_required": true, ignoring the request breaks the rules: playing a
@@ -1299,6 +1310,18 @@ func _rate_call(call_id: String, outcome: String, speaker: String) -> void:
 				rules.get("regular_calls", []).any(func(c): return call_id.begins_with(c))
 		if regular:
 			GameState.add_rating("hung_up_regular")
+	elif outcome == "missed":
+
+		# a listener left ringing (line 5, the kid, the static, contest callers and
+		# the man in the lot don't count: leaving those is right, or punished already)
+
+		var cd: Dictionary = director.data.get("calls", {}).get(call_id, {})
+		if speaker in ["kid", "line5", "static"] or cd.get("contest", false) or cd.get("describes_booth", false):
+			pass
+		elif speaker in rules.get("regulars", []) or rules.get("regular_calls", []).any(func(c): return call_id.begins_with(c)):
+			GameState.add_rating("missed_regular")
+		else:
+			GameState.add_rating("call_missed")
 	elif outcome == "aired":
 		if speaker in ["kid", "line5"]:
 			GameState.add_rating("truth_line5")
@@ -1360,6 +1383,18 @@ func _apply_settings() -> void:
 func _run_captures() -> void:
 	var req = JSON.parse_string(FileAccess.get_file_as_string(CAPTURE_REQUEST))
 	if not req is Dictionary or not req.get("enabled", false):
+		return
+
+	# a playtest: the bot plays the whole night instead of taking shots
+
+	if req.has("playtest"):
+		capturing = true
+		if req.has("share"):
+			GameState.rating = float(req.share)
+			_update_rating()
+		var bot := PlaytestBot.new()
+		add_child(bot)
+		bot.setup(self, req.playtest)
 		return
 	print("Captures: waiting ", req.get("wait", 5.0), " s")
 	await get_tree().create_timer(float(req.get("wait", 5.0))).timeout

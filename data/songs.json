@@ -6,7 +6,8 @@
 		"length": 227,
 		"mood": "slow",
 		"file": "res://audio/songs/wailana_waltz.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": -0.9
 	},
 	{
 		"id": "blue_highway",
@@ -15,7 +16,8 @@
 		"length": 200,
 		"mood": "slow",
 		"file": "res://audio/songs/kilima_waltz.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": 0.8
 	},
 	{
 		"id": "coal_town_shuffle",
@@ -24,7 +26,8 @@
 		"length": 175,
 		"mood": "upbeat",
 		"file": "res://audio/songs/sallie_johnson.mp3",
-		"genre": "fiddle"
+		"genre": "fiddle",
+		"gain_db": 0.4
 	},
 	{
 		"id": "porch_light",
@@ -33,7 +36,8 @@
 		"length": 183,
 		"mood": "slow",
 		"file": "res://audio/songs/kawaihau_waltz.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": 0.7
 	},
 	{
 		"id": "main_street_saturday",
@@ -42,7 +46,8 @@
 		"length": 123,
 		"mood": "upbeat",
 		"file": "res://audio/songs/buffalo_rag.mp3",
-		"genre": "rag"
+		"genre": "rag",
+		"gain_db": 0.8
 	},
 	{
 		"id": "moonlight_miller_lake",
@@ -51,7 +56,8 @@
 		"length": 191,
 		"mood": "slow",
 		"file": "res://audio/songs/moe_uhane_waltz.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": 0.8
 	},
 	{
 		"id": "night_shift_blues",
@@ -61,7 +67,8 @@
 		"mood": "slow",
 		"requires": "extra_crate",
 		"file": "res://audio/songs/bright_moon_waltz.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": 0.6
 	},
 	{
 		"id": "dust_and_diamonds",
@@ -71,7 +78,8 @@
 		"mood": "upbeat",
 		"requires": "extra_crate",
 		"file": "res://audio/songs/done_gone.mp3",
-		"genre": "fiddle"
+		"genre": "fiddle",
+		"gain_db": 0.9
 	},
 	{
 		"id": "last_dance_at_the_grange",
@@ -81,7 +89,8 @@
 		"mood": "slow",
 		"requires": "extra_crate",
 		"file": "res://audio/songs/missouri_waltz.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": 0.5
 	},
 	{
 		"id": "valse_triste",
@@ -92,7 +101,8 @@
 		"skips": false,
 		"from_night": 3,
 		"file": "res://audio/songs/valse_triste.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": 0.8
 	},
 	{
 		"id": "moe_uhane_grange",
@@ -103,7 +113,8 @@
 		"skips": false,
 		"from_night": 5,
 		"file": "res://audio/songs/moe_uhane_grange.mp3",
-		"genre": "waltz"
+		"genre": "waltz",
+		"gain_db": 0.9
 	},
 	{
 		"id": "slow_burn",
@@ -112,7 +123,8 @@
 		"length": 229,
 		"mood": "slow",
 		"genre": "blues",
-		"file": "res://audio/songs/slow_burn.mp3"
+		"file": "res://audio/songs/slow_burn.mp3",
+		"gain_db": -0.3
 	},
 	{
 		"id": "whiskey_on_the_mississippi",
@@ -139,7 +151,8 @@
 		"length": 177,
 		"mood": "upbeat",
 		"genre": "rap",
-		"file": "res://audio/songs/mta.mp3"
+		"file": "res://audio/songs/mta.mp3",
+		"gain_db": -2.7
 	},
 	{
 		"id": "newer_wave",
@@ -148,7 +161,8 @@
 		"length": 175,
 		"mood": "upbeat",
 		"genre": "synth pop",
-		"file": "res://audio/songs/newer_wave.mp3"
+		"file": "res://audio/songs/newer_wave.mp3",
+		"gain_db": -0.7
 	},
 	{
 		"id": "porch_blues",
@@ -159,7 +173,8 @@
 		"genre": "blues",
 		"from_night": 2,
 		"file": "res://audio/songs/porch_blues.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": 0.6
 	},
 	{
 		"id": "twisted",
@@ -170,7 +185,8 @@
 		"genre": "rock",
 		"from_night": 2,
 		"file": "res://audio/songs/twisted.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -3.0
 	},
 	{
 		"id": "too_cool",
@@ -181,7 +197,8 @@
 		"genre": "rap",
 		"from_night": 2,
 		"file": "res://audio/songs/too_cool.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -3.6
 	},
 	{
 		"id": "dirt_rhodes",
@@ -192,7 +209,8 @@
 		"genre": "blues",
 		"from_night": 3,
 		"file": "res://audio/songs/dirt_rhodes.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -1.1
 	},
 	{
 		"id": "eighties_action",
@@ -203,7 +221,8 @@
 		"genre": "rock",
 		"from_night": 3,
 		"file": "res://audio/songs/eighties_action.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -0.5
 	},
 	{
 		"id": "galactic_rap",
@@ -214,7 +233,8 @@
 		"genre": "rap",
 		"from_night": 3,
 		"file": "res://audio/songs/galactic_rap.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -1.0
 	},
 	{
 		"id": "octoblues",
@@ -225,7 +245,8 @@
 		"genre": "blues",
 		"from_night": 4,
 		"file": "res://audio/songs/octoblues.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -0.3
 	},
 	{
 		"id": "motherlode",
@@ -236,7 +257,8 @@
 		"genre": "rock",
 		"from_night": 4,
 		"file": "res://audio/songs/motherlode.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -0.7
 	},
 	{
 		"id": "griphop",
@@ -247,6 +269,7 @@
 		"genre": "rap",
 		"from_night": 4,
 		"file": "res://audio/songs/griphop.mp3",
-		"early_with": "extra_crate"
+		"early_with": "extra_crate",
+		"gain_db": -2.3
 	}
 ]

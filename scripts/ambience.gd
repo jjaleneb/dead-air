@@ -61,6 +61,10 @@ var _player3d: AudioStreamPlayer3D
 var _sfx: AudioStreamPlayer
 var _whisper: AudioStreamPlayer
 var _shadow: Sprite3D
+
+# him, for the walk past the window: the same model as at the glass, hand trailing on it
+
+var _walker: Node3D
 var _flicker_lights: Array[Light3D] = []
 
 
@@ -88,6 +92,9 @@ func setup(n: int, night_data: Dictionary) -> void:
 	_shadow.shaded = false
 	_shadow.visible = false
 	booth.add_child(_shadow)
+	_walker = (load("res://art/models/man_glass.glb") as PackedScene).instantiate()
+	_walker.visible = false
+	booth.get_node("Outside").add_child(_walker)
 	for path in ["DeskLamp", "LampBulbGlow", "RoomFill", "ShelfGlow", "Outside/StreetLamp"]:
 		var l := booth.get_node_or_null(path) as Light3D
 		if l:
@@ -125,6 +132,10 @@ func trigger(what: String) -> void:
 	# he'd be standing right there, or the door is open.
 	if booth._walk.walking and what in ["knock", "footsteps", "shadow"]:
 		return
+	# he's already at the glass: he can't also be walking past it
+
+	if not booth._threat.is_empty() and what in ["footsteps", "shadow"]:
+		return
 	match what:
 		"footsteps": _footsteps()
 		"knock": _knock()
@@ -138,21 +149,40 @@ func _footsteps() -> void:
 	# Someone crossing the gravel just outside the window, left to right or back
 	# (a real recording of steps, carried along the front of the booth).
 	var dir := 1.0 if randf() < 0.5 else -1.0
-	var p := AudioStreamPlayer3D.new()
-	p.bus = &"SFX"
-	p.stream = load("res://audio/sfx/footsteps_outside.wav")
-	p.pitch_scale = randf_range(0.9, 1.0)
-	p.unit_size = 2.5
-	p.volume_db = -6.0 + night
-	p.position = Vector3(-3.0 * dir, 0.3, -3.6)
-	booth.add_child(p)
-	p.play()
-	p.finished.connect(p.queue_free)
-	create_tween().tween_property(p, "position:x", 3.0 * dir, 6.5 / p.pitch_scale)
+	walk_sound(-3.0 * dir, 3.0 * dir, -3.6, 6.5)
 	_heard["footsteps"] = _heard.get("footsteps", 0) + 1
 	var count: int = _heard["footsteps"]
 	await get_tree().create_timer(3.5).timeout
 	booth.show_reaction(_escalate(FOOTSTEP_THOUGHTS, count))
+
+
+## Gravel steps outside, carried from x `from` to x `to` along the front of the booth.
+func walk_sound(from: float, to: float, z: float, seconds: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.bus = &"SFX"
+	p.stream = load("res://audio/sfx/footsteps_outside.wav")
+	p.pitch_scale = randf_range(0.9, 1.0)
+	p.unit_size = 4.0
+	p.volume_db = 2.0 + night
+	p.position = Vector3(from, 0.3, z)
+	booth.add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+	create_tween().tween_property(p, "position:x", to, seconds / p.pitch_scale)
+	return p
+
+
+## He walks up to his spot at the window: steps first, then he's there.
+func arrive(x: float, z: float) -> void:
+	var side := -1.0 if x > 0.0 else 1.0
+	walk_sound(x + 3.5 * side, x, z - 0.8, 3.0)
+	await get_tree().create_timer(2.4).timeout
+
+
+## He walks off again.
+func leave(x: float, z: float) -> void:
+	var side := 1.0 if x > 0.0 else -1.0
+	walk_sound(x, x + 4.0 * side, z - 0.8, 4.0)
 
 
 ## How many times each sound has happened tonight: the first always gets a thought.
@@ -210,16 +240,28 @@ func _shadow_pass() -> void:
 			await get_tree().create_timer(2.0).timeout
 			booth.show_reaction(["Something's pressing on the blinds.", "...?", "Is someone out there?"][randi() % 3])
 		return
+
+	# blinds open: it's him, sliding past the glass with his hand dragging on it,
+	# his steps on the gravel and the squeak of his palm going with him
+
 	var dir := 1.0 if randf() < 0.5 else -1.0
-	_shadow.position = Vector3(-2.2 * dir, 0.95, -2.7)
-	_shadow.visible = true
-	_player3d.stream = load("res://audio/sfx/blinds_peek.wav")
-	_player3d.position = Vector3(0, 1.4, -2.3)
-	_player3d.volume_db = -8.0 + night
-	_player3d.play()
+	var secs := randf_range(2.2, 3.0)
+	_walker.position = Vector3(-2.6 * dir, 0.0, -2.65)
+	_walker.visible = true
+	walk_sound(-2.6 * dir, 2.6 * dir, -3.0, secs * 1.4)
+	var brush := AudioStreamPlayer3D.new()
+	brush.bus = &"SFX"
+	brush.stream = load("res://audio/sfx/shadow_brush.wav")
+	brush.unit_size = 3.0
+	brush.volume_db = 0.0 + night
+	brush.position = Vector3(-2.0 * dir, 1.3, -2.3)
+	booth.add_child(brush)
+	brush.play()
+	brush.finished.connect(brush.queue_free)
+	create_tween().tween_property(brush, "position:x", 2.0 * dir, secs)
 	var t := create_tween()
-	t.tween_property(_shadow, "position:x", 2.2 * dir, randf_range(1.2, 2.0))
-	t.tween_callback(func(): _shadow.visible = false)
+	t.tween_property(_walker, "position:x", 2.6 * dir, secs)
+	t.tween_callback(func(): _walker.visible = false)
 	if night >= 3:
 		await t.finished
 		if not booth.blinds.closed:

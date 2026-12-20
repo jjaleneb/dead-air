@@ -85,10 +85,10 @@
 			"text": "Coldwater Miners host Cedar Falls Friday night at 7. The mine reminds workers the early shift starts at 5 sharp"
 		},
 		{
-			"at": "04:00",
+			"at": "03:00",
 			"type": "wire",
 			"id": "wx_0400",
-			"title": "WEATHER  4:00 AM",
+			"title": "WEATHER  3:00 AM",
 			"text": "Fog thickening along Route 9 and the lake road. Drivers use caution. Visibility under a quarter mile"
 		},
 		{
@@ -385,8 +385,8 @@
 			"id": "diner_spot",
 			"type": "sponsor",
 			"ad": "diner_ad",
-			"before": "01:00",
-			"label": "Riverside Diner spot, before 1"
+			"before": "01:30",
+			"label": "Riverside Diner spot, before 1:30"
 		},
 		{
 			"id": "road_report",

@@ -268,3 +268,16 @@ Simulated five nights from data/ratings.json and each night's tasks, requests, c
 - Change: KQRS 98 FM now fades (8.1, 8.0, 7.8, 7.6, 7.4) instead of climbing to 8.4, so Number One means a clean run, not a flawless one, and a perfect run passes KQRS on the night 4 sheet first. Fits the story: by night 5 the whole town is tuned to KVLT.
 - In-game checks (captures): night 5 at 7.6 starts Number One, at 6.0 Sign Off, at 1.2 Let Go; night 3 at 1.2 shows "See me." and fires.
 - Fix: the paper notes from `_paper_note()` had the HUD theme's drop shadow behind the ink. It's now cleared on that label (and on the binder text).
+
+## M7: sound mix and playtesting
+
+- Records and ads now play at about the same loudness: each one has a `gain_db` in data/songs.json / data/ads.json (measured to -16 LUFS, never pushing a peak past -1 dB), added in `broadcast._apply_volume()`. Loud tracks (Too Cool, Twisted, MTA, Griphop) come down 2-4 dB; the four ads go up about 3 dB.
+- Quiet real recordings brought up (peak-normalised in place): door_open/close, blinds_open/close/blinds, blinds_peek, heartbeat, shadow_brush. Note: tools/prep_bigsoundbank.sh still writes them at its old level; rerunning it would undo this.
+- Playtest bot (`scripts/playtest_bot.gd`): `_captures/request.json` with `"playtest": {"style": "perfect" | "truth" | "careless", "time_scale": 8}` (and optional `"share"`) plays a whole night by itself (calls, records, requests, sponsor spots, wire, station IDs, the breaker and tube jobs) and appends the night's ratings to `_captures/playtest.txt`. No script errors on any night.
+- Fixes from the playtests:
+  - Night 1 diner spot window now to 1:30 (a single opening record could cover all of 0:00-1:00, and ads wait for the record).
+  - Night 1 Route 9 fog bulletin moved from 4:00 to 3:00 (the last record of the night usually covered it).
+  - Night 2 fair spot window now 2:00-3:30 (was 30 minutes).
+  - Night 2 diner contest moved to 3:25-3:43 (it overlapped the 3:00 station ID and the 3:15 power cut, so the seventh caller rang while you were out at the breaker). Thought moved to 3:23.
+  - Calls left ringing now cost a little: `call_missed` -0.05, `missed_regular` -0.10. Line 5, the kid, the static, contest callers and the man in the lot are exempt. Before this, ignoring the phone all night cost nothing.
+- The man at the window: you hear him walk up on the gravel before he appears at the glass, and walk off when he goes. The "shadow" ambient event is now him (the same model) sliding past the window with his hand on the glass, with his steps and the brush of his palm. Footsteps are louder. Footsteps / shadow events are skipped while he's already at the window.

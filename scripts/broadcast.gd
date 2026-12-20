@@ -85,6 +85,11 @@ var _duck := 1.0               # 0..1, multiplies the music volume
 var _duck_tween: Tween
 var _base_db := 0.0
 
+# per-record loudness fix ("gain_db" in songs.json / ads.json), so every record
+# plays at about the same level
+
+var _item_db := 0.0
+
 ## The record player's pause button: the needle is lifted, nothing goes out
 ## (counts as dead air), and the song picks up where it left off.
 var paused := false
@@ -347,6 +352,9 @@ func _start(kind: Content, title: String, length: float, pitch: float, stream: A
 	_remaining = length
 	music.stream = stream if stream else _placeholder
 	music.pitch_scale = pitch
+	if stream == null:
+		_item_db = 0.0
+	_apply_volume()
 	paused = false
 	music.stream_paused = false
 	music.play()
@@ -356,6 +364,7 @@ func _start(kind: Content, title: String, length: float, pitch: float, stream: A
 ## placeholder tape if it has none or the file is missing.
 func _stream_for(item: Dictionary) -> AudioStream:
 	var path: String = item.get("file", "")
+	_item_db = float(item.get("gain_db", 0.0))
 	if path != "" and ResourceLoader.exists(path):
 		return load(path)
 	return _placeholder
@@ -454,7 +463,7 @@ func _duck_song(down: bool) -> void:
 
 func _apply_volume() -> void:
 	var v := _duck * (maxf(signal_strength, 0.02) if _fade_rate > 0.0 else 1.0)
-	music.volume_db = _base_db + linear_to_db(maxf(v, 0.0005))
+	music.volume_db = _base_db + _item_db + linear_to_db(maxf(v, 0.0005))
 	_crackle.volume_db = CRACKLE_DB + linear_to_db(maxf(_duck, 0.0005))
 
 

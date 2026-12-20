@@ -39,10 +39,10 @@ docs/         Notes (how to add songs: docs/MUSIC.md)
 
 ## Roadmap
 
-- [ ] **M1 — Booth and controls:** greybox booth, seated camera, click-to-interact, retro shaders
-- [ ] **M2 — Phone system:** four lines, hold / on air, phone filter, text dialogue
-- [ ] **M3 — Night director:** JSON nights, timed events, save system
-- [ ] **M4 — Board and binder:** songs, ads, dead-air meter, rules binder, logbook
-- [ ] **M5 — Signature mechanics:** tuning dial, tape deck, weather wire
-- [ ] **M6 — Content:** nights 1–5, town changes, two endings
-- [ ] **M7 — Polish and release:** sound mix, playtesting, itch.io release
+- [x] **M1 — Booth and controls:** greybox booth, seated camera, click-to-interact, retro shaders
+- [x] **M2 — Phone system:** four lines, hold / on air, phone filter, text dialogue
+- [x] **M3 — Night director:** JSON nights, timed events, save system
+- [x] **M4 — Board and binder:** songs, ads, dead-air meter, rules binder, logbook
+- [x] **M5 — Signature mechanics:** tuning dial, tape deck, weather wire
+- [x] **M6 — Content:** nights 1–5, town changes, four endings
+- [ ] **M7 — Polish and release:** sound mix, playtesting (itch.io page later)

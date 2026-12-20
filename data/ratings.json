@@ -8,6 +8,8 @@
 		"request_missed": -0.15,
 		"dead_air": -0.1,
 		"hung_up_regular": -0.1,
+		"missed_regular": -0.1,
+		"call_missed": -0.05,
 		"jam_left": -0.05,
 		"clean_night": 0.1,
 		"truth_line5": -0.25,
@@ -54,7 +56,9 @@
 		"contest": "Contest winner on the air",
 		"contest_missed": "Contest fumbled",
 		"time_check": "Time and weather checks",
-		"bonus": "Ratings bonus"
+		"bonus": "Ratings bonus",
+		"missed_regular": "Regulars left ringing",
+		"call_missed": "Calls left ringing"
 	},
 	"regulars": [
 		"trucker",

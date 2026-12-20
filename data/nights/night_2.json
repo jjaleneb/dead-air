@@ -141,51 +141,51 @@
 			"call": "teen_n2"
 		},
 		{
-			"at": "03:00",
+			"at": "03:25",
 			"type": "ring",
 			"line": 1,
 			"call": "contest_n2_1"
 		},
 		{
-			"at": "03:03",
+			"at": "03:28",
 			"type": "ring",
 			"line": 2,
 			"call": "contest_n2_2"
 		},
 		{
-			"at": "03:06",
+			"at": "03:31",
 			"type": "ring",
 			"line": 3,
 			"call": "contest_n2_3"
 		},
 		{
-			"at": "03:09",
+			"at": "03:34",
 			"type": "ring",
 			"line": 1,
 			"call": "contest_n2_4"
 		},
 		{
-			"at": "03:12",
+			"at": "03:37",
 			"type": "ring",
 			"line": 2,
 			"call": "contest_n2_5"
 		},
 		{
-			"at": "03:15",
+			"at": "03:40",
 			"type": "ring",
 			"line": 3,
 			"call": "contest_n2_6"
 		},
 		{
-			"at": "03:18",
+			"at": "03:43",
 			"type": "ring",
 			"line": 1,
 			"call": "contest_n2_7"
 		},
 		{
-			"at": "02:58",
+			"at": "03:23",
 			"type": "thought",
-			"text": "Three o'clock: the diner contest. Seventh caller wins. Count the rings."
+			"text": "Twenty-five past three: the diner contest. Seventh caller wins. Count the rings."
 		},
 		{
 			"at": "02:22",
@@ -833,8 +833,8 @@
 			"type": "sponsor",
 			"ad": "fair_ad",
 			"after": "02:00",
-			"before": "02:30",
-			"label": "County Fair spot, 2:00 to 2:30"
+			"before": "03:30",
+			"label": "County Fair spot, 2:00 to 3:30"
 		},
 		{
 			"id": "lost_dog",
@@ -846,8 +846,8 @@
 			"id": "contest_n2",
 			"type": "contest",
 			"call": "contest_n2_7",
-			"after": "02:55",
-			"before": "03:45",
+			"after": "03:20",
+			"before": "04:00",
 			"label": "Diner contest: put the seventh caller on air"
 		}
 	],
