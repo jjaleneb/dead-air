@@ -63,6 +63,10 @@ func _ready() -> void:
 	song.loop = true
 	song.loop_offset = MENU_LOOP_OFFSET
 	_music.stream = song
+
+	# up a little so it sits over the menu blips (peaks stay under -2 dB)
+
+	_music.volume_db = 3.0
 	# If looping is ever lost, restart it anyway.
 	_music.finished.connect(_music.play)
 	add_child(_music)

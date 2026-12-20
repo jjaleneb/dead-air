@@ -41,10 +41,10 @@ func _ready() -> void:
 	_build_fonts()
 	theme = _build_theme()
 	get_tree().root.theme = theme
-	_move = _player("ui_move.wav", -10.0)
-	_select = _player("ui_select.wav", -9.0)
-	_back = _player("ui_back.wav", -9.0)
-	_pause = _player("ui_pause.wav", -9.0)
+	_move = _player("ui_move.wav", -16.0)
+	_select = _player("ui_select.wav", -15.0)
+	_back = _player("ui_back.wav", -15.0)
+	_pause = _player("ui_pause.wav", -15.0)
 	get_tree().node_added.connect(_on_node_added)
 
 
